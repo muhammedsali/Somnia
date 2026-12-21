@@ -4,29 +4,57 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FluentFlyoutWPF.Somnia;
 
-public sealed class SomniaRuntime(IDbContextFactory<SomniaDbContext> dbContextFactory)
+public sealed class SomniaRuntime
 {
-    public IDbContextFactory<SomniaDbContext> DbContextFactory { get; } = dbContextFactory;
+    public SomniaRuntime(IDbContextFactory<SomniaDbContext> dbContextFactory)
+        : this(dbContextFactory, CreateBackupService(dbContextFactory))
+    {
+    }
 
-    public OrbitService OrbitService { get; } = new(dbContextFactory);
+    private SomniaRuntime(
+        IDbContextFactory<SomniaDbContext> dbContextFactory,
+        SomniaBackupService backupService)
+    {
+        DbContextFactory = dbContextFactory;
+        BackupService = backupService;
+        OrbitService = new OrbitService(dbContextFactory);
+        NotesService = new NotesService(dbContextFactory);
+        TasksService = new TasksService(dbContextFactory);
+        CalendarService = new CalendarService(dbContextFactory);
+        FinanceService = new FinanceService(dbContextFactory);
+        WaterService = new WaterService(dbContextFactory);
+    }
 
-    public NotesService NotesService { get; } = new(dbContextFactory);
+    public IDbContextFactory<SomniaDbContext> DbContextFactory { get; }
 
-    public TasksService TasksService { get; } = new(dbContextFactory);
+    public SomniaBackupService BackupService { get; }
 
-    public CalendarService CalendarService { get; } = new(dbContextFactory);
+    public OrbitService OrbitService { get; }
 
-    public FinanceService FinanceService { get; } = new(dbContextFactory);
+    public NotesService NotesService { get; }
 
-    public WaterService WaterService { get; } = new(dbContextFactory);
+    public TasksService TasksService { get; }
+
+    public CalendarService CalendarService { get; }
+
+    public FinanceService FinanceService { get; }
+
+    public WaterService WaterService { get; }
 
     public static async Task<SomniaRuntime> CreateAsync(CancellationToken cancellationToken = default)
     {
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string databasePath = SomniaDatabase.GetDatabasePath(localAppData);
         IDbContextFactory<SomniaDbContext> contextFactory = SomniaDatabase.CreateFactory(databasePath);
-        SomniaDatabaseInitializer initializer = new(contextFactory, new SomniaBackupService(databasePath));
+        SomniaBackupService backupService = new(databasePath);
+        SomniaDatabaseInitializer initializer = new(contextFactory, backupService);
         await initializer.InitializeAsync(cancellationToken);
-        return new SomniaRuntime(contextFactory);
+        return new SomniaRuntime(contextFactory, backupService);
+    }
+
+    private static SomniaBackupService CreateBackupService(IDbContextFactory<SomniaDbContext> factory)
+    {
+        using SomniaDbContext context = factory.CreateDbContext();
+        return new SomniaBackupService(context.Database.GetDbConnection().DataSource);
     }
 }

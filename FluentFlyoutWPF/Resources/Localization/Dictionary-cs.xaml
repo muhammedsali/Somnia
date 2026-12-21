@@ -1,5 +1,19 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
     <system:String x:Key="SomniaDatabaseInitializationFailed">Aplikaci Somnia se nepodařilo otevřít místní databázi. Žádná data nebyla změněna. Zkontrolujte přístup k disku a zkuste to znovu.</system:String>
+    <system:String x:Key="SomniaLocalDataTitle">Local data</system:String>
+    <system:String x:Key="SomniaLocalDataDescription">Create a local backup file or restore Somnia from a verified backup.</system:String>
+    <system:String x:Key="SomniaLocalDataCreateBackup">Create backup</system:String>
+    <system:String x:Key="SomniaLocalDataRestoreBackup">Restore backup</system:String>
+    <system:String x:Key="SomniaLocalDataPrivacyWarning">Backup files may contain your local personal data. They are not encrypted and are never uploaded.</system:String>
+    <system:String x:Key="SomniaLocalDataProgress">Working with your local data…</system:String>
+    <system:String x:Key="SomniaLocalDataBackupComplete">Backup created successfully.</system:String>
+    <system:String x:Key="SomniaLocalDataRestoreComplete">Backup restored successfully.</system:String>
+    <system:String x:Key="SomniaLocalDataOperationFailed">The operation failed. Your existing Somnia data was not replaced.</system:String>
+    <system:String x:Key="SomniaLocalDataRestoreConfirmTitle">Restore Somnia backup</system:String>
+    <system:String x:Key="SomniaLocalDataRestoreConfirm">This replaces the current Somnia database with the selected backup. A safety copy is created first. Continue?</system:String>
+    <system:String x:Key="SomniaLocalDataSaveDialogTitle">Save Somnia backup</system:String>
+    <system:String x:Key="SomniaLocalDataOpenDialogTitle">Choose Somnia backup</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Otevřít Somnia</system:String>
     <system:String x:Key="TitleText">Nastavení FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">Plovoucí přehrávač</system:String>

@@ -50,6 +50,9 @@
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaWaterTitle}"
                 Tag="{x:Static contracts:SomniaPageKey.Water}" />
+            <ui:NavigationViewItem
+                Content="{DynamicResource SomniaLocalDataTitle}"
+                Tag="{x:Static contracts:SomniaPageKey.LocalData}" />
         </ui:NavigationView.MenuItems>
     </ui:NavigationView>
 </controls:MicaWindow>

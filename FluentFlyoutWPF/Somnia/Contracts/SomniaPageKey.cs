@@ -9,5 +9,6 @@ public enum SomniaPageKey
     Tasks,
     Calendar,
     Finance,
-    Water
+    Water,
+    LocalData
 }

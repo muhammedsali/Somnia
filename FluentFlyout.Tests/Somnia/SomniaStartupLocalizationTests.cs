@@ -142,6 +142,24 @@ public sealed class SomniaStartupLocalizationTests
         "SomniaWaterLabelBottle"
     ];
 
+    private static readonly string[] LocalDataKeys =
+    [
+        "SomniaLocalDataTitle",
+        "SomniaLocalDataDescription",
+        "SomniaLocalDataCreateBackup",
+        "SomniaLocalDataRestoreBackup",
+        "SomniaLocalDataPrivacyWarning",
+        "SomniaLocalDataProgress",
+        "SomniaLocalDataBackupComplete",
+        "SomniaLocalDataRestoreComplete",
+        "SomniaLocalDataOperationFailed",
+        "SomniaLocalDataRestoreConfirmTitle",
+        "SomniaLocalDataRestoreConfirm",
+        "SomniaLocalDataSaveDialogTitle",
+        "SomniaLocalDataOpenDialogTitle",
+        "SomniaLocalDataBackupFileFilter"
+    ];
+
     [Fact]
     public void AllDictionariesContainDatabaseFailureMessage()
     {
@@ -271,6 +289,35 @@ public sealed class SomniaStartupLocalizationTests
                 .ToArray();
 
             Assert.All(FinanceWaterKeys, key =>
+            {
+                XElement? resource = resources.SingleOrDefault(element =>
+                    (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);
+
+                Assert.NotNull(resource);
+                Assert.False(string.IsNullOrWhiteSpace(resource!.Value));
+            });
+        }
+    }
+
+    [Fact]
+    public void AllDictionariesContainLocalDataText()
+    {
+        string repositoryRoot = FindRepositoryRoot();
+        string localizationDirectory = Path.Combine(
+            repositoryRoot,
+            "FluentFlyoutWPF",
+            "Resources",
+            "Localization");
+        string[] dictionaries = Directory.GetFiles(localizationDirectory, "Dictionary-*.xaml");
+
+        Assert.Equal(29, dictionaries.Length);
+        foreach (string dictionary in dictionaries)
+        {
+            XElement[] resources = XDocument.Load(dictionary)
+                .Descendants()
+                .ToArray();
+
+            Assert.All(LocalDataKeys, key =>
             {
                 XElement? resource = resources.SingleOrDefault(element =>
                     (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);

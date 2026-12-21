@@ -57,6 +57,9 @@ public partial class SomniaWindow : MicaWindow
                     case SomniaPageKey.Water:
                         RootNavigation.Navigate(typeof(WaterPage));
                         break;
+                    case SomniaPageKey.LocalData:
+                        RootNavigation.Navigate(typeof(LocalDataPage));
+                        break;
                 }
             }
         };
@@ -105,6 +108,11 @@ public partial class SomniaWindow : MicaWindow
                     waterPage.DataContext = waterViewModel;
                     await waterViewModel.LoadAsync();
                     break;
+                case LocalDataPage localDataPage:
+                    localDataPage.DataContext =
+                        ((SomniaShellViewModel)DataContext).LocalDataViewModel
+                        ?? throw new InvalidOperationException("The Somnia runtime has not been attached.");
+                    break;
             }
         };
     }
@@ -152,6 +160,7 @@ public partial class SomniaWindow : MicaWindow
             return;
         }
 
+        ((SomniaShellViewModel)DataContext).AttachRuntime(runtime);
         RootNavigation.Navigate(typeof(SomniaHomePage));
     }
 }
