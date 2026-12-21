@@ -2,11 +2,27 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FluentFlyoutWPF.Somnia.Data;
 using Microsoft.Data.Sqlite;
+using NLog;
 
 namespace FluentFlyoutWPF.Somnia.ViewModels;
 
-public partial class LocalDataViewModel(SomniaBackupService backupService) : ObservableObject
+public partial class LocalDataViewModel : ObservableObject
 {
+    private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+    private readonly SomniaBackupService backupService;
+    private readonly Func<string, string> getResource;
+
+    public LocalDataViewModel(SomniaBackupService backupService)
+        : this(backupService, key => (string)System.Windows.Application.Current.FindResource(key))
+    {
+    }
+
+    internal LocalDataViewModel(SomniaBackupService backupService, Func<string, string> getResource)
+    {
+        this.backupService = backupService;
+        this.getResource = getResource;
+    }
+
     [ObservableProperty]
     private bool isBusy;
 
@@ -31,16 +47,18 @@ public partial class LocalDataViewModel(SomniaBackupService backupService) : Obs
     private async Task RunOperationAsync(Func<Task> operation, string successResourceKey)
     {
         IsBusy = true;
-        StatusMessage = (string)System.Windows.Application.Current.FindResource("SomniaLocalDataProgress");
+        StatusMessage = getResource("SomniaLocalDataProgress");
         try
         {
             await operation();
-            StatusMessage = (string)System.Windows.Application.Current.FindResource(successResourceKey);
+            StatusMessage = getResource(successResourceKey);
         }
         catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or SqliteException or ArgumentException or InvalidOperationException)
+            exception is IOException or InvalidDataException or UnauthorizedAccessException or SqliteException
+                or ArgumentException or InvalidOperationException or NotSupportedException)
         {
-            string failure = (string)System.Windows.Application.Current.FindResource("SomniaLocalDataOperationFailed");
+            Logger.Error(exception, "Somnia local data operation failed.");
+            string failure = getResource("SomniaLocalDataOperationFailed");
             StatusMessage = $"{failure}{Environment.NewLine}{exception.Message}";
         }
         finally

@@ -122,6 +122,62 @@ public sealed class SomniaBackupServiceTests
     }
 
     [Fact]
+    public async Task RestoreBackupAsync_RejectsIncompatibleTableSchema()
+    {
+        using DatabaseWorkspace workspace = new();
+        await InitializeDatabaseAsync(workspace.DatabasePath);
+        await InitializeDatabaseAsync(workspace.SourceDatabasePath);
+        await AddPreferenceAsync(workspace.DatabasePath, "live-marker", "unchanged");
+        string backupPath = Path.Combine(workspace.DirectoryPath, "incompatible.db");
+        await new SomniaBackupService(workspace.SourceDatabasePath).CreateBackupAsync(backupPath);
+        SqliteConnection.ClearAllPools();
+        using (SqliteConnection backup = OpenDatabase(backupPath))
+        {
+            await ExecuteAsync(backup, "ALTER TABLE SomniaPreferences RENAME COLUMN Value TO RenamedValue;");
+        }
+        SqliteConnection.ClearAllPools();
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new SomniaBackupService(workspace.DatabasePath).RestoreBackupAsync(backupPath));
+
+        IDbContextFactory<SomniaDbContext> factory = SomniaDatabase.CreateFactory(workspace.DatabasePath);
+        await using SomniaDbContext context = await factory.CreateDbContextAsync();
+        Assert.Equal("unchanged", await context.SomniaPreferences
+            .Where(preference => preference.Key == "live-marker")
+            .Select(preference => preference.Value)
+            .SingleAsync());
+        Assert.Empty(Directory.GetFiles(workspace.DirectoryPath, "somnia.db.*.bak"));
+    }
+
+    [Fact]
+    public async Task RestoreBackupAsync_LeavesLiveDatabaseUntouchedWhenAtomicReplacementIsBlocked()
+    {
+        using DatabaseWorkspace workspace = new();
+        await InitializeDatabaseAsync(workspace.DatabasePath);
+        await InitializeDatabaseAsync(workspace.SourceDatabasePath);
+        await AddPreferenceAsync(workspace.DatabasePath, "live-marker", "unchanged");
+        await AddPreferenceAsync(workspace.SourceDatabasePath, "source-marker", "restored");
+        string backupPath = Path.Combine(workspace.DirectoryPath, "replacement-source.db");
+        await new SomniaBackupService(workspace.SourceDatabasePath).CreateBackupAsync(backupPath);
+        SqliteConnection.ClearAllPools();
+
+        using (FileStream heldOpen = new(workspace.DatabasePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            await Assert.ThrowsAnyAsync<IOException>(() =>
+                new SomniaBackupService(workspace.DatabasePath).RestoreBackupAsync(backupPath));
+        }
+
+        SqliteConnection.ClearAllPools();
+        IDbContextFactory<SomniaDbContext> factory = SomniaDatabase.CreateFactory(workspace.DatabasePath);
+        await using SomniaDbContext context = await factory.CreateDbContextAsync();
+        Assert.Equal("unchanged", await context.SomniaPreferences
+            .Where(preference => preference.Key == "live-marker")
+            .Select(preference => preference.Value)
+            .SingleAsync());
+        Assert.False(await context.SomniaPreferences.AnyAsync(preference => preference.Key == "source-marker"));
+    }
+
+    [Fact]
     public async Task RestoreBackupAsync_CreatesSafetyCopyBeforeReplacement()
     {
         using DatabaseWorkspace workspace = new();

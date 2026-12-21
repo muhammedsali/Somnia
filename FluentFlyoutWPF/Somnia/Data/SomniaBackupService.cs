@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace FluentFlyoutWPF.Somnia.Data;
 
@@ -73,14 +74,32 @@ public sealed class SomniaBackupService(string databasePath)
         await Task.Run(() => ValidateBackup(fullSourcePath), cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
 
-        await CreateSafetyCopyAsync(cancellationToken).ConfigureAwait(false);
-        cancellationToken.ThrowIfCancellationRequested();
-        await Task.Run(() =>
+        string fullDatabasePath = Path.GetFullPath(databasePath);
+        string databaseDirectory = Path.GetDirectoryName(fullDatabasePath)!;
+        string stagingPath = Path.Combine(databaseDirectory, $"{Path.GetFileName(databasePath)}.{Guid.NewGuid():N}.restore");
+        try
         {
-            using SqliteConnection source = OpenConnection(fullSourcePath, SqliteOpenMode.ReadOnly);
-            using SqliteConnection destination = OpenConnection(databasePath, SqliteOpenMode.ReadWrite);
-            source.BackupDatabase(destination);
-        }, cancellationToken).ConfigureAwait(false);
+            await Task.Run(() =>
+            {
+                using SqliteConnection source = OpenConnection(fullSourcePath, SqliteOpenMode.ReadOnly);
+                using SqliteConnection destination = OpenConnection(stagingPath, SqliteOpenMode.ReadWriteCreate);
+                source.BackupDatabase(destination);
+                ExecuteNonQuery(destination, $"PRAGMA user_version = {BackupSchemaVersion};");
+            }, cancellationToken).ConfigureAwait(false);
+            await Task.Run(() => ValidateBackup(stagingPath), cancellationToken).ConfigureAwait(false);
+
+            await CreateSafetyCopyAsync(cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            SqliteConnection.ClearAllPools();
+            await Task.Run(() => File.Replace(stagingPath, fullDatabasePath, null), cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (File.Exists(stagingPath))
+            {
+                File.Delete(stagingPath);
+            }
+        }
     }
 
     private static void ValidateBackup(string backupPath)
@@ -127,6 +146,48 @@ public sealed class SomniaBackupService(string databasePath)
         if (missingTables.Length > 0)
         {
             throw new InvalidDataException("The selected file is not a supported Somnia database backup.");
+        }
+
+        ValidateSomniaSchema(backup);
+    }
+
+    private static void ValidateSomniaSchema(SqliteConnection backup)
+    {
+        DbContextOptions<SomniaDbContext> options = new DbContextOptionsBuilder<SomniaDbContext>()
+            .UseSqlite(backup)
+            .Options;
+        using SomniaDbContext context = new(options);
+
+        string[] knownMigrations = context.Database.GetMigrations()
+            .OrderBy(migration => migration, StringComparer.Ordinal)
+            .ToArray();
+        string[] appliedMigrations = context.Database.GetAppliedMigrations()
+            .OrderBy(migration => migration, StringComparer.Ordinal)
+            .ToArray();
+        if (!knownMigrations.SequenceEqual(appliedMigrations, StringComparer.Ordinal))
+        {
+            throw new InvalidDataException("The selected Somnia backup does not match a supported database schema.");
+        }
+
+        context.Database.OpenConnection();
+        foreach (var table in context.Model.GetRelationalModel().Tables)
+        {
+            HashSet<string> expectedColumns = table.Columns
+                .Select(column => column.Name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> actualColumns = new(StringComparer.OrdinalIgnoreCase);
+            using SqliteCommand tableQuery = backup.CreateCommand();
+            tableQuery.CommandText = $"PRAGMA table_info(\"{table.Name.Replace("\"", "\"\"")}\");";
+            using SqliteDataReader columns = tableQuery.ExecuteReader();
+            while (columns.Read())
+            {
+                actualColumns.Add(columns.GetString(1));
+            }
+
+            if (!expectedColumns.SetEquals(actualColumns))
+            {
+                throw new InvalidDataException($"The Somnia backup table '{table.Name}' does not match the supported schema.");
+            }
         }
     }
 
