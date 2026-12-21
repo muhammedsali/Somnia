@@ -149,9 +149,11 @@ failures.
 - Modify: `FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml.cs`
 - Create: `FluentFlyoutWPF/Somnia/Data/Migrations/*.cs`
 - Modify: `FluentFlyoutWPF/FluentFlyout.csproj`
+- Modify: `FluentFlyoutWPF/Resources/Localization/Dictionary-*.xaml`
 - Modify: `FluentFlyout.Tests/FluentFlyout.Tests.csproj`
 - Create: `.config/dotnet-tools.json`
 - Test: `FluentFlyout.Tests/Somnia/SomniaDatabaseInitializerTests.cs`
+- Test: `FluentFlyout.Tests/Somnia/SomniaStartupLocalizationTests.cs`
 
 **Interfaces:**
 - Produces: `SomniaDatabase.GetDatabasePath(string localAppDataPath) -> string`.
@@ -164,7 +166,7 @@ failures.
 
 - [ ] **Step 1: Write failing path, seed, persistence, and migration-safety tests**
 
-  Add `GetDatabasePath_UsesSomniaFolderUnderLocalAppData`, `InitializeAsync_FirstRunSeedsFourteenModulesAndFiveInstalled`, `InitializeAsync_SeedsDefaultBudgetCategoriesWithoutUserLimits`, `InitializeAsync_DoesNotSeedDemoPersonalRecords`, `Data_SurvivesNewContextAndProcessLikeRestart`, and `InitializeAsync_MigrationFailurePreservesDatabaseAndReportsError`.
+  Add `GetDatabasePath_UsesSomniaFolderUnderLocalAppData`, `InitializeAsync_FirstRunSeedsFourteenModulesAndFiveInstalled`, `InitializeAsync_SeedsDefaultBudgetCategoriesWithoutUserLimits`, `InitializeAsync_DoesNotSeedDemoPersonalRecords`, `Data_SurvivesNewContextAndProcessLikeRestart`, and `InitializeAsync_MigrationFailurePreservesDatabaseAndReportsError`. In `SomniaStartupLocalizationTests`, add `AllDictionariesContainDatabaseFailureMessage` for the startup error resource.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
@@ -174,7 +176,7 @@ failures.
 
 - [ ] **Step 3: Implement entities, context, versioned migrations, and initializer**
 
-  Add `Microsoft.EntityFrameworkCore.Sqlite` 10.0.0 to the WPF and test projects; add `Microsoft.EntityFrameworkCore.Design`, an `IDesignTimeDbContextFactory<SomniaDbContext>`, and a local `dotnet-ef` 10.0.0 tool manifest for migrations. Use decimal amounts for finance, typed date/time fields for daily records and recurrence, and normalized note checklist rows. Seed 14 catalog definitions with five initially installed and the four non-personal budget category labels without example limits. Use a 2,500 ml default water target when no goal history exists; do not seed intake logs or personal sample records. Create the database under `%LocalAppData%\\Somnia\\somnia.db`. Run initialization only when Somnia opens, back up an existing database before migrating, surface failures, and stop Somnia startup without replacing data or falling back to demo values.
+  Add `Microsoft.EntityFrameworkCore.Sqlite` 10.0.0 to the WPF and test projects; add `Microsoft.EntityFrameworkCore.Design`, an `IDesignTimeDbContextFactory<SomniaDbContext>`, and a local `dotnet-ef` 10.0.0 tool manifest for migrations. Use decimal amounts for finance, typed date/time fields for daily records and recurrence, and normalized note checklist rows. Seed 14 catalog definitions with five initially installed and the four non-personal budget category labels without example limits. Use a 2,500 ml default water target when no goal history exists; do not seed intake logs or personal sample records. Create the database under `%LocalAppData%\\Somnia\\somnia.db`. Run initialization only when Somnia opens, back up an existing database before migrating, and stop Somnia startup without replacing data or falling back to demo values. On initialization failure, log the full exception, display the localized `SomniaDatabaseInitializationFailed` resource from all 29 language dictionaries, and keep the media/tray host running.
 
 - [ ] **Step 4: Generate the initial EF migration**
 
