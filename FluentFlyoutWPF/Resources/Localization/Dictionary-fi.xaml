@@ -82,6 +82,7 @@ Huomaa: Koska kyseessä on avoimen lähdekoodin projekti, nämä toiminnot ovat 
     <system:String x:Key="SomniaCatalogUnavailableDescription">Tulossa pian -merkityt moduulit eivät ole vielä käytettävissä.</system:String>
     <system:String x:Key="SomniaInstalled">Asennettu</system:String>
     <system:String x:Key="SomniaComingSoon">Tulossa pian</system:String>
+    <system:String x:Key="SomniaInstallModule">Asenna</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

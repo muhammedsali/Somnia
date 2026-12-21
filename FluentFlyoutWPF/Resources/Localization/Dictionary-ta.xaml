@@ -46,6 +46,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">“விரைவில்” எனக் குறிக்கப்பட்ட தொகுதிகள் இன்னும் கிடைக்கவில்லை.</system:String>
     <system:String x:Key="SomniaInstalled">நிறுவப்பட்டது</system:String>
     <system:String x:Key="SomniaComingSoon">விரைவில்</system:String>
+    <system:String x:Key="SomniaInstallModule">நிறுவு</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

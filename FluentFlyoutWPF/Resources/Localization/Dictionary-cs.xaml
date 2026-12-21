@@ -197,6 +197,7 @@ Poznámka: Jelikož se jedná o open-source projekt, jsou tyto funkce k dispozic
     <system:String x:Key="SomniaCatalogUnavailableDescription">Moduly označené „Již brzy“ zatím nejsou dostupné.</system:String>
     <system:String x:Key="SomniaInstalled">Nainstalováno</system:String>
     <system:String x:Key="SomniaComingSoon">Již brzy</system:String>
+    <system:String x:Key="SomniaInstallModule">Instalovat</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

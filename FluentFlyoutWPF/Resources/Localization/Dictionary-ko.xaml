@@ -253,6 +253,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">“출시 예정”으로 표시된 모듈은 아직 사용할 수 없습니다.</system:String>
     <system:String x:Key="SomniaInstalled">설치됨</system:String>
     <system:String x:Key="SomniaComingSoon">출시 예정</system:String>
+    <system:String x:Key="SomniaInstallModule">설치</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

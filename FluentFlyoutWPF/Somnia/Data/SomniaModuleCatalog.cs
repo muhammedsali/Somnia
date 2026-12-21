@@ -4,6 +4,9 @@ namespace FluentFlyoutWPF.Somnia.Data;
 
 public static class SomniaModuleCatalog
 {
+    public static bool IsAvailable(string moduleId) =>
+        moduleId is "notes" or "finance" or "water" or "tasks" or "calendar";
+
     public static IReadOnlyList<OrbitModuleEntity> CreateDefaults() =>
     [
         new() { Id = "notes", Name = "Notes", Description = "Capture and organize notes.", Icon = "Note", IsInstalled = true, OrbitSlot = 0 },

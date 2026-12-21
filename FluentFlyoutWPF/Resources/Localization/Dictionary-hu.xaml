@@ -224,6 +224,7 @@ Segíts te is a fordításban a(z)</system:String>
     <system:String x:Key="SomniaCatalogUnavailableDescription">A „Hamarosan” jelzésű modulok még nem érhetők el.</system:String>
     <system:String x:Key="SomniaInstalled">Telepítve</system:String>
     <system:String x:Key="SomniaComingSoon">Hamarosan</system:String>
+    <system:String x:Key="SomniaInstallModule">Telepítés</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

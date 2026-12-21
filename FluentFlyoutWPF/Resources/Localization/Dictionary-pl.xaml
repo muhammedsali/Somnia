@@ -253,6 +253,7 @@ Możesz pomóc w tworzeniu tłumaczeń na stronie</system:String>
     <system:String x:Key="SomniaCatalogUnavailableDescription">Moduły oznaczone jako „Wkrótce” nie są jeszcze dostępne.</system:String>
     <system:String x:Key="SomniaInstalled">Zainstalowano</system:String>
     <system:String x:Key="SomniaComingSoon">Wkrótce</system:String>
+    <system:String x:Key="SomniaInstallModule">Zainstaluj</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

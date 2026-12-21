@@ -12,6 +12,7 @@ public sealed record OrbitCatalogItem(
     string Name,
     string Description,
     string Icon,
+    bool IsAvailable,
     bool IsInstalled);
 
 public sealed record OrbitOverview(

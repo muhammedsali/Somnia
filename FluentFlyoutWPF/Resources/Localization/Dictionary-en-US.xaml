@@ -264,6 +264,7 @@ You can help contribute translations on</System:String>
     <System:String x:Key="SomniaCatalogUnavailableDescription">Modules marked “Coming soon” are not available yet.</System:String>
     <System:String x:Key="SomniaInstalled">Installed</System:String>
     <System:String x:Key="SomniaComingSoon">Coming soon</System:String>
+    <System:String x:Key="SomniaInstallModule">Install</System:String>
     <System:String x:Key="SomniaModuleNotes">Notes</System:String>
     <System:String x:Key="SomniaModuleFinance">Finance</System:String>
     <System:String x:Key="SomniaModuleWater">Water</System:String>

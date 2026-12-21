@@ -253,6 +253,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">標示為「即將推出」的模組目前尚未提供。</system:String>
     <system:String x:Key="SomniaInstalled">已安裝</system:String>
     <system:String x:Key="SomniaComingSoon">即將推出</system:String>
+    <system:String x:Key="SomniaInstallModule">安裝</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

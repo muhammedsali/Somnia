@@ -240,6 +240,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">“जल्द आ रहा है” के रूप में चिह्नित मॉड्यूल अभी उपलब्ध नहीं हैं।</system:String>
     <system:String x:Key="SomniaInstalled">इंस्टॉल किया गया</system:String>
     <system:String x:Key="SomniaComingSoon">जल्द आ रहा है</system:String>
+    <system:String x:Key="SomniaInstallModule">इंस्टॉल करें</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

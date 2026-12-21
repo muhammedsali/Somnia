@@ -25,6 +25,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">“ළඟදීම” ලෙස සලකුණු කළ මොඩියුල තවමත් ලබා ගත නොහැක.</system:String>
     <system:String x:Key="SomniaInstalled">ස්ථාපිත</system:String>
     <system:String x:Key="SomniaComingSoon">ළඟදීම</system:String>
+    <system:String x:Key="SomniaInstallModule">ස්ථාපනය කරන්න</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

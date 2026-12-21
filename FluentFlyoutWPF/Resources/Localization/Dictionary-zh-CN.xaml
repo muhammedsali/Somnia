@@ -260,6 +260,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">标记为“即将推出”的模块暂不可用。</system:String>
     <system:String x:Key="SomniaInstalled">已安装</system:String>
     <system:String x:Key="SomniaComingSoon">即将推出</system:String>
+    <system:String x:Key="SomniaInstallModule">安装</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

@@ -238,6 +238,7 @@ Pots ajudar a contribuir amb les traduccions a</system:String>
     <system:String x:Key="SomniaCatalogUnavailableDescription">Els mòduls marcats com a «Pròximament» encara no estan disponibles.</system:String>
     <system:String x:Key="SomniaInstalled">Instal·lat</system:String>
     <system:String x:Key="SomniaComingSoon">Pròximament</system:String>
+    <system:String x:Key="SomniaInstallModule">Instal·la</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

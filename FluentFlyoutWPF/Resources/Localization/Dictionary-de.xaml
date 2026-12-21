@@ -253,6 +253,7 @@ Du kannst helfen, die App zu übersetzen auf</system:String>
     <system:String x:Key="SomniaCatalogUnavailableDescription">Als „Demnächst“ markierte Module sind noch nicht verfügbar.</system:String>
     <system:String x:Key="SomniaInstalled">Installiert</system:String>
     <system:String x:Key="SomniaComingSoon">Demnächst</system:String>
+    <system:String x:Key="SomniaInstallModule">Installieren</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

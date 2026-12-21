@@ -253,6 +253,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">מודולים המסומנים כ״בקרוב״ עדיין אינם זמינים.</system:String>
     <system:String x:Key="SomniaInstalled">מותקן</system:String>
     <system:String x:Key="SomniaComingSoon">בקרוב</system:String>
+    <system:String x:Key="SomniaInstallModule">התקנה</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

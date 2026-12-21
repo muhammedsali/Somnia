@@ -254,6 +254,7 @@ Vous pouvez contribuer aux traductions sur</system:String>
     <system:String x:Key="SomniaCatalogUnavailableDescription">Les modules indiqués comme « Bientôt disponible » ne sont pas encore disponibles.</system:String>
     <system:String x:Key="SomniaInstalled">Installé</system:String>
     <system:String x:Key="SomniaComingSoon">Bientôt disponible</system:String>
+    <system:String x:Key="SomniaInstallModule">Installer</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

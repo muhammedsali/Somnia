@@ -253,6 +253,7 @@ Lưu ý: Vì đây là một dự án mã nguồn mở, các tính năng này c�
     <system:String x:Key="SomniaCatalogUnavailableDescription">Các mô-đun được đánh dấu “Sắp ra mắt” hiện chưa khả dụng.</system:String>
     <system:String x:Key="SomniaInstalled">Đã cài đặt</system:String>
     <system:String x:Key="SomniaComingSoon">Sắp ra mắt</system:String>
+    <system:String x:Key="SomniaInstallModule">Cài đặt</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

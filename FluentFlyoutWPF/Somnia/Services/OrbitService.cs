@@ -44,6 +44,7 @@ public sealed class OrbitService(IDbContextFactory<SomniaDbContext> dbContextFac
                 module.Name,
                 module.Description,
                 module.Icon,
+                SomniaModuleCatalog.IsAvailable(module.Id),
                 module.IsInstalled))
             .ToListAsync(cancellationToken);
     }

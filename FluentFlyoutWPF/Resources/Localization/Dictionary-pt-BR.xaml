@@ -260,6 +260,7 @@ Nota: Como um projeto de código aberto, esses recursos também estão disponív
     <system:String x:Key="SomniaCatalogUnavailableDescription">Módulos marcados como “Em breve” ainda não estão disponíveis.</system:String>
     <system:String x:Key="SomniaInstalled">Instalado</system:String>
     <system:String x:Key="SomniaComingSoon">Em breve</system:String>
+    <system:String x:Key="SomniaInstallModule">Instalar</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

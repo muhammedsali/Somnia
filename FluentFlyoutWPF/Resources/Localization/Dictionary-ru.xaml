@@ -260,6 +260,7 @@
     <system:String x:Key="SomniaCatalogUnavailableDescription">Модули с пометкой «Скоро» пока недоступны.</system:String>
     <system:String x:Key="SomniaInstalled">Установлено</system:String>
     <system:String x:Key="SomniaComingSoon">Скоро</system:String>
+    <system:String x:Key="SomniaInstallModule">Установить</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

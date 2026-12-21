@@ -71,6 +71,7 @@ nasumičnu reprodukciju i informacije o mediju</system:String>
     <system:String x:Key="SomniaCatalogUnavailableDescription">Moduli označeni kao „Uskoro” još nisu dostupni.</system:String>
     <system:String x:Key="SomniaInstalled">Instalirano</system:String>
     <system:String x:Key="SomniaComingSoon">Uskoro</system:String>
+    <system:String x:Key="SomniaInstallModule">Instaliraj</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>
