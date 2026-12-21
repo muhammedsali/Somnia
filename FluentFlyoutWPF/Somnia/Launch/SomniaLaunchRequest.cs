@@ -10,7 +10,8 @@ public static class SomniaLaunchRequest
 {
     public static SomniaLaunchDestination Parse(IReadOnlyList<string> args)
     {
-        return args.Any(argument => string.Equals(argument, "--somnia", StringComparison.OrdinalIgnoreCase))
+        return args.Count == 0
+            || args.Any(argument => string.Equals(argument, "--somnia", StringComparison.OrdinalIgnoreCase))
             ? SomniaLaunchDestination.SomniaHome
             : SomniaLaunchDestination.ExistingDefault;
     }

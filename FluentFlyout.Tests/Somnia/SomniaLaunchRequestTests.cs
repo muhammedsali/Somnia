@@ -6,10 +6,10 @@ namespace FluentFlyout.Tests.Somnia;
 public class SomniaLaunchRequestTests
 {
     [Fact]
-    public void Parse_NoArguments_UsesExistingDefaultRoute()
+    public void Parse_NoArguments_RequestsSomniaHome()
     {
         Assert.Equal(
-            SomniaLaunchDestination.ExistingDefault,
+            SomniaLaunchDestination.SomniaHome,
             SomniaLaunchRequest.Parse(Array.Empty<string>()));
     }
 
