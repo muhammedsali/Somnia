@@ -9,6 +9,7 @@
     <RootNamespace>FluentFlyoutWPF</RootNamespace>
     <StartupObject>FluentFlyoutWPF.App</StartupObject>
     <AssemblyName>Somnia</AssemblyName>
+    <ApplicationIcon>Resources\SomniaLogo.ico</ApplicationIcon>
     <Platforms>x64;ARM64</Platforms>
 	<RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <LangVersion>preview</LangVersion>
@@ -63,11 +64,19 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Resources\SomniaLogo.ico" />
+    <Resource Include="Resources\SomniaLogo.png" />
     <Resource Include="Resources\FluentFlyout2.ico" />
     <Resource Include="Resources\FluentFlyoutDemo9.1.png" />
     <Resource Include="Resources\FluentFlyoutDemo3.1.png" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Resources\SomniaLogo.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Resources\SomniaLogo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Resources\FluentFlyout2.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

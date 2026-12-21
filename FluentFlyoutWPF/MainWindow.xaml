@@ -277,7 +277,7 @@
             x:Name="nIcon"
             MenuOnRightClick="True"
             TooltipText="FluentFlyout"
-            Icon="/Resources/FluentFlyout2.ico"
+            Icon="/Resources/SomniaLogo.ico"
             Margin="0,127,0,114" Visibility="Collapsed">
             <tray:NotifyIcon.Menu>
                 <ContextMenu>

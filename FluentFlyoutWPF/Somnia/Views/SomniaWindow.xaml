@@ -8,6 +8,7 @@
     xmlns:contracts="clr-namespace:FluentFlyoutWPF.Somnia.Contracts"
     xmlns:pages="clr-namespace:FluentFlyoutWPF.Somnia.Views.Pages"
     Title="{DynamicResource SomniaWindowTitle}"
+    Icon="/Resources/SomniaLogo.ico"
     Width="1080"
     Height="720"
     MinWidth="760"
@@ -30,7 +31,7 @@
             Panel.ZIndex="1"
             HorizontalContentAlignment="Center">
             <ui:TitleBar.Icon>
-                <ui:SymbolIcon Symbol="Grid24" />
+                <ui:ImageIcon Source="/Resources/SomniaLogo.png" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
     <ui:NavigationView

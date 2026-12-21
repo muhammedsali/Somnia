@@ -140,6 +140,23 @@ public sealed class SomniaLocalizationTests
     }
 
     [Fact]
+    public void SomniaLogoAssetsExistAndAreReferenced()
+    {
+        string root = FindRepositoryRoot();
+        string resources = Path.Combine(root, "FluentFlyoutWPF", "Resources");
+        Assert.True(File.Exists(Path.Combine(resources, "SomniaLogo.ico")));
+        Assert.True(File.Exists(Path.Combine(resources, "SomniaLogo.png")));
+
+        string somniaWindow = File.ReadAllText(Path.Combine(
+            root,
+            "FluentFlyoutWPF",
+            "Somnia",
+            "Views",
+            "SomniaWindow.xaml"));
+        Assert.Contains("SomniaLogo.ico", somniaWindow, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void SomniaNavigationHasDirectMouseClickHandler()
     {
         string somniaDirectory = Path.Combine(
