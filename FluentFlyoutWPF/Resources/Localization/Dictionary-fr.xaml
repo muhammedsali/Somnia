@@ -245,4 +245,27 @@ Vous pouvez contribuer aux traductions sur</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">Changer de session</system:String>
     <system:String x:Key="RelatedSettingsTitle">Paramètres associés</system:String>
     <system:String x:Key="TaskbarWidgetShowMediaPlayerIconTitle">Afficher l'icône du lecteur multimedia</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitInstalledModules">Modules installés</system:String>
+    <system:String x:Key="SomniaOrbitSlotCount">Emplacements</system:String>
+    <system:String x:Key="SomniaOrbitEmpty">Aucun module installé dans Orbit.</system:String>
+    <system:String x:Key="SomniaRemoveModule">Retirer</system:String>
+    <system:String x:Key="SomniaCatalogTitle">Catalogue de modules</system:String>
+    <system:String x:Key="SomniaCatalogUnavailableDescription">Les modules indiqués comme « Bientôt disponible » ne sont pas encore disponibles.</system:String>
+    <system:String x:Key="SomniaInstalled">Installé</system:String>
+    <system:String x:Key="SomniaComingSoon">Bientôt disponible</system:String>
+    <system:String x:Key="SomniaModuleNotes">Notes</system:String>
+    <system:String x:Key="SomniaModuleFinance">Finance</system:String>
+    <system:String x:Key="SomniaModuleWater">Water</system:String>
+    <system:String x:Key="SomniaModuleTasks">Tasks</system:String>
+    <system:String x:Key="SomniaModuleCalendar">Calendar</system:String>
+    <system:String x:Key="SomniaModuleFocus">Focus</system:String>
+    <system:String x:Key="SomniaModuleHabits">Habits</system:String>
+    <system:String x:Key="SomniaModuleJournal">Journal</system:String>
+    <system:String x:Key="SomniaModuleHealth">Health</system:String>
+    <system:String x:Key="SomniaModuleSleep">Sleep</system:String>
+    <system:String x:Key="SomniaModuleGoals">Goals</system:String>
+    <system:String x:Key="SomniaModuleRoutines">Routines</system:String>
+    <system:String x:Key="SomniaModuleReading">Reading</system:String>
+    <system:String x:Key="SomniaModuleShopping">Shopping</system:String>
 </ResourceDictionary>

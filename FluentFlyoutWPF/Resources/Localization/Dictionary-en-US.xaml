@@ -255,4 +255,27 @@ You can help contribute translations on</System:String>
     <System:String x:Key="VolumeAboveMediaFlyoutTitle">Position Volume Flyout above Media Flyout</System:String>
     <System:String x:Key="MasterVolumeText">Master volume</System:String>
     <System:String x:Key="OpenMediaPlayerText">Open media player</System:String>
+    <System:String x:Key="SomniaOrbitTitle">Orbit</System:String>
+    <System:String x:Key="SomniaOrbitInstalledModules">Installed modules</System:String>
+    <System:String x:Key="SomniaOrbitSlotCount">Slots</System:String>
+    <System:String x:Key="SomniaOrbitEmpty">No modules installed in Orbit.</System:String>
+    <System:String x:Key="SomniaRemoveModule">Remove</System:String>
+    <System:String x:Key="SomniaCatalogTitle">Module catalog</System:String>
+    <System:String x:Key="SomniaCatalogUnavailableDescription">Modules marked “Coming soon” are not available yet.</System:String>
+    <System:String x:Key="SomniaInstalled">Installed</System:String>
+    <System:String x:Key="SomniaComingSoon">Coming soon</System:String>
+    <System:String x:Key="SomniaModuleNotes">Notes</System:String>
+    <System:String x:Key="SomniaModuleFinance">Finance</System:String>
+    <System:String x:Key="SomniaModuleWater">Water</System:String>
+    <System:String x:Key="SomniaModuleTasks">Tasks</System:String>
+    <System:String x:Key="SomniaModuleCalendar">Calendar</System:String>
+    <System:String x:Key="SomniaModuleFocus">Focus</System:String>
+    <System:String x:Key="SomniaModuleHabits">Habits</System:String>
+    <System:String x:Key="SomniaModuleJournal">Journal</System:String>
+    <System:String x:Key="SomniaModuleHealth">Health</System:String>
+    <System:String x:Key="SomniaModuleSleep">Sleep</System:String>
+    <System:String x:Key="SomniaModuleGoals">Goals</System:String>
+    <System:String x:Key="SomniaModuleRoutines">Routines</System:String>
+    <System:String x:Key="SomniaModuleReading">Reading</System:String>
+    <System:String x:Key="SomniaModuleShopping">Shopping</System:String>
 </ResourceDictionary>

@@ -188,4 +188,27 @@ Poznámka: Jelikož se jedná o open-source projekt, jsou tyto funkce k dispozic
     <system:String x:Key="MonitorWithFocusedWindow">Monitor s aktivním oknem</system:String>
     <system:String x:Key="LegacyTaskbarWidthTitle">Starší systém šířky na hlavním panelu</system:String>
     <system:String x:Key="LegacyTaskbarWidthDescription">Použije starší sytém pro šířku na hlavním panelu pro panelové Widgety</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitInstalledModules">Nainstalované moduly</system:String>
+    <system:String x:Key="SomniaOrbitSlotCount">Sloty</system:String>
+    <system:String x:Key="SomniaOrbitEmpty">V Orbitu nejsou nainstalované žádné moduly.</system:String>
+    <system:String x:Key="SomniaRemoveModule">Odebrat</system:String>
+    <system:String x:Key="SomniaCatalogTitle">Katalog modulů</system:String>
+    <system:String x:Key="SomniaCatalogUnavailableDescription">Moduly označené „Již brzy“ zatím nejsou dostupné.</system:String>
+    <system:String x:Key="SomniaInstalled">Nainstalováno</system:String>
+    <system:String x:Key="SomniaComingSoon">Již brzy</system:String>
+    <system:String x:Key="SomniaModuleNotes">Notes</system:String>
+    <system:String x:Key="SomniaModuleFinance">Finance</system:String>
+    <system:String x:Key="SomniaModuleWater">Water</system:String>
+    <system:String x:Key="SomniaModuleTasks">Tasks</system:String>
+    <system:String x:Key="SomniaModuleCalendar">Calendar</system:String>
+    <system:String x:Key="SomniaModuleFocus">Focus</system:String>
+    <system:String x:Key="SomniaModuleHabits">Habits</system:String>
+    <system:String x:Key="SomniaModuleJournal">Journal</system:String>
+    <system:String x:Key="SomniaModuleHealth">Health</system:String>
+    <system:String x:Key="SomniaModuleSleep">Sleep</system:String>
+    <system:String x:Key="SomniaModuleGoals">Goals</system:String>
+    <system:String x:Key="SomniaModuleRoutines">Routines</system:String>
+    <system:String x:Key="SomniaModuleReading">Reading</system:String>
+    <system:String x:Key="SomniaModuleShopping">Shopping</system:String>
 </ResourceDictionary>

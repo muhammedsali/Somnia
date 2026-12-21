@@ -1,4 +1,5 @@
 using FluentFlyoutWPF.Somnia.Data;
+using FluentFlyoutWPF.Somnia.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace FluentFlyoutWPF.Somnia;
@@ -6,6 +7,8 @@ namespace FluentFlyoutWPF.Somnia;
 public sealed class SomniaRuntime(IDbContextFactory<SomniaDbContext> dbContextFactory)
 {
     public IDbContextFactory<SomniaDbContext> DbContextFactory { get; } = dbContextFactory;
+
+    public OrbitService OrbitService { get; } = new(dbContextFactory);
 
     public static async Task<SomniaRuntime> CreateAsync(CancellationToken cancellationToken = default)
     {

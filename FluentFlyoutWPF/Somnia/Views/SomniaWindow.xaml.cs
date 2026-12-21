@@ -1,6 +1,7 @@
 using FluentFlyoutWPF.Somnia.Contracts;
 using FluentFlyoutWPF.Somnia;
 using FluentFlyoutWPF.Somnia.ViewModels;
+using FluentFlyoutWPF.Somnia.Views.Pages;
 using MicaWPF.Controls;
 using System.Windows;
 using System.Windows.Controls;
@@ -25,6 +26,45 @@ public partial class SomniaWindow : MicaWindow
             if (RootNavigation.SelectedItem is NavigationViewItem { Tag: SomniaPageKey page })
             {
                 ((SomniaShellViewModel)DataContext).NavigateTo(page);
+                if (runtime is null)
+                {
+                    return;
+                }
+
+                switch (page)
+                {
+                    case SomniaPageKey.Home:
+                        RootNavigation.Navigate(typeof(SomniaHomePage));
+                        break;
+                    case SomniaPageKey.Orbit:
+                        RootNavigation.Navigate(typeof(OrbitPage));
+                        break;
+                    case SomniaPageKey.ModuleCatalog:
+                        RootNavigation.Navigate(typeof(ModuleCatalogPage));
+                        break;
+                }
+            }
+        };
+
+        RootNavigation.Navigated += async (_, args) =>
+        {
+            if (runtime is null)
+            {
+                return;
+            }
+
+            switch (args.Page)
+            {
+                case OrbitPage orbitPage:
+                    OrbitViewModel orbitViewModel = new(runtime.OrbitService);
+                    orbitPage.DataContext = orbitViewModel;
+                    await orbitViewModel.LoadAsync();
+                    break;
+                case ModuleCatalogPage catalogPage:
+                    ModuleCatalogViewModel catalogViewModel = new(runtime.OrbitService);
+                    catalogPage.DataContext = catalogViewModel;
+                    await catalogViewModel.LoadAsync();
+                    break;
             }
         };
     }

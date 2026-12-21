@@ -244,4 +244,27 @@
     <system:String x:Key="TaskbarWidgetScrollVolumePlayer">פועל (עוצמת שמע של הנגן)</system:String>
     <system:String x:Key="OnboardingTitle">בואו נתחיל</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">החלף נגן</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitInstalledModules">מודולים מותקנים</system:String>
+    <system:String x:Key="SomniaOrbitSlotCount">משבצות</system:String>
+    <system:String x:Key="SomniaOrbitEmpty">אין מודולים מותקנים ב-Orbit.</system:String>
+    <system:String x:Key="SomniaRemoveModule">הסרה</system:String>
+    <system:String x:Key="SomniaCatalogTitle">קטלוג מודולים</system:String>
+    <system:String x:Key="SomniaCatalogUnavailableDescription">מודולים המסומנים כ״בקרוב״ עדיין אינם זמינים.</system:String>
+    <system:String x:Key="SomniaInstalled">מותקן</system:String>
+    <system:String x:Key="SomniaComingSoon">בקרוב</system:String>
+    <system:String x:Key="SomniaModuleNotes">Notes</system:String>
+    <system:String x:Key="SomniaModuleFinance">Finance</system:String>
+    <system:String x:Key="SomniaModuleWater">Water</system:String>
+    <system:String x:Key="SomniaModuleTasks">Tasks</system:String>
+    <system:String x:Key="SomniaModuleCalendar">Calendar</system:String>
+    <system:String x:Key="SomniaModuleFocus">Focus</system:String>
+    <system:String x:Key="SomniaModuleHabits">Habits</system:String>
+    <system:String x:Key="SomniaModuleJournal">Journal</system:String>
+    <system:String x:Key="SomniaModuleHealth">Health</system:String>
+    <system:String x:Key="SomniaModuleSleep">Sleep</system:String>
+    <system:String x:Key="SomniaModuleGoals">Goals</system:String>
+    <system:String x:Key="SomniaModuleRoutines">Routines</system:String>
+    <system:String x:Key="SomniaModuleReading">Reading</system:String>
+    <system:String x:Key="SomniaModuleShopping">Shopping</system:String>
 </ResourceDictionary>

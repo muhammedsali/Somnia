@@ -244,4 +244,27 @@ Du kannst helfen, die App zu übersetzen auf</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">Sitzung wechseln</system:String>
     <system:String x:Key="SessionSwitcherAuto">Automatik</system:String>
     <system:String x:Key="RelatedSettingsTitle">Zugehörige Einstellungen</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitInstalledModules">Installierte Module</system:String>
+    <system:String x:Key="SomniaOrbitSlotCount">Plätze</system:String>
+    <system:String x:Key="SomniaOrbitEmpty">Keine Module in Orbit installiert.</system:String>
+    <system:String x:Key="SomniaRemoveModule">Entfernen</system:String>
+    <system:String x:Key="SomniaCatalogTitle">Modulkatalog</system:String>
+    <system:String x:Key="SomniaCatalogUnavailableDescription">Als „Demnächst“ markierte Module sind noch nicht verfügbar.</system:String>
+    <system:String x:Key="SomniaInstalled">Installiert</system:String>
+    <system:String x:Key="SomniaComingSoon">Demnächst</system:String>
+    <system:String x:Key="SomniaModuleNotes">Notes</system:String>
+    <system:String x:Key="SomniaModuleFinance">Finance</system:String>
+    <system:String x:Key="SomniaModuleWater">Water</system:String>
+    <system:String x:Key="SomniaModuleTasks">Tasks</system:String>
+    <system:String x:Key="SomniaModuleCalendar">Calendar</system:String>
+    <system:String x:Key="SomniaModuleFocus">Focus</system:String>
+    <system:String x:Key="SomniaModuleHabits">Habits</system:String>
+    <system:String x:Key="SomniaModuleJournal">Journal</system:String>
+    <system:String x:Key="SomniaModuleHealth">Health</system:String>
+    <system:String x:Key="SomniaModuleSleep">Sleep</system:String>
+    <system:String x:Key="SomniaModuleGoals">Goals</system:String>
+    <system:String x:Key="SomniaModuleRoutines">Routines</system:String>
+    <system:String x:Key="SomniaModuleReading">Reading</system:String>
+    <system:String x:Key="SomniaModuleShopping">Shopping</system:String>
 </ResourceDictionary>

@@ -244,4 +244,27 @@ Puoi contribuire alla traduzione su</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">Cmabia sessione</system:String>
     <system:String x:Key="SessionSwitcherAuto">Automatico</system:String>
     <system:String x:Key="RelatedSettingsTitle">Impostazioni correlate</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitInstalledModules">Moduli installati</system:String>
+    <system:String x:Key="SomniaOrbitSlotCount">Slot</system:String>
+    <system:String x:Key="SomniaOrbitEmpty">Nessun modulo installato in Orbit.</system:String>
+    <system:String x:Key="SomniaRemoveModule">Rimuovi</system:String>
+    <system:String x:Key="SomniaCatalogTitle">Catalogo moduli</system:String>
+    <system:String x:Key="SomniaCatalogUnavailableDescription">I moduli contrassegnati come “Prossimamente” non sono ancora disponibili.</system:String>
+    <system:String x:Key="SomniaInstalled">Installato</system:String>
+    <system:String x:Key="SomniaComingSoon">Prossimamente</system:String>
+    <system:String x:Key="SomniaModuleNotes">Notes</system:String>
+    <system:String x:Key="SomniaModuleFinance">Finance</system:String>
+    <system:String x:Key="SomniaModuleWater">Water</system:String>
+    <system:String x:Key="SomniaModuleTasks">Tasks</system:String>
+    <system:String x:Key="SomniaModuleCalendar">Calendar</system:String>
+    <system:String x:Key="SomniaModuleFocus">Focus</system:String>
+    <system:String x:Key="SomniaModuleHabits">Habits</system:String>
+    <system:String x:Key="SomniaModuleJournal">Journal</system:String>
+    <system:String x:Key="SomniaModuleHealth">Health</system:String>
+    <system:String x:Key="SomniaModuleSleep">Sleep</system:String>
+    <system:String x:Key="SomniaModuleGoals">Goals</system:String>
+    <system:String x:Key="SomniaModuleRoutines">Routines</system:String>
+    <system:String x:Key="SomniaModuleReading">Reading</system:String>
+    <system:String x:Key="SomniaModuleShopping">Shopping</system:String>
 </ResourceDictionary>

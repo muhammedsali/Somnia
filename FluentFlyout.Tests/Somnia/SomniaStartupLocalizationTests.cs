@@ -6,6 +6,33 @@ namespace FluentFlyout.Tests.Somnia;
 
 public sealed class SomniaStartupLocalizationTests
 {
+    private static readonly string[] OrbitCatalogKeys =
+    [
+        "SomniaOrbitTitle",
+        "SomniaOrbitInstalledModules",
+        "SomniaOrbitSlotCount",
+        "SomniaOrbitEmpty",
+        "SomniaRemoveModule",
+        "SomniaCatalogTitle",
+        "SomniaCatalogUnavailableDescription",
+        "SomniaInstalled",
+        "SomniaComingSoon",
+        "SomniaModuleNotes",
+        "SomniaModuleFinance",
+        "SomniaModuleWater",
+        "SomniaModuleTasks",
+        "SomniaModuleCalendar",
+        "SomniaModuleFocus",
+        "SomniaModuleHabits",
+        "SomniaModuleJournal",
+        "SomniaModuleHealth",
+        "SomniaModuleSleep",
+        "SomniaModuleGoals",
+        "SomniaModuleRoutines",
+        "SomniaModuleReading",
+        "SomniaModuleShopping"
+    ];
+
     [Fact]
     public void AllDictionariesContainDatabaseFailureMessage()
     {
@@ -26,6 +53,35 @@ public sealed class SomniaStartupLocalizationTests
 
             Assert.NotNull(resource);
             Assert.False(string.IsNullOrWhiteSpace(resource!.Value));
+        }
+    }
+
+    [Fact]
+    public void AllDictionariesContainOrbitAndCatalogText()
+    {
+        string repositoryRoot = FindRepositoryRoot();
+        string localizationDirectory = Path.Combine(
+            repositoryRoot,
+            "FluentFlyoutWPF",
+            "Resources",
+            "Localization");
+        string[] dictionaries = Directory.GetFiles(localizationDirectory, "Dictionary-*.xaml");
+
+        Assert.Equal(29, dictionaries.Length);
+        foreach (string dictionary in dictionaries)
+        {
+            XElement[] resources = XDocument.Load(dictionary)
+                .Descendants()
+                .ToArray();
+
+            Assert.All(OrbitCatalogKeys, key =>
+            {
+                XElement? resource = resources.SingleOrDefault(element =>
+                    (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);
+
+                Assert.NotNull(resource);
+                Assert.False(string.IsNullOrWhiteSpace(resource!.Value));
+            });
         }
     }
 

@@ -28,8 +28,13 @@
             <ui:NavigationViewItem
                 Content="{DynamicResource HomeTitle}"
                 Icon="{ui:SymbolIcon Home24}"
-                Tag="{x:Static contracts:SomniaPageKey.Home}"
-                TargetPageType="{x:Type local:SomniaHomePage}" />
+                Tag="{x:Static contracts:SomniaPageKey.Home}" />
+            <ui:NavigationViewItem
+                Content="{DynamicResource SomniaOrbitTitle}"
+                Tag="{x:Static contracts:SomniaPageKey.Orbit}" />
+            <ui:NavigationViewItem
+                Content="{DynamicResource SomniaCatalogTitle}"
+                Tag="{x:Static contracts:SomniaPageKey.ModuleCatalog}" />
         </ui:NavigationView.MenuItems>
     </ui:NavigationView>
 </controls:MicaWindow>

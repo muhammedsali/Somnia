@@ -231,4 +231,27 @@
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedTitle">ऊपर-नीचे करने की गति</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedDescription">लेख ऊपर-नीचे करनो की गति (पिक्सेल/सेकंड)। प्रीसेट 20 है।</system:String>
     <system:String x:Key="OnboardingStepsCounter">{1} में से {0} चरण</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitInstalledModules">इंस्टॉल किए गए मॉड्यूल</system:String>
+    <system:String x:Key="SomniaOrbitSlotCount">स्लॉट</system:String>
+    <system:String x:Key="SomniaOrbitEmpty">Orbit में कोई मॉड्यूल इंस्टॉल नहीं है।</system:String>
+    <system:String x:Key="SomniaRemoveModule">हटाएँ</system:String>
+    <system:String x:Key="SomniaCatalogTitle">मॉड्यूल कैटलॉग</system:String>
+    <system:String x:Key="SomniaCatalogUnavailableDescription">“जल्द आ रहा है” के रूप में चिह्नित मॉड्यूल अभी उपलब्ध नहीं हैं।</system:String>
+    <system:String x:Key="SomniaInstalled">इंस्टॉल किया गया</system:String>
+    <system:String x:Key="SomniaComingSoon">जल्द आ रहा है</system:String>
+    <system:String x:Key="SomniaModuleNotes">Notes</system:String>
+    <system:String x:Key="SomniaModuleFinance">Finance</system:String>
+    <system:String x:Key="SomniaModuleWater">Water</system:String>
+    <system:String x:Key="SomniaModuleTasks">Tasks</system:String>
+    <system:String x:Key="SomniaModuleCalendar">Calendar</system:String>
+    <system:String x:Key="SomniaModuleFocus">Focus</system:String>
+    <system:String x:Key="SomniaModuleHabits">Habits</system:String>
+    <system:String x:Key="SomniaModuleJournal">Journal</system:String>
+    <system:String x:Key="SomniaModuleHealth">Health</system:String>
+    <system:String x:Key="SomniaModuleSleep">Sleep</system:String>
+    <system:String x:Key="SomniaModuleGoals">Goals</system:String>
+    <system:String x:Key="SomniaModuleRoutines">Routines</system:String>
+    <system:String x:Key="SomniaModuleReading">Reading</system:String>
+    <system:String x:Key="SomniaModuleShopping">Shopping</system:String>
 </ResourceDictionary>
