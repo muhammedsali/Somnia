@@ -2,7 +2,6 @@ using FluentFlyoutWPF.Somnia.Contracts;
 using FluentFlyoutWPF.Somnia;
 using FluentFlyoutWPF.Somnia.ViewModels;
 using FluentFlyoutWPF.Somnia.Views.Pages;
-using MicaWPF.Controls;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -11,7 +10,7 @@ using Wpf.Ui.Controls;
 
 namespace FluentFlyoutWPF.Somnia.Views;
 
-public partial class SomniaWindow : MicaWindow
+public partial class SomniaWindow : FluentWindow
 {
     private static SomniaWindow? instance;
     private SomniaRuntime? runtime;

@@ -130,7 +130,7 @@ public sealed class SomniaLocalizationTests
             .Where(element => element.Name.LocalName == "NavigationViewItem")
             .ToArray();
 
-        Assert.Equal(8, menuItems.Length);
+        Assert.Equal(11, menuItems.Length);
         foreach (XElement menuItem in menuItems)
         {
             Assert.False(
@@ -164,6 +164,65 @@ public sealed class SomniaLocalizationTests
         Assert.Contains(
             "GetPageType(page)",
             codeBehind,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SomniaPagesUseFluentUiLayoutAndThemeResources()
+    {
+        string pagesDirectory = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Somnia",
+            "Views",
+            "Pages");
+        string[] pagePaths =
+        [
+            "OrbitPage.xaml",
+            "ModuleCatalogPage.xaml",
+            "NotesPage.xaml",
+            "TasksPage.xaml",
+            "CalendarPage.xaml",
+            "FinancePage.xaml",
+            "WaterPage.xaml",
+            "LocalDataPage.xaml"
+        ];
+
+        foreach (string pageName in pagePaths)
+        {
+            XDocument page = XDocument.Load(Path.Combine(pagesDirectory, pageName));
+            string document = page.ToString(SaveOptions.DisableFormatting);
+
+            Assert.Contains(
+                "http://schemas.lepo.co/wpfui/2022/xaml",
+                document,
+                StringComparison.Ordinal);
+            Assert.Contains("MaxWidth=\"1000\"", document, StringComparison.Ordinal);
+            Assert.DoesNotContain("BorderBrush=\"#", document, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Background=\"#", document, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public void NoteEditorUsesThemedFluentWindow()
+    {
+        string dialogPath = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Somnia",
+            "Views",
+            "Dialogs",
+            "NoteEditorDialog.xaml");
+        XDocument dialog = XDocument.Load(dialogPath);
+
+        Assert.Equal("FluentWindow", dialog.Root?.Name.LocalName);
+        Assert.Contains(
+            "http://schemas.lepo.co/wpfui/2022/xaml",
+            dialog.ToString(SaveOptions.DisableFormatting),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "TextFillColorPrimaryBrush",
+            dialog.ToString(SaveOptions.DisableFormatting),
             StringComparison.Ordinal);
     }
 

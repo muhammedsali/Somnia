@@ -2,10 +2,11 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using FluentFlyoutWPF.Somnia.Contracts;
+using Wpf.Ui.Controls;
 
 namespace FluentFlyoutWPF.Somnia.Views.Dialogs;
 
-public partial class NoteEditorDialog : Window
+public partial class NoteEditorDialog : FluentWindow
 {
     private readonly ObservableCollection<ChecklistItemEditor> checklistItems = [];
     private readonly bool isChecklist;

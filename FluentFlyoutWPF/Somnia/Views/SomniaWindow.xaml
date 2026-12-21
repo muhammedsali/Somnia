@@ -1,10 +1,10 @@
-<controls:MicaWindow
+<ui:FluentWindow
     x:Class="FluentFlyoutWPF.Somnia.Views.SomniaWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="clr-namespace:MicaWPF.Controls;assembly=MicaWPF"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:local="clr-namespace:FluentFlyoutWPF.Somnia.Views"
+    xmlns:localPages="clr-namespace:FluentFlyoutWPF.Pages"
     xmlns:contracts="clr-namespace:FluentFlyoutWPF.Somnia.Contracts"
     xmlns:pages="clr-namespace:FluentFlyoutWPF.Somnia.Views.Pages"
     Title="{DynamicResource SomniaWindowTitle}"
@@ -14,9 +14,28 @@
     MinHeight="480"
     WindowStartupLocation="CenterScreen"
     ResizeMode="CanResize"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+    ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     Loaded="SomniaWindow_Loaded">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar
+            Grid.Row="0"
+            Title="{DynamicResource SomniaWindowTitle}"
+            Panel.ZIndex="1"
+            HorizontalContentAlignment="Center">
+            <ui:TitleBar.Icon>
+                <ui:SymbolIcon Symbol="Grid24" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
     <ui:NavigationView
         x:Name="RootNavigation"
+        Grid.Row="1"
         PaneDisplayMode="Left"
         PreviewMouseLeftButtonUp="SomniaNavigationView_PreviewMouseLeftButtonUp"
         PaneTitle="{DynamicResource SomniaWindowTitle}"
@@ -34,32 +53,57 @@
                 Tag="{x:Static contracts:SomniaPageKey.Orbit}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaCatalogTitle}"
+                Icon="{ui:SymbolIcon Apps24}"
                 TargetPageType="{x:Type pages:ModuleCatalogPage}"
                 Tag="{x:Static contracts:SomniaPageKey.ModuleCatalog}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaNotesTitle}"
+                Icon="{ui:SymbolIcon Notebook24}"
                 TargetPageType="{x:Type pages:NotesPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Notes}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaTasksTitle}"
+                Icon="{ui:SymbolIcon TaskListSquareLtr24}"
                 TargetPageType="{x:Type pages:TasksPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Tasks}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaCalendarTitle}"
+                Icon="{ui:SymbolIcon CalendarLtr24}"
                 TargetPageType="{x:Type pages:CalendarPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Calendar}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaFinanceTitle}"
+                Icon="{ui:SymbolIcon WalletCreditCard24}"
                 TargetPageType="{x:Type pages:FinancePage}"
                 Tag="{x:Static contracts:SomniaPageKey.Finance}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaWaterTitle}"
+                Icon="{ui:SymbolIcon Drop24}"
                 TargetPageType="{x:Type pages:WaterPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Water}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaLocalDataTitle}"
+                Icon="{ui:SymbolIcon Database24}"
                 TargetPageType="{x:Type pages:LocalDataPage}"
                 Tag="{x:Static contracts:SomniaPageKey.LocalData}" />
         </ui:NavigationView.MenuItems>
+        <ui:NavigationView.FooterMenuItems>
+            <ui:NavigationViewItem
+                Content="{DynamicResource MediaFlyoutTitle}"
+                Icon="{ui:SymbolIcon VideoPlayPause24}"
+                TargetPageType="{x:Type localPages:MediaFlyoutPage}"
+                Tag="MediaFlyout" />
+            <ui:NavigationViewItem
+                Content="{DynamicResource TaskbarWidgetCustomizationTitle}"
+                Icon="{ui:SymbolIcon TextboxAlignBottom24}"
+                TargetPageType="{x:Type localPages:TaskbarWidgetPage}"
+                Tag="TaskbarWidget" />
+            <ui:NavigationViewItem
+                Content="{DynamicResource SystemSettingsTitle}"
+                Icon="{ui:SymbolIcon Settings24}"
+                TargetPageType="{x:Type localPages:SystemPage}"
+                Tag="System" />
+        </ui:NavigationView.FooterMenuItems>
     </ui:NavigationView>
-</controls:MicaWindow>
+    </Grid>
+</ui:FluentWindow>

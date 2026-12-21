@@ -1,61 +1,25 @@
 <Page
     x:Class="FluentFlyoutWPF.Somnia.Views.Pages.LocalDataPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="32">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
-        <TextBlock
-            Text="{DynamicResource SomniaLocalDataTitle}"
-            FontSize="30"
-            FontWeight="SemiBold"
-            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-        <TextBlock
-            Grid.Row="1"
-            Text="{DynamicResource SomniaLocalDataDescription}"
-            TextWrapping="Wrap"
-            Margin="0,10,0,20" />
-        <StackPanel Grid.Row="2" Orientation="Horizontal">
-            <Button
-                Content="{DynamicResource SomniaLocalDataCreateBackup}"
-                IsEnabled="{Binding CanStartOperation}"
-                Click="CreateBackup_Click"
-                Margin="0,0,8,0" />
-            <Button
-                Content="{DynamicResource SomniaLocalDataRestoreBackup}"
-                IsEnabled="{Binding CanStartOperation}"
-                Click="RestoreBackup_Click" />
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1000" Margin="16">
+            <TextBlock Text="{DynamicResource SomniaLocalDataTitle}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
+            <ui:InfoBar Title="{DynamicResource SomniaLocalDataDescription}" IsOpen="True" Severity="Informational" IsClosable="False" Margin="0,0,0,12" />
+            <ui:CardControl Icon="{ui:SymbolIcon Database24}" Margin="0,0,0,12">
+                <ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource SomniaLocalDataTitle}" FontWeight="Medium" /><ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaLocalDataPrivacyWarning}" TextWrapping="Wrap" /></StackPanel></ui:CardControl.Header>
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload24}" Content="{DynamicResource SomniaLocalDataCreateBackup}" IsEnabled="{Binding CanStartOperation}" Click="CreateBackup_Click" Margin="0,0,8,0" />
+                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowUpload24}" Content="{DynamicResource SomniaLocalDataRestoreBackup}" IsEnabled="{Binding CanStartOperation}" Click="RestoreBackup_Click" />
+                </StackPanel>
+            </ui:CardControl>
+            <ProgressBar Height="4" IsIndeterminate="{Binding IsBusy}" Margin="0,0,0,12">
+                <ProgressBar.Style><Style TargetType="ProgressBar"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ProgressBar.Style>
+            </ProgressBar>
+            <ui:Card Padding="16"><ui:TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" /></ui:Card>
         </StackPanel>
-        <ProgressBar
-            Grid.Row="3"
-            Height="4"
-            Margin="0,14,0,0"
-            IsIndeterminate="{Binding IsBusy}">
-            <ProgressBar.Style>
-                <Style TargetType="ProgressBar">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </ProgressBar.Style>
-        </ProgressBar>
-        <StackPanel Grid.Row="4" Margin="0,18,0,0">
-            <TextBlock
-                Text="{Binding StatusMessage}"
-                TextWrapping="Wrap"
-                Margin="0,0,0,14" />
-            <TextBlock
-                Text="{DynamicResource SomniaLocalDataPrivacyWarning}"
-                TextWrapping="Wrap"
-                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-        </StackPanel>
-    </Grid>
+    </ScrollViewer>
 </Page>
