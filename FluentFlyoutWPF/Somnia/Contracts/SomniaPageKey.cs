@@ -5,5 +5,7 @@ public enum SomniaPageKey
     Home,
     Orbit,
     ModuleCatalog,
-    Notes
+    Notes,
+    Tasks,
+    Calendar
 }

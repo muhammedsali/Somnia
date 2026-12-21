@@ -1,3 +1,4 @@
+using FluentFlyoutWPF.Somnia.Contracts;
 using FluentFlyoutWPF.Somnia.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -113,6 +114,9 @@ public sealed class SomniaDbContext(DbContextOptions<SomniaDbContext> options) :
             entity.Property(calendarEvent => calendarEvent.Title).IsRequired();
             entity.Property(calendarEvent => calendarEvent.EventType).IsRequired();
             entity.Property(calendarEvent => calendarEvent.Location).IsRequired();
+            entity.Property(calendarEvent => calendarEvent.Frequency).HasDefaultValue(RecurrenceFrequency.None);
+            entity.Property(calendarEvent => calendarEvent.Interval).HasDefaultValue(1);
+            entity.Property(calendarEvent => calendarEvent.WeekdaysMask).HasDefaultValue(0);
             entity.HasIndex(calendarEvent => calendarEvent.StartAt);
         });
 

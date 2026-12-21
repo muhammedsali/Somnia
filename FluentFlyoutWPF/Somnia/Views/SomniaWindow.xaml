@@ -38,6 +38,12 @@
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaNotesTitle}"
                 Tag="{x:Static contracts:SomniaPageKey.Notes}" />
+            <ui:NavigationViewItem
+                Content="{DynamicResource SomniaTasksTitle}"
+                Tag="{x:Static contracts:SomniaPageKey.Tasks}" />
+            <ui:NavigationViewItem
+                Content="{DynamicResource SomniaCalendarTitle}"
+                Tag="{x:Static contracts:SomniaPageKey.Calendar}" />
         </ui:NavigationView.MenuItems>
     </ui:NavigationView>
 </controls:MicaWindow>

@@ -1,0 +1,120 @@
+<Page
+    x:Class="FluentFlyoutWPF.Somnia.Views.Pages.CalendarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:contracts="clr-namespace:FluentFlyoutWPF.Somnia.Contracts">
+    <Grid Margin="32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,18">
+            <TextBlock Text="{DynamicResource SomniaCalendarTitle}" FontSize="30" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{DynamicResource SomniaCalendarPrevious}" Click="PreviousWeek_Click" />
+                <TextBlock Text="{Binding WeekStartDate}" VerticalAlignment="Center" Margin="12,0" />
+                <Button Content="{DynamicResource SomniaCalendarNext}" Click="NextWeek_Click" />
+            </StackPanel>
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="360" />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <ListView ItemsSource="{Binding Occurrences}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Button Tag="{Binding}" Click="EditEvent_Click" HorizontalContentAlignment="Stretch"
+                                    Padding="12" Margin="2">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding StartAt, StringFormat={}{0:g}}"
+                                               Margin="16,0,0,0" VerticalAlignment="Center" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding EventType}" Opacity="0.7" />
+                                        <TextBlock Text="{Binding Location}" Opacity="0.7" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <TextBlock Text="{DynamicResource SomniaCalendarEmpty}" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Occurrences.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+            <Border Grid.Column="2" Padding="16" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Button Content="{DynamicResource SomniaCalendarNewEvent}" Click="NewEvent_Click"
+                                HorizontalAlignment="Left" Margin="0,0,0,12" />
+                        <TextBlock Text="{DynamicResource SomniaNotesTitleField}" Margin="0,0,0,3" />
+                        <TextBox x:Name="TitleTextBox" MinHeight="32" Margin="0,0,0,8" />
+                        <TextBlock Text="{DynamicResource SomniaCalendarEventTypeField}" Margin="0,0,0,3" />
+                        <ComboBox
+                            x:Name="EventTypeComboBox"
+                            SelectedIndex="0"
+                            SelectedValuePath="Tag"
+                            MinHeight="32"
+                            Margin="0,0,0,8">
+                            <ComboBoxItem Content="{DynamicResource SomniaCalendarMeeting}" Tag="Meeting" />
+                            <ComboBoxItem Content="{DynamicResource SomniaCalendarFocusBlock}" Tag="FocusBlock" />
+                            <ComboBoxItem Content="{DynamicResource SomniaCalendarRoutine}" Tag="Routine" />
+                        </ComboBox>
+                        <TextBlock Text="{DynamicResource SomniaCalendarLocationField}" Margin="0,0,0,3" />
+                        <TextBox x:Name="LocationTextBox" MinHeight="32" Margin="0,0,0,8" />
+                        <TextBlock Text="{DynamicResource SomniaCalendarStartDateField}" Margin="0,0,0,3" />
+                        <DatePicker x:Name="StartDatePicker" MinHeight="32" Margin="0,0,0,8" />
+                        <TextBlock Text="{DynamicResource SomniaCalendarStartTimeField}" Margin="0,0,0,3" />
+                        <TextBox x:Name="StartTimeTextBox" MinHeight="32" Margin="0,0,0,8" />
+                        <TextBlock Text="{DynamicResource SomniaCalendarDurationField}" Margin="0,0,0,3" />
+                        <TextBox x:Name="DurationTextBox" MinHeight="32" Margin="0,0,0,8" />
+                        <TextBlock Text="{DynamicResource SomniaCalendarFrequencyField}" Margin="0,0,0,3" />
+                        <ComboBox
+                            x:Name="FrequencyComboBox"
+                            SelectedIndex="0"
+                            SelectedValuePath="Tag"
+                            MinHeight="32"
+                            Margin="0,0,0,8">
+                            <ComboBoxItem Content="{DynamicResource SomniaCalendarFrequencyNone}" Tag="{x:Static contracts:RecurrenceFrequency.None}" />
+                            <ComboBoxItem Content="{DynamicResource SomniaCalendarFrequencyDaily}" Tag="{x:Static contracts:RecurrenceFrequency.Daily}" />
+                            <ComboBoxItem Content="{DynamicResource SomniaCalendarFrequencyWeekly}" Tag="{x:Static contracts:RecurrenceFrequency.Weekly}" />
+                        </ComboBox>
+                        <TextBlock Text="{DynamicResource SomniaCalendarIntervalField}" Margin="0,0,0,3" />
+                        <TextBox x:Name="IntervalTextBox" MinHeight="32" Margin="0,0,0,8" />
+                        <TextBlock Text="{DynamicResource SomniaCalendarWeekdaysField}" Margin="0,0,0,4" />
+                        <WrapPanel Margin="0,0,0,8">
+                            <CheckBox x:Name="MondayCheckBox" Margin="0,0,8,0" />
+                            <CheckBox x:Name="TuesdayCheckBox" Margin="0,0,8,0" />
+                            <CheckBox x:Name="WednesdayCheckBox" Margin="0,0,8,0" />
+                            <CheckBox x:Name="ThursdayCheckBox" Margin="0,0,8,0" />
+                            <CheckBox x:Name="FridayCheckBox" Margin="0,0,8,0" />
+                            <CheckBox x:Name="SaturdayCheckBox" Margin="0,0,8,0" />
+                            <CheckBox x:Name="SundayCheckBox" />
+                        </WrapPanel>
+                        <TextBlock Text="{DynamicResource SomniaCalendarEndDateField}" Margin="0,0,0,3" />
+                        <DatePicker x:Name="EndDatePicker" MinHeight="32" Margin="0,0,0,10" />
+                        <Button Content="{DynamicResource SomniaNotesSave}" Click="SaveEvent_Click"
+                                HorizontalAlignment="Left" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

@@ -70,6 +70,42 @@ public sealed class SomniaStartupLocalizationTests
         "SomniaNotesChecked"
     ];
 
+    private static readonly string[] TaskCalendarKeys =
+    [
+        "SomniaTasksTitle",
+        "SomniaTasksNewTask",
+        "SomniaTasksCategoryField",
+        "SomniaTasksPriorityField",
+        "SomniaTasksDueAtField",
+        "SomniaTasksTopPriority",
+        "SomniaTasksAll",
+        "SomniaTasksPending",
+        "SomniaTasksCompleted",
+        "SomniaTasksEmpty",
+        "SomniaCalendarTitle",
+        "SomniaCalendarNewEvent",
+        "SomniaCalendarEventTypeField",
+        "SomniaCalendarLocationField",
+        "SomniaCalendarStartDateField",
+        "SomniaCalendarStartTimeField",
+        "SomniaCalendarDurationField",
+        "SomniaCalendarFrequencyField",
+        "SomniaCalendarFrequencyNone",
+        "SomniaCalendarFrequencyDaily",
+        "SomniaCalendarFrequencyWeekly",
+        "SomniaCalendarIntervalField",
+        "SomniaCalendarWeekdaysField",
+        "SomniaCalendarEndDateField",
+        "SomniaCalendarMeeting",
+        "SomniaCalendarFocusBlock",
+        "SomniaCalendarRoutine",
+        "SomniaCalendarPrevious",
+        "SomniaCalendarNext",
+        "SomniaCalendarEmpty",
+        "SomniaWorkspaceOperationFailed",
+        "SomniaWorkspaceInvalidInput"
+    ];
+
     [Fact]
     public void AllDictionariesContainDatabaseFailureMessage()
     {
@@ -141,6 +177,35 @@ public sealed class SomniaStartupLocalizationTests
                 .ToArray();
 
             Assert.All(NotesKeys, key =>
+            {
+                XElement? resource = resources.SingleOrDefault(element =>
+                    (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);
+
+                Assert.NotNull(resource);
+                Assert.False(string.IsNullOrWhiteSpace(resource!.Value));
+            });
+        }
+    }
+
+    [Fact]
+    public void AllDictionariesContainTaskAndCalendarText()
+    {
+        string repositoryRoot = FindRepositoryRoot();
+        string localizationDirectory = Path.Combine(
+            repositoryRoot,
+            "FluentFlyoutWPF",
+            "Resources",
+            "Localization");
+        string[] dictionaries = Directory.GetFiles(localizationDirectory, "Dictionary-*.xaml");
+
+        Assert.Equal(29, dictionaries.Length);
+        foreach (string dictionary in dictionaries)
+        {
+            XElement[] resources = XDocument.Load(dictionary)
+                .Descendants()
+                .ToArray();
+
+            Assert.All(TaskCalendarKeys, key =>
             {
                 XElement? resource = resources.SingleOrDefault(element =>
                     (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);

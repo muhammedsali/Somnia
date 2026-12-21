@@ -45,6 +45,12 @@ public partial class SomniaWindow : MicaWindow
                     case SomniaPageKey.Notes:
                         RootNavigation.Navigate(typeof(NotesPage));
                         break;
+                    case SomniaPageKey.Tasks:
+                        RootNavigation.Navigate(typeof(TasksPage));
+                        break;
+                    case SomniaPageKey.Calendar:
+                        RootNavigation.Navigate(typeof(CalendarPage));
+                        break;
                 }
             }
         };
@@ -72,6 +78,16 @@ public partial class SomniaWindow : MicaWindow
                     NotesViewModel notesViewModel = new(runtime.NotesService);
                     notesPage.DataContext = notesViewModel;
                     await notesViewModel.LoadAsync();
+                    break;
+                case TasksPage tasksPage:
+                    TasksViewModel tasksViewModel = new(runtime.TasksService);
+                    tasksPage.DataContext = tasksViewModel;
+                    await tasksViewModel.LoadAsync();
+                    break;
+                case CalendarPage calendarPage:
+                    CalendarViewModel calendarViewModel = new(runtime.CalendarService);
+                    calendarPage.DataContext = calendarViewModel;
+                    await calendarViewModel.LoadAsync();
                     break;
             }
         };
