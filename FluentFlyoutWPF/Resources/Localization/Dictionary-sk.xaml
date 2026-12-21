@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Týmto sa nahradí aktuálna databáza Somnia vybranou zálohou. Najprv sa vytvorí bezpečnostná kópia. Pokračovať?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Uložiť zálohu Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Vybrať zálohu Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Záloha Somnia (*.db)|*.db|Všetky súbory (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Otvoriť Somnia</system:String>
     <system:String x:Key="TitleText">Nastavenia FluentFlyout</system:String>
     <system:String x:Key="HomeTitle">Domov</system:String>

@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Это действие заменит текущую базу данных Somnia выбранной резервной копией. Сначала будет создана страховочная копия. Продолжить?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Сохранить резервную копию Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Выбрать резервную копию Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Резервная копия Somnia (*.db)|*.db|Все файлы (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Открыть Somnia</system:String>
     <system:String x:Key="BackgroundBlurOption1" xml:space="preserve"> Отключено</system:String>
     <system:String x:Key="BackgroundBlurTitle">Размытие фона</system:String>

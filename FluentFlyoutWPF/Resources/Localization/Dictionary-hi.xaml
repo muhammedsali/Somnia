@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">यह वर्तमान Somnia डेटाबेस को चुने गए बैकअप से बदल देगा। पहले एक सुरक्षा प्रति बनाई जाएगी। जारी रखें?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia बैकअप सहेजें</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia बैकअप चुनें</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia बैकअप (*.db)|*.db|सभी फ़ाइलें (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia खोलें</system:String>
     <system:String x:Key="TitleText">FluentFlyout विकल्प</system:String>
     <system:String x:Key="MediaFlyoutTitle">मीडिया फ्लाईआउट</system:String>

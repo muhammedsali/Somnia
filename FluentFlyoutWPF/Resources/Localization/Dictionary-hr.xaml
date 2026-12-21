@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Ovim će se postojeća baza podataka Somnije zamijeniti odabranom sigurnosnom kopijom. Najprije će se izraditi zaštitna kopija. Nastaviti?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Spremi sigurnosnu kopiju Somnije</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Odaberi sigurnosnu kopiju Somnije</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Sigurnosna kopija Somnije (*.db)|*.db|Sve datoteke (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Otvori Somnia</system:String>
     <system:String x:Key="TitleText">FluentFlyout Postavke</system:String>
     <system:String x:Key="MediaFlyoutTitle">Uređivanje iskočnog prozora za medije</system:String>

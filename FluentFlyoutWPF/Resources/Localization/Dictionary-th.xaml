@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">การดำเนินการนี้จะแทนที่ฐานข้อมูล Somnia ปัจจุบันด้วยข้อมูลสำรองที่เลือก โดยจะสร้างสำเนาความปลอดภัยก่อน ดำเนินการต่อหรือไม่</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">บันทึกข้อมูลสำรอง Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">เลือกข้อมูลสำรอง Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">ข้อมูลสำรอง Somnia (*.db)|*.db|ไฟล์ทั้งหมด (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">เปิด Somnia</system:String>
     <system:String x:Key="TitleText">การตั้งค่า FluentFlyout</system:String>
     <system:String x:Key="HomeTitle">หน้าหลัก</system:String>

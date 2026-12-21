@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Ця дія замінить поточну базу даних Somnia вибраною резервною копією. Спочатку буде створено захисну копію. Продовжити?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Зберегти резервну копію Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Вибрати резервну копію Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Резервна копія Somnia (*.db)|*.db|Усі файли (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Відкрити Somnia</system:String>
     <system:String x:Key="TitleText">Налаштування FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">Cпливаюче медіа-меню</system:String>

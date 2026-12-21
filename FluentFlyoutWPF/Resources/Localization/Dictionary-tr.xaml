@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Bu işlem mevcut Somnia veritabanını seçilen yedekle değiştirir. Önce güvenlik kopyası oluşturulur. Devam edilsin mi?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia yedeğini kaydet</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia yedeği seç</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia yedeği (*.db)|*.db|Tüm dosyalar (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia'yı aç</system:String>
     <system:String x:Key="TitleText">FluentFlyout Ayarları</system:String>
     <system:String x:Key="MediaFlyoutTitle">Medya Penceresi</system:String>

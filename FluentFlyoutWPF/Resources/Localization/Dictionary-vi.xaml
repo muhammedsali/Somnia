@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Thao tác này sẽ thay thế cơ sở dữ liệu Somnia hiện tại bằng bản sao lưu đã chọn. Một bản sao an toàn sẽ được tạo trước. Tiếp tục?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Lưu bản sao lưu Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Chọn bản sao lưu Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Bản sao lưu Somnia (*.db)|*.db|Tất cả tệp (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Mở Somnia</system:String>
     <system:String x:Key="TitleText">Cấu hình FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">Media flyout</system:String>

@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Cette action remplace la base de données Somnia actuelle par la sauvegarde choisie. Une copie de sécurité sera créée avant. Continuer ?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Enregistrer une sauvegarde Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Choisir une sauvegarde Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Sauvegarde Somnia (*.db)|*.db|Tous les fichiers (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Ouvrir Somnia</system:String>
     <system:String x:Key="PositionBottomLeft" xml:space="preserve"> En bas à gauche</system:String>
     <system:String x:Key="PositionBottomCenter" xml:space="preserve"> En bas au centre</system:String>

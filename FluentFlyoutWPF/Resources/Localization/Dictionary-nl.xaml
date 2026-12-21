@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Dit vervangt de huidige Somnia-database door de geselecteerde back-up. Er wordt eerst een veiligheidskopie gemaakt. Doorgaan?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia-back-up opslaan</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia-back-up kiezen</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia-reservekopie (*.db)|*.db|Alle bestanden (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia openen</system:String>
     <system:String x:Key="TitleText">FluentFlyout Instellingen</system:String>
     <system:String x:Key="MediaFlyoutTitle">Media-flyout</system:String>

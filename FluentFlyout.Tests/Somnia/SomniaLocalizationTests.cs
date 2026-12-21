@@ -11,7 +11,6 @@ public sealed class SomniaLocalizationTests
         "SomniaWindowTitle",
         "SomniaOrbitTitle",
         "SomniaNavOrbit",
-        "SomniaLocalDataBackupFileFilter",
         "SomniaWaterUnitMl"
     ];
 

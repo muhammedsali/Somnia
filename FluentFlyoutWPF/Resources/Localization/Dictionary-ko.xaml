@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">선택한 백업으로 현재 Somnia 데이터베이스를 대체합니다. 먼저 안전 사본을 만듭니다. 계속하시겠습니까?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia 백업 저장</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia 백업 선택</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia 백업 (*.db)|*.db|모든 파일 (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia 열기</system:String>
     <system:String x:Key="TitleText">FluentFlyout 설정</system:String>
     <system:String x:Key="MediaFlyoutTitle">미디어 Flyout</system:String>

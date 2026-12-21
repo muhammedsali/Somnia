@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">இது தற்போதைய Somnia தரவுத்தளத்தைத் தேர்ந்தெடுத்த காப்புப்பிரதியால் மாற்றும். முதலில் பாதுகாப்பு நகல் உருவாக்கப்படும். தொடரவா?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia காப்புப்பிரதியைச் சேமி</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia காப்புப்பிரதியைத் தேர்ந்தெடு</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia காப்புப்பிரதி (*.db)|*.db|அனைத்து கோப்புகளும் (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia-ஐத் திற</system:String>
     <system:String x:Key="HomeTitle">முகப்பு</system:String>
     <system:String x:Key="TitleText">FluentFlyout அமைப்புகள்</system:String>

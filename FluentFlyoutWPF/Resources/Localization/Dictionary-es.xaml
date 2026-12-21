@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Esto reemplazará la base de datos actual de Somnia. Primero se creará una copia de seguridad. ¿Continuar?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Guardar copia de seguridad de Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Elegir copia de seguridad de Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Copia de seguridad de Somnia (*.db)|*.db|Todos los archivos (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Abrir Somnia</system:String>
     <system:String x:Key="TitleText">Ajustes de FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">Flyout de Multimedia</system:String>

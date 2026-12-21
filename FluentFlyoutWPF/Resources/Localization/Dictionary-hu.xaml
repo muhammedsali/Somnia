@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Ez a jelenlegi Somnia-adatbázist a kiválasztott biztonsági mentéssel helyettesíti. Előtte biztonsági másolat készül. Folytatja?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia-mentés mentése</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia-mentés kiválasztása</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia biztonsági mentés (*.db)|*.db|Minden fájl (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia megnyitása</system:String>
     <system:String x:Key="TitleText">FluentFlyout beállítások</system:String>
     <system:String x:Key="HomeTitle">Kezdőlap</system:String>

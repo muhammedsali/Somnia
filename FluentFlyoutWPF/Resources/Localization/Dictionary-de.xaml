@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Dies ersetzt die aktuelle Somnia-Datenbank durch die ausgewählte Sicherung. Zuvor wird eine Sicherheitskopie erstellt. Fortfahren?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia-Sicherung speichern</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia-Sicherung auswählen</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia-Sicherung (*.db)|*.db|Alle Dateien (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia öffnen</system:String>
     <system:String x:Key="TitleText">FluentFlyout-Einstellungen</system:String>
     <system:String x:Key="TextBlockText2">Wähle aus einer Reihe moderner Hintergrundstile</system:String>

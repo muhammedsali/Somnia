@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">選択したバックアップで現在のSomniaデータベースを置き換えます。先に安全用コピーを作成します。続行しますか？</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somniaバックアップを保存</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somniaバックアップを選択</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somniaバックアップ (*.db)|*.db|すべてのファイル (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia を開く</system:String>
     <system:String x:Key="TitleText">FluentFlyout の設定</system:String>
     <system:String x:Key="MediaFlyoutDescription">メディア再生中に、キーボードの任意のメディアキーまたは音量キー（再生/一時停止、音量アップ/ダウンなど）を押すと、このポップアップが表示されます。再生コントロールやその他の情報と共に、メディア情報が表示されます。</system:String>

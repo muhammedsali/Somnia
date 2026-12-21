@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">此操作會將目前的 Somnia 資料庫取代為所選備份。系統會先建立安全副本。是否繼續？</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">儲存 Somnia 備份</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">選擇 Somnia 備份</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia 備份 (*.db)|*.db|所有檔案 (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">開啟 Somnia</system:String>
     <system:String x:Key="TitleText">FluentFlyout 設定</system:String>
     <system:String x:Key="MediaFlyoutTitle">媒體彈出視窗</system:String>

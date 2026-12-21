@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">פעולה זו תחליף את מסד הנתונים הנוכחי של Somnia בגיבוי שנבחר. תחילה תיווצר עותק בטיחות. להמשיך?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">שמירת גיבוי של Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">בחירת גיבוי של Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">גיבוי Somnia (*.db)|*.db|כל הקבצים (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">פתח את Somnia</system:String>
     <system:String x:Key="TitleText">הגדרות FluentFlyout</system:String>
     <system:String x:Key="BackgroundBlurOption1" xml:space="preserve"> ללא</system:String>

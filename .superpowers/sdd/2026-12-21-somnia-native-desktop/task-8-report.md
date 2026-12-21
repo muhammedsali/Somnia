@@ -34,3 +34,12 @@
 **Remaining limitation:** translations were generated internally and have not received independent native-speaker review. The five allowlisted invariant values intentionally remain shared across locales. The earlier translation-service quota issue is not being used as a completion path.
 
 The project gained no web, HTTP-client, local-server, Node, or other runtime dependency.
+
+## Backup-filter localization follow-up
+
+- Removed `SomniaLocalDataBackupFileFilter` from the invariant-key allowlist so the existing regression test checks its labels.
+- Confirmed RED before editing labels: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLocalizationTests.NonEnglishDictionariesTranslateSomniaUiValues"` failed on `Dictionary-ar.xaml` for `SomniaLocalDataBackupFileFilter`.
+- Translated “Somnia backup” and “All files” in all 28 non-English dictionaries while retaining `(*.db)|*.db|...(*.*)|*.*`. A structural audit validated four pipe-delimited segments and both extension patterns in every locale. No external service, network tool, package, or dependency was used.
+- Focused localization tests: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLocalizationTests"` — passed, 4/4.
+- Full suite: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64` — passed, 100/100 on a standalone rerun. One initial full-suite run concurrent with the build had a transient `ObjectDisposedException` in `SomniaDatabaseInitializerTests.InitializeAsync_MigrationFailurePreservesDatabaseAndReportsError`; that test passed in isolation and the standalone full-suite rerun passed.
+- WPF build: `dotnet build .\FluentFlyoutWPF\FluentFlyout.csproj -c Debug -p:Platform=x64` — passed, 0 warnings, 0 errors.

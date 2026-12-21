@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Tindakan ini mengganti basis data Somnia saat ini dengan cadangan yang dipilih. Salinan pengaman dibuat terlebih dahulu. Lanjutkan?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Simpan cadangan Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Pilih cadangan Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Cadangan Somnia (*.db)|*.db|Semua file (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Buka Somnia</system:String>
     <system:String x:Key="TitleText">Pengaturan FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">Media Flyout</system:String>

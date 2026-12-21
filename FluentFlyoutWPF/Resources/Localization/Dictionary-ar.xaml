@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">سيؤدي هذا إلى استبدال قاعدة بيانات Somnia الحالية بالنسخة الاحتياطية المحددة. سيتم إنشاء نسخة أمان أولاً. هل تريد المتابعة؟</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">حفظ نسخة Somnia الاحتياطية</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">اختيار نسخة Somnia الاحتياطية</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">نسخة Somnia الاحتياطية (*.db)|*.db|كل الملفات (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">افتح Somnia</system:String>
     <system:String x:Key="TitleText">إعدادات FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">القائمة المنبثقة</system:String>

@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">මෙම ක්‍රියාවෙන් වත්මන් Somnia දත්ත සමුදාය තෝරාගත් උපස්ථයෙන් ප්‍රතිස්ථාපනය වේ. පළමුව ආරක්ෂිත පිටපතක් සාදනු ලැබේ. ඉදිරියට යන්නද?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Somnia උපස්ථය සුරකින්න</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Somnia උපස්ථය තෝරන්න</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia උපස්ථය (*.db)|*.db|සියලුම ගොනු (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Somnia විවෘත කරන්න</system:String>
     <system:String x:Key="TitleText">වෙනස්කම්</system:String>
     <system:String x:Key="HomeTitle">මුල් පිටුව</system:String>

@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Tämä korvaa nykyisen Somnia-tietokannan valitulla varmuuskopiolla. Ensin luodaan suojakopio. Jatketaanko?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Tallenna Somnia-varmuuskopio</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Valitse Somnia-varmuuskopio</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnian varmuuskopio (*.db)|*.db|Kaikki tiedostot (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Avaa Somnia</system:String>
     <system:String x:Key="TitleText">FluentFlyout Asetukset</system:String>
     <system:String x:Key="MediaFlyoutTitle">Media Flyoutin Mukauttaminen</system:String>

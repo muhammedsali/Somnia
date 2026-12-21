@@ -13,7 +13,7 @@
     <system:String x:Key="SomniaLocalDataRestoreConfirm">Ta czynność zastąpi bieżącą bazę danych Somnia wybraną kopią zapasową. Najpierw zostanie utworzona kopia bezpieczeństwa. Kontynuować?</system:String>
     <system:String x:Key="SomniaLocalDataSaveDialogTitle">Zapisz kopię zapasową Somnia</system:String>
     <system:String x:Key="SomniaLocalDataOpenDialogTitle">Wybierz kopię zapasową Somnia</system:String>
-    <system:String x:Key="SomniaLocalDataBackupFileFilter">Somnia backup (*.db)|*.db|All files (*.*)|*.*</system:String>
+    <system:String x:Key="SomniaLocalDataBackupFileFilter">Kopia zapasowa Somnia (*.db)|*.db|Wszystkie pliki (*.*)|*.*</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Otwórz Somnia</system:String>
     <system:String x:Key="TitleText">FluentFlyout - Ustawienia</system:String>
     <system:String x:Key="MediaFlyoutTitle">Panel Mediów</system:String>
