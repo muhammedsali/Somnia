@@ -6,6 +6,7 @@ using MicaWPF.Controls;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using System.Windows.Media;
 using Wpf.Ui.Controls;
 
 namespace FluentFlyoutWPF.Somnia.Views;
@@ -25,38 +26,6 @@ public partial class SomniaWindow : MicaWindow
             if (RootNavigation.SelectedItem is NavigationViewItem { Tag: SomniaPageKey page })
             {
                 ((SomniaShellViewModel)DataContext).NavigateTo(page);
-                if (runtime is null)
-                {
-                    return;
-                }
-
-                switch (page)
-                {
-                    case SomniaPageKey.Orbit:
-                        RootNavigation.Navigate(typeof(OrbitPage));
-                        break;
-                    case SomniaPageKey.ModuleCatalog:
-                        RootNavigation.Navigate(typeof(ModuleCatalogPage));
-                        break;
-                    case SomniaPageKey.Notes:
-                        RootNavigation.Navigate(typeof(NotesPage));
-                        break;
-                    case SomniaPageKey.Tasks:
-                        RootNavigation.Navigate(typeof(TasksPage));
-                        break;
-                    case SomniaPageKey.Calendar:
-                        RootNavigation.Navigate(typeof(CalendarPage));
-                        break;
-                    case SomniaPageKey.Finance:
-                        RootNavigation.Navigate(typeof(FinancePage));
-                        break;
-                    case SomniaPageKey.Water:
-                        RootNavigation.Navigate(typeof(WaterPage));
-                        break;
-                    case SomniaPageKey.LocalData:
-                        RootNavigation.Navigate(typeof(LocalDataPage));
-                        break;
-                }
             }
         };
 
@@ -147,6 +116,25 @@ public partial class SomniaWindow : MicaWindow
 
         instance.Activate();
         instance.Focus();
+    }
+
+    private void SomniaNavigationView_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        DependencyObject? current = e.OriginalSource as DependencyObject;
+        while (current is not null && current != sender)
+        {
+            if (current is NavigationViewItem { Tag: SomniaPageKey page })
+            {
+                ((SomniaShellViewModel)DataContext).NavigateTo(page);
+                if (runtime is not null)
+                {
+                    RootNavigation.Navigate(GetPageType(page));
+                }
+                break;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
     }
 
     private async void SomniaWindow_Loaded(object sender, RoutedEventArgs e)

@@ -116,6 +116,58 @@ public sealed class SomniaLocalizationTests
     }
 
     [Fact]
+    public void SomniaNavigationItemsDeclareTargetPageTypes()
+    {
+        string somniaDirectory = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Somnia",
+            "Views");
+        XDocument window = XDocument.Load(Path.Combine(somniaDirectory, "SomniaWindow.xaml"));
+
+        XElement[] menuItems = window
+            .Descendants()
+            .Where(element => element.Name.LocalName == "NavigationViewItem")
+            .ToArray();
+
+        Assert.Equal(8, menuItems.Length);
+        foreach (XElement menuItem in menuItems)
+        {
+            Assert.False(
+                string.IsNullOrWhiteSpace((string?)menuItem.Attribute("TargetPageType")),
+                $"Missing TargetPageType for {(string?)menuItem.Attribute("Tag")}");
+        }
+    }
+
+    [Fact]
+    public void SomniaNavigationHasDirectMouseClickHandler()
+    {
+        string somniaDirectory = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Somnia",
+            "Views");
+        XDocument window = XDocument.Load(Path.Combine(somniaDirectory, "SomniaWindow.xaml"));
+        string codeBehind = File.ReadAllText(Path.Combine(somniaDirectory, "SomniaWindow.xaml.cs"));
+
+        XElement navigation = window
+            .Descendants()
+            .Single(element => element.Name.LocalName == "NavigationView");
+
+        Assert.Equal(
+            "SomniaNavigationView_PreviewMouseLeftButtonUp",
+            (string?)navigation.Attribute("PreviewMouseLeftButtonUp"));
+        Assert.Contains(
+            "SomniaNavigationView_PreviewMouseLeftButtonUp",
+            codeBehind,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "GetPageType(page)",
+            codeBehind,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TraySomniaCommandHasLocalizedAccessibleNameAndKeepsItsClickHandler()
     {
         string mainWindowPath = Path.Combine(FindRepositoryRoot(), "FluentFlyoutWPF", "MainWindow.xaml");

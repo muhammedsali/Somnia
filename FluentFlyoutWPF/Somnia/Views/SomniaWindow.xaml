@@ -6,6 +6,7 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:local="clr-namespace:FluentFlyoutWPF.Somnia.Views"
     xmlns:contracts="clr-namespace:FluentFlyoutWPF.Somnia.Contracts"
+    xmlns:pages="clr-namespace:FluentFlyoutWPF.Somnia.Views.Pages"
     Title="{DynamicResource SomniaWindowTitle}"
     Width="1080"
     Height="720"
@@ -17,6 +18,7 @@
     <ui:NavigationView
         x:Name="RootNavigation"
         PaneDisplayMode="Left"
+        PreviewMouseLeftButtonUp="SomniaNavigationView_PreviewMouseLeftButtonUp"
         PaneTitle="{DynamicResource SomniaWindowTitle}"
         OpenPaneLength="240"
         IsPaneToggleVisible="False"
@@ -28,27 +30,35 @@
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaNavOrbit}"
                 Icon="{ui:SymbolIcon Home24}"
+                TargetPageType="{x:Type pages:OrbitPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Orbit}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaCatalogTitle}"
+                TargetPageType="{x:Type pages:ModuleCatalogPage}"
                 Tag="{x:Static contracts:SomniaPageKey.ModuleCatalog}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaNotesTitle}"
+                TargetPageType="{x:Type pages:NotesPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Notes}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaTasksTitle}"
+                TargetPageType="{x:Type pages:TasksPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Tasks}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaCalendarTitle}"
+                TargetPageType="{x:Type pages:CalendarPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Calendar}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaFinanceTitle}"
+                TargetPageType="{x:Type pages:FinancePage}"
                 Tag="{x:Static contracts:SomniaPageKey.Finance}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaWaterTitle}"
+                TargetPageType="{x:Type pages:WaterPage}"
                 Tag="{x:Static contracts:SomniaPageKey.Water}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaLocalDataTitle}"
+                TargetPageType="{x:Type pages:LocalDataPage}"
                 Tag="{x:Static contracts:SomniaPageKey.LocalData}" />
         </ui:NavigationView.MenuItems>
     </ui:NavigationView>
