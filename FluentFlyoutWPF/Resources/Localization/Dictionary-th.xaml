@@ -196,4 +196,19 @@
     <system:String x:Key="SomniaWaterIntakeHistory">Today's intake</system:String>
     <system:String x:Key="SomniaWaterLabelGlass">Glass</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Bottle</system:String>
+<system:String x:Key="SomniaWindowTitle">Somnia</system:String>
+<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaOrbitNotesSummary">Notes</system:String>
+<system:String x:Key="SomniaOrbitFinanceSummary">Finance</system:String>
+<system:String x:Key="SomniaOrbitFinanceThisMonth">This month</system:String>
+<system:String x:Key="SomniaOrbitWaterSummary">Water today</system:String>
+<system:String x:Key="SomniaOrbitTasksSummary">Pending tasks</system:String>
+<system:String x:Key="SomniaOrbitCalendarSummary">Upcoming events</system:String>
+<system:String x:Key="SomniaOrbitSummaryUnavailable">Summary unavailable. Check your local data and try again.</system:String>
+<system:String x:Key="SomniaOrbitNotesNavigation">Open notes</system:String>
+<system:String x:Key="SomniaOrbitFinanceNavigation">Open finance</system:String>
+<system:String x:Key="SomniaOrbitWaterNavigation">Open water</system:String>
+<system:String x:Key="SomniaOrbitTasksNavigation">Open tasks</system:String>
+<system:String x:Key="SomniaOrbitCalendarNavigation">Open calendar</system:String>
+<system:String x:Key="SomniaWaterUnitMl">ml</system:String>
 </ResourceDictionary>

@@ -5,7 +5,7 @@ namespace FluentFlyoutWPF.Somnia.ViewModels;
 
 public partial class SomniaShellViewModel : ObservableObject
 {
-    private SomniaPageKey _currentPage = SomniaPageKey.Home;
+    private SomniaPageKey _currentPage = SomniaPageKey.Orbit;
     private LocalDataViewModel? _localDataViewModel;
 
     public SomniaPageKey CurrentPage

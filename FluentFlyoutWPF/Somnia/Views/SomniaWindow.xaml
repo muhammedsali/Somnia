@@ -6,7 +6,7 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:local="clr-namespace:FluentFlyoutWPF.Somnia.Views"
     xmlns:contracts="clr-namespace:FluentFlyoutWPF.Somnia.Contracts"
-    Title="Somnia"
+    Title="{DynamicResource SomniaWindowTitle}"
     Width="1080"
     Height="720"
     MinWidth="760"
@@ -17,7 +17,7 @@
     <ui:NavigationView
         x:Name="RootNavigation"
         PaneDisplayMode="Left"
-        PaneTitle="Somnia"
+        PaneTitle="{DynamicResource SomniaWindowTitle}"
         OpenPaneLength="240"
         IsPaneToggleVisible="False"
         IsPaneOpen="True"
@@ -26,11 +26,8 @@
         FrameMargin="0">
         <ui:NavigationView.MenuItems>
             <ui:NavigationViewItem
-                Content="{DynamicResource HomeTitle}"
+                Content="{DynamicResource SomniaNavOrbit}"
                 Icon="{ui:SymbolIcon Home24}"
-                Tag="{x:Static contracts:SomniaPageKey.Home}" />
-            <ui:NavigationViewItem
-                Content="{DynamicResource SomniaOrbitTitle}"
                 Tag="{x:Static contracts:SomniaPageKey.Orbit}" />
             <ui:NavigationViewItem
                 Content="{DynamicResource SomniaCatalogTitle}"

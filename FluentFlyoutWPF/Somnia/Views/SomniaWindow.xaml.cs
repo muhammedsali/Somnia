@@ -5,7 +5,6 @@ using FluentFlyoutWPF.Somnia.Views.Pages;
 using MicaWPF.Controls;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Threading;
 using Wpf.Ui.Controls;
 
@@ -33,9 +32,6 @@ public partial class SomniaWindow : MicaWindow
 
                 switch (page)
                 {
-                    case SomniaPageKey.Home:
-                        RootNavigation.Navigate(typeof(SomniaHomePage));
-                        break;
                     case SomniaPageKey.Orbit:
                         RootNavigation.Navigate(typeof(OrbitPage));
                         break;
@@ -74,9 +70,20 @@ public partial class SomniaWindow : MicaWindow
             switch (args.Page)
             {
                 case OrbitPage orbitPage:
-                    OrbitViewModel orbitViewModel = new(runtime.OrbitService);
+                    OrbitViewModel orbitViewModel = new(
+                        runtime.OrbitService,
+                        runtime.NotesService,
+                        runtime.FinanceService,
+                        runtime.WaterService,
+                        runtime.TasksService,
+                        runtime.CalendarService);
+                    orbitViewModel.NavigationRequested += pageKey =>
+                    {
+                        ((SomniaShellViewModel)DataContext).NavigateTo(pageKey);
+                        RootNavigation.Navigate(GetPageType(pageKey));
+                    };
                     orbitPage.DataContext = orbitViewModel;
-                    await orbitViewModel.LoadAsync();
+                    await orbitViewModel.RefreshAsync();
                     break;
                 case ModuleCatalogPage catalogPage:
                     ModuleCatalogViewModel catalogViewModel = new(runtime.OrbitService);
@@ -161,28 +168,20 @@ public partial class SomniaWindow : MicaWindow
         }
 
         ((SomniaShellViewModel)DataContext).AttachRuntime(runtime);
-        RootNavigation.Navigate(typeof(SomniaHomePage));
+        RootNavigation.Navigate(typeof(OrbitPage));
     }
-}
 
-public sealed class SomniaHomePage : Page
-{
-    public SomniaHomePage()
-    {
-        Content = new Grid
+    private static Type GetPageType(SomniaPageKey pageKey) =>
+        pageKey switch
         {
-            Margin = new Thickness(40),
-            Children =
-            {
-                new System.Windows.Controls.TextBlock
-                {
-                    Text = "Somnia",
-                    FontSize = 36,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = (Brush)Application.Current.FindResource("TextFillColorPrimaryBrush"),
-                    VerticalAlignment = VerticalAlignment.Top
-                }
-            }
+            SomniaPageKey.Orbit => typeof(OrbitPage),
+            SomniaPageKey.ModuleCatalog => typeof(ModuleCatalogPage),
+            SomniaPageKey.Notes => typeof(NotesPage),
+            SomniaPageKey.Tasks => typeof(TasksPage),
+            SomniaPageKey.Calendar => typeof(CalendarPage),
+            SomniaPageKey.Finance => typeof(FinancePage),
+            SomniaPageKey.Water => typeof(WaterPage),
+            SomniaPageKey.LocalData => typeof(LocalDataPage),
+            _ => throw new ArgumentOutOfRangeException(nameof(pageKey), pageKey, null)
         };
-    }
 }

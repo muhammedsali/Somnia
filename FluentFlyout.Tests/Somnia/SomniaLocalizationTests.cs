@@ -1,0 +1,118 @@
+using System.IO;
+using System.Xml.Linq;
+using Xunit;
+
+namespace FluentFlyout.Tests.Somnia;
+
+public sealed class SomniaLocalizationTests
+{
+    private static readonly string[] RequiredSomniaKeys =
+    [
+        "SomniaWindowTitle",
+        "SomniaNavOrbit",
+        "SomniaOrbitNotesSummary",
+        "SomniaOrbitFinanceSummary",
+        "SomniaOrbitFinanceThisMonth",
+        "SomniaOrbitWaterSummary",
+        "SomniaOrbitTasksSummary",
+        "SomniaOrbitCalendarSummary",
+        "SomniaOrbitSummaryUnavailable",
+        "SomniaWaterUnitMl",
+        "SomniaOrbitNotesNavigation",
+        "SomniaOrbitFinanceNavigation",
+        "SomniaOrbitWaterNavigation",
+        "SomniaOrbitTasksNavigation",
+        "SomniaOrbitCalendarNavigation"
+    ];
+
+    [Fact]
+    public void AllDictionariesContainSomniaKeys()
+    {
+        string localizationDirectory = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Resources",
+            "Localization");
+        string[] dictionaries = Directory.GetFiles(localizationDirectory, "Dictionary-*.xaml")
+            .OrderBy(Path.GetFileName, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.Equal(29, dictionaries.Length);
+        Dictionary<string, string> englishResources = ReadSomniaResources(
+            Path.Combine(localizationDirectory, "Dictionary-en-US.xaml"));
+        string[] expectedKeys = englishResources.Keys.Order(StringComparer.Ordinal).ToArray();
+
+        Assert.All(RequiredSomniaKeys, key => Assert.Contains(key, expectedKeys));
+        foreach (string dictionary in dictionaries)
+        {
+            Dictionary<string, string> resources = ReadSomniaResources(dictionary);
+            Assert.Equal(expectedKeys, resources.Keys.Order(StringComparer.Ordinal));
+            Assert.All(resources, entry => Assert.False(
+                string.IsNullOrWhiteSpace(entry.Value),
+                $"{Path.GetFileName(dictionary)} has an empty value for {entry.Key}."));
+            Assert.All(RequiredSomniaKeys, key => Assert.False(
+                string.IsNullOrWhiteSpace(resources[key]),
+                $"{Path.GetFileName(dictionary)} is missing a value for {key}."));
+        }
+    }
+
+    [Fact]
+    public void SomniaOpensOrbitWithoutTheLegacyHomeEntry()
+    {
+        string somniaDirectory = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Somnia",
+            "Views");
+        XDocument window = XDocument.Load(Path.Combine(somniaDirectory, "SomniaWindow.xaml"));
+        string codeBehind = File.ReadAllText(Path.Combine(somniaDirectory, "SomniaWindow.xaml.cs"));
+
+        Assert.DoesNotContain(
+            window.Descendants(),
+            element => ((string?)element.Attribute("Tag"))
+                ?.Contains("SomniaPageKey.Home", StringComparison.Ordinal) == true);
+        Assert.Contains("RootNavigation.Navigate(typeof(OrbitPage));", codeBehind, StringComparison.Ordinal);
+        Assert.DoesNotContain("SomniaHomePage", codeBehind, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TraySomniaCommandHasLocalizedAccessibleNameAndKeepsItsClickHandler()
+    {
+        string mainWindowPath = Path.Combine(FindRepositoryRoot(), "FluentFlyoutWPF", "MainWindow.xaml");
+        XElement openSomnia = XDocument.Load(mainWindowPath)
+            .Descendants()
+            .Single(element => (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Name") == "NotifyIconOpenSomnia");
+        string localizedName = "{DynamicResource TrayIcon_OpenSomniaOption}";
+
+        Assert.Equal(localizedName, (string?)openSomnia.Attribute("Header"));
+        Assert.Equal(localizedName, (string?)openSomnia.Attribute("AutomationProperties.Name"));
+        Assert.Equal("openSomnia", (string?)openSomnia.Attribute("Click"));
+    }
+
+    private static Dictionary<string, string> ReadSomniaResources(string path) =>
+        XDocument.Load(path)
+            .Descendants()
+            .Select(element => new
+            {
+                Key = (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key"),
+                Value = element.Value
+            })
+            .Where(resource => resource.Key?.StartsWith("Somnia", StringComparison.Ordinal) == true)
+            .ToDictionary(resource => resource.Key!, resource => resource.Value, StringComparer.Ordinal);
+
+    private static string FindRepositoryRoot()
+    {
+        for (DirectoryInfo? directory = new(AppContext.BaseDirectory);
+             directory is not null;
+             directory = directory.Parent)
+        {
+            if (Directory.Exists(Path.Combine(directory.FullName, "FluentFlyoutWPF")) &&
+                Directory.Exists(Path.Combine(directory.FullName, "FluentFlyout.Tests")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new DirectoryNotFoundException("Could not locate the repository root.");
+    }
+}

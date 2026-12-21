@@ -43,6 +43,9 @@ FluentFlyout features smooth animations, blends with your system's color themes 
 - Includes Repeat All, Repeat One and Shuffle
 - Sits unobtrusively in system tray
 
+## Somnia (offline personal dashboard)
+Open Somnia from FluentFlyout's system-tray menu. Orbit is the home dashboard; open an installed Notes, Tasks, Calendar, Finance, or Water card to visit its native page. Somnia works offline and stores its data locally at `%LOCALAPPDATA%\Somnia\somnia.db`. Use **Local data** to create or restore backups. Somnia needs no account or subscription, and its records are not uploaded.
+
 <p align="center">
     <a href="https://www.windowscentral.com/microsoft/windows-11/microsoft-is-too-busy-with-ai-to-fix-windows-11s-design-so-developers-stepped-up"><img height="40px" alt="Windows Central" src="https://cdn.mos.cms.futurecdn.net/pJbSHFPBawZknTYBZnj9tS-970-80.jpg.webp"></a>
     &nbsp;&nbsp;&nbsp;

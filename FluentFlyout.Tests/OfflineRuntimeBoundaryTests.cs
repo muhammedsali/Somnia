@@ -94,6 +94,48 @@ public class OfflineRuntimeBoundaryTests
         }
     }
 
+    [Fact]
+    public void WpfProjectHasNoWebOrServerRuntimeDependencies()
+    {
+        var root = FindWorkspaceRoot();
+        var appRoot = Path.Combine(root, "FluentFlyoutWPF");
+        var project = XDocument.Load(Path.Combine(appRoot, "FluentFlyout.csproj"));
+        var dependencyNames = project
+            .Descendants()
+            .Where(element => element.Name.LocalName is "PackageReference" or "ProjectReference")
+            .Select(element => (string?)element.Attribute("Include") ?? string.Empty)
+            .ToArray();
+
+        foreach (var forbiddenDependency in new[]
+        {
+            "WebView",
+            "HttpClient",
+            "System.Net.Http",
+            "AspNetCore",
+            "Kestrel",
+            "Node",
+            "Express"
+        })
+        {
+            Assert.DoesNotContain(
+                dependencyNames,
+                name => name.Contains(forbiddenDependency, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var sourceFiles = Directory.GetFiles(appRoot, "*.cs", SearchOption.AllDirectories)
+            .Where(path =>
+                !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
+                && !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase));
+        foreach (var sourcePath in sourceFiles)
+        {
+            var source = File.ReadAllText(sourcePath);
+            foreach (var forbiddenRuntime in new[] { "WebView", "HttpClient", "Kestrel", "node.exe", "NodeRuntime" })
+            {
+                Assert.DoesNotContain(forbiddenRuntime, source, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+    }
+
     private static string FindWorkspaceRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);

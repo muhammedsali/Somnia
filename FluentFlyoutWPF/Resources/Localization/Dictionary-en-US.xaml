@@ -389,4 +389,19 @@ You can help contribute translations on</System:String>
     <System:String x:Key="SomniaWaterIntakeHistory">Today's intake</System:String>
     <System:String x:Key="SomniaWaterLabelGlass">Glass</System:String>
     <System:String x:Key="SomniaWaterLabelBottle">Bottle</System:String>
+<System:String x:Key="SomniaWindowTitle">Somnia</System:String>
+<System:String x:Key="SomniaNavOrbit">Orbit</System:String>
+<System:String x:Key="SomniaOrbitNotesSummary">Notes</System:String>
+<System:String x:Key="SomniaOrbitFinanceSummary">Finance</System:String>
+<System:String x:Key="SomniaOrbitFinanceThisMonth">This month</System:String>
+<System:String x:Key="SomniaOrbitWaterSummary">Water today</System:String>
+<System:String x:Key="SomniaOrbitTasksSummary">Pending tasks</System:String>
+<System:String x:Key="SomniaOrbitCalendarSummary">Upcoming events</System:String>
+<System:String x:Key="SomniaOrbitSummaryUnavailable">Summary unavailable. Check your local data and try again.</System:String>
+<System:String x:Key="SomniaOrbitNotesNavigation">Open notes</System:String>
+<System:String x:Key="SomniaOrbitFinanceNavigation">Open finance</System:String>
+<System:String x:Key="SomniaOrbitWaterNavigation">Open water</System:String>
+<System:String x:Key="SomniaOrbitTasksNavigation">Open tasks</System:String>
+<System:String x:Key="SomniaOrbitCalendarNavigation">Open calendar</System:String>
+<System:String x:Key="SomniaWaterUnitMl">ml</System:String>
 </ResourceDictionary>
