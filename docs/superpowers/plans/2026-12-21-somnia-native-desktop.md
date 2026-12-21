@@ -195,7 +195,7 @@ failures.
 - [ ] **Step 6: Commit the storage foundation**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Data FluentFlyoutWPF/FluentFlyout.csproj FluentFlyout.Tests/FluentFlyout.Tests.csproj FluentFlyout.Tests/Somnia/SomniaDatabaseInitializerTests.cs .config/dotnet-tools.json
+  git add FluentFlyoutWPF/Somnia/Data FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml.cs FluentFlyoutWPF/FluentFlyout.csproj FluentFlyoutWPF/Resources/Localization FluentFlyout.Tests/FluentFlyout.Tests.csproj FluentFlyout.Tests/Somnia/SomniaDatabaseInitializerTests.cs FluentFlyout.Tests/Somnia/SomniaStartupLocalizationTests.cs .config/dotnet-tools.json
   git commit -m "feat: add Somnia SQLite storage" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
@@ -242,7 +242,7 @@ failures.
 - [ ] **Step 5: Commit Orbit and catalog**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/OrbitService.cs FluentFlyoutWPF/Somnia/Contracts/OrbitOverview.cs FluentFlyoutWPF/Somnia/ViewModels/OrbitViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/ModuleCatalogViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml.cs FluentFlyout.Tests/Somnia/OrbitServiceTests.cs
+  git add FluentFlyoutWPF/Somnia/Services/OrbitService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/OrbitOverview.cs FluentFlyoutWPF/Somnia/ViewModels/OrbitViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/ModuleCatalogViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml.cs FluentFlyout.Tests/Somnia/OrbitServiceTests.cs
   git commit -m "feat: add persistent Orbit catalog" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
@@ -294,7 +294,7 @@ failures.
 - [ ] **Step 5: Commit notes**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/NotesService.cs FluentFlyoutWPF/Somnia/Contracts/NoteDraft.cs FluentFlyoutWPF/Somnia/Contracts/NoteFolderDraft.cs FluentFlyoutWPF/Somnia/Contracts/NotesWorkspace.cs FluentFlyoutWPF/Somnia/Contracts/NoteMetadataUpdate.cs FluentFlyoutWPF/Somnia/ViewModels/NotesViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml.cs FluentFlyout.Tests/Somnia/NotesServiceTests.cs
+  git add FluentFlyoutWPF/Somnia/Services/NotesService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/NoteDraft.cs FluentFlyoutWPF/Somnia/Contracts/NoteFolderDraft.cs FluentFlyoutWPF/Somnia/Contracts/NotesWorkspace.cs FluentFlyoutWPF/Somnia/Contracts/NoteMetadataUpdate.cs FluentFlyoutWPF/Somnia/ViewModels/NotesViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml.cs FluentFlyout.Tests/Somnia/NotesServiceTests.cs
   git commit -m "feat: add persistent native notes" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
@@ -358,7 +358,7 @@ failures.
 - [ ] **Step 6: Commit tasks and calendar**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/TasksService.cs FluentFlyoutWPF/Somnia/Services/CalendarService.cs FluentFlyoutWPF/Somnia/Contracts/TaskDraft.cs FluentFlyoutWPF/Somnia/Contracts/TaskFilter.cs FluentFlyoutWPF/Somnia/Contracts/CalendarEventDraft.cs FluentFlyoutWPF/Somnia/Contracts/CalendarOccurrence.cs FluentFlyoutWPF/Somnia/ViewModels/TasksViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/CalendarViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml.cs FluentFlyoutWPF/Somnia/Data FluentFlyout.Tests/Somnia/TasksServiceTests.cs FluentFlyout.Tests/Somnia/CalendarServiceTests.cs
+  git add FluentFlyoutWPF/Somnia/Services/TasksService.cs FluentFlyoutWPF/Somnia/Services/CalendarService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/TaskDraft.cs FluentFlyoutWPF/Somnia/Contracts/TaskFilter.cs FluentFlyoutWPF/Somnia/Contracts/CalendarEventDraft.cs FluentFlyoutWPF/Somnia/Contracts/CalendarOccurrence.cs FluentFlyoutWPF/Somnia/ViewModels/TasksViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/CalendarViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml.cs FluentFlyoutWPF/Somnia/Data FluentFlyout.Tests/Somnia/TasksServiceTests.cs FluentFlyout.Tests/Somnia/CalendarServiceTests.cs
   git commit -m "feat: add tasks and recurring calendar" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
@@ -423,7 +423,7 @@ failures.
 - [ ] **Step 7: Commit finance and water**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/FinanceService.cs FluentFlyoutWPF/Somnia/Services/WaterService.cs FluentFlyoutWPF/Somnia/Contracts/FinanceTransactionDraft.cs FluentFlyoutWPF/Somnia/Contracts/FinanceOverview.cs FluentFlyoutWPF/Somnia/Contracts/WaterOverview.cs FluentFlyoutWPF/Somnia/ViewModels/FinanceViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/WaterViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml.cs FluentFlyoutWPF/Somnia/Data FluentFlyout.Tests/Somnia/FinanceServiceTests.cs FluentFlyout.Tests/Somnia/WaterServiceTests.cs
+  git add FluentFlyoutWPF/Somnia/Services/FinanceService.cs FluentFlyoutWPF/Somnia/Services/WaterService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/FinanceTransactionDraft.cs FluentFlyoutWPF/Somnia/Contracts/FinanceOverview.cs FluentFlyoutWPF/Somnia/Contracts/WaterOverview.cs FluentFlyoutWPF/Somnia/ViewModels/FinanceViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/WaterViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml.cs FluentFlyoutWPF/Somnia/Data FluentFlyout.Tests/Somnia/FinanceServiceTests.cs FluentFlyout.Tests/Somnia/WaterServiceTests.cs
   git commit -m "feat: add local finance and water tracking" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
@@ -471,7 +471,7 @@ failures.
 - [ ] **Step 6: Commit data safety**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Data/SomniaBackupService.cs FluentFlyoutWPF/Somnia/ViewModels/LocalDataViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml.cs FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs FluentFlyout.Tests/Somnia/SomniaBackupServiceTests.cs
+  git add FluentFlyoutWPF/Somnia/Data/SomniaBackupService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/ViewModels/LocalDataViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml.cs FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs FluentFlyout.Tests/Somnia/SomniaBackupServiceTests.cs
   git commit -m "feat: add local Somnia backup and restore" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
@@ -571,7 +571,7 @@ failures.
 - [ ] **Step 6: Commit the release configuration and instructions**
 
   ```powershell
-  git add FluentFlyoutWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml FluentFlyoutWPF/FluentFlyout.csproj README.md README.tr.md
+  git add FluentFlyoutWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml FluentFlyoutWPF/FluentFlyout.csproj FluentFlyout.Tests/Somnia/SomniaLaunchRequestTests.cs README.md README.tr.md
   git commit -m "build: publish Somnia as a single-file app" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
