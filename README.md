@@ -46,6 +46,16 @@ FluentFlyout features smooth animations, blends with your system's color themes 
 ## Somnia (offline personal dashboard)
 Open Somnia from FluentFlyout's system-tray menu. Orbit is the home dashboard; open an installed Notes, Tasks, Calendar, Finance, or Water card to visit its native page. Somnia works offline and stores its data locally at `%LOCALAPPDATA%\Somnia\somnia.db`. Use **Local data** to create or restore backups. Somnia needs no account or subscription, and its records are not uploaded.
 
+When starting the executable from Windows, run with no arguments to preserve the existing FluentFlyout tray/media behavior. Run `Somnia.exe --somnia` to open Somnia directly; `--somnia` also opens Somnia when a FluentFlyout tray host is already running.
+
+The reproducible self-contained Windows release is built with:
+
+```powershell
+dotnet publish .\FluentFlyoutWPF\FluentFlyout.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishProfile=Somnia-win-x64 -p:AssemblyName=Somnia
+```
+
+The published `Somnia.exe` is written beneath `FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\`. It includes the .NET runtime and native SQLite libraries and does not require Node, PostgreSQL, WebView, or a separately installed .NET runtime. Somnia's database remains outside the executable at `%LOCALAPPDATA%\Somnia\somnia.db`.
+
 <p align="center">
     <a href="https://www.windowscentral.com/microsoft/windows-11/microsoft-is-too-busy-with-ai-to-fix-windows-11s-design-so-developers-stepped-up"><img height="40px" alt="Windows Central" src="https://cdn.mos.cms.futurecdn.net/pJbSHFPBawZknTYBZnj9tS-970-80.jpg.webp"></a>
     &nbsp;&nbsp;&nbsp;

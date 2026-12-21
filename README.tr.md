@@ -47,6 +47,16 @@ FluentFlyout; akıcı animasyonlar sunar, sisteminizin renk temalarıyla uyum sa
 ## Somnia (çevrimdışı kişisel kontrol paneli)
 Somnia'yı FluentFlyout'un sistem tepsisi menüsünden açın. Orbit ana ekrandır; yüklü Notlar, Görevler, Takvim, Finans veya Su kartlarını seçerek yerel sayfalarını açabilirsiniz. Somnia çevrimdışı çalışır ve verilerini `%LOCALAPPDATA%\Somnia\somnia.db` konumunda saklar. Yedek oluşturmak veya geri yüklemek için **Yerel veriler (Local data)** sayfasını kullanın. Somnia için hesap veya abonelik gerekmez; kayıtlarınız yüklenmez.
 
+Windows'ta çalıştırılabilir dosyayı argümansız başlatmak mevcut FluentFlyout tepsi/medya davranışını korur. Somnia'yı doğrudan açmak için `Somnia.exe --somnia` kullanın; bir FluentFlyout tepsi süreci zaten çalışıyorsa da `--somnia` Somnia'yı açar.
+
+Yinelenebilir, kendine yeten Windows sürümü şu komutla oluşturulur:
+
+```powershell
+dotnet publish .\FluentFlyoutWPF\FluentFlyout.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishProfile=Somnia-win-x64 -p:AssemblyName=Somnia
+```
+
+Yayınlanan `Somnia.exe`, `FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\` altında oluşturulur. .NET çalışma zamanını ve yerel SQLite kitaplıklarını içerir; Node, PostgreSQL, WebView veya ayrı bir .NET çalışma zamanına ihtiyaç duymaz. Somnia veritabanı çalıştırılabilir dosyanın dışında `%LOCALAPPDATA%\Somnia\somnia.db` konumunda tutulur.
+
 <p align="center">
     <a href="https://www.windowscentral.com/microsoft/windows-11/microsoft-is-too-busy-with-ai-to-fix-windows-11s-design-so-developers-stepped-up"><img height="40px" alt="Windows Central" src="https://cdn.mos.cms.futurecdn.net/pJbSHFPBawZknTYBZnj9tS-970-80.jpg.webp"></a>
     &nbsp;&nbsp;&nbsp;
