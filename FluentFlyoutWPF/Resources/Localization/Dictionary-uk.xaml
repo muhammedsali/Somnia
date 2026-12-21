@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <system:String x:Key="TrayIcon_OpenSomniaOption">Відкрити Somnia</system:String>
     <system:String x:Key="TitleText">Налаштування FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">Cпливаюче медіа-меню</system:String>
     <system:String x:Key="MediaFlyoutDescription">Під час прослуховування медіафайлів натисніть будь-яку клавішу медіа або гучності (відтворення/пауза, збільшення/зменшення гучності тощо) на клавіатурі, щоб відобразити спливаюче меню. Відображає інформацію про медіафайл, а також елементи керування відтворенням та інше.</system:String>

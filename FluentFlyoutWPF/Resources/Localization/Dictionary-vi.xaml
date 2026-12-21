@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <system:String x:Key="TrayIcon_OpenSomniaOption">Mở Somnia</system:String>
     <system:String x:Key="TitleText">Cấu hình FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">Media flyout</system:String>
     <system:String x:Key="MediaFlyoutDescription">Flyout giúp theo dõi và điều khiển nội dung. Hiện lên khi nhấn phím phát/ngừng phát, tăng/giảm âm lượng, v.v.</system:String>

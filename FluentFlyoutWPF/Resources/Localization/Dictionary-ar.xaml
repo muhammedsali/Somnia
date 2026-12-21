@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <system:String x:Key="TrayIcon_OpenSomniaOption">افتح Somnia</system:String>
     <system:String x:Key="TitleText">إعدادات FluentFlyout</system:String>
     <system:String x:Key="MediaFlyoutTitle">القائمة المنبثقة</system:String>
     <system:String x:Key="MediaFlyoutDescription">عند الاستماع إلى الوسائط، اضغط على أي مفتاح وسائط أو مفتاح مستوى الصوت (تشغيل/إيقاف مؤقت، رفع/خفض الصوت، إلخ) على لوحة المفاتيح لعرض النافذة. تعرض معلومات الوسائط، بالإضافة إلى عناصر تحكم التشغيل والمزيد.</system:String>

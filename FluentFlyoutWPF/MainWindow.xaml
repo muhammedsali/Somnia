@@ -281,6 +281,12 @@
             Margin="0,127,0,114" Visibility="Collapsed">
             <tray:NotifyIcon.Menu>
                 <ContextMenu>
+                    <ui:MenuItem x:Name="NotifyIconOpenSomnia" Header="{DynamicResource TrayIcon_OpenSomniaOption}" Click="openSomnia">
+                        <ui:MenuItem.Icon>
+                            <ui:SymbolIcon Symbol="Home20"/>
+                        </ui:MenuItem.Icon>
+                    </ui:MenuItem>
+                    <Separator></Separator>
                     <ui:MenuItem x:Name="NotifyIconSettings" Header="{DynamicResource TrayIcon_SettingsOption}" Click="openSettings">
                         <ui:MenuItem.Icon>
                             <ui:SymbolIcon Symbol="Settings20"/>

@@ -8,6 +8,8 @@ using FluentFlyout.Controls;
 using FluentFlyout.Windows;
 using FluentFlyoutWPF.Classes;
 using FluentFlyoutWPF.Classes.Utils;
+using FluentFlyoutWPF.Somnia.Launch;
+using FluentFlyoutWPF.Somnia.Views;
 using FluentFlyoutWPF.ViewModels;
 using MicaWPF.Controls;
 using MicaWPF.Core.Extensions;
@@ -34,6 +36,7 @@ namespace FluentFlyoutWPF;
 public partial class MainWindow : MicaWindow
 {
     private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
+    private readonly SomniaLaunchDestination _launchDestination;
     private readonly IAudioOutputDeviceService _outputDeviceService = new AudioOutputDeviceService();
     private readonly HashSet<int> _outputShortcutKeysDown = [];
 
@@ -86,6 +89,7 @@ public partial class MainWindow : MicaWindow
 
     public MainWindow()
     {
+        _launchDestination = SomniaLaunchRequest.Parse(Environment.GetCommandLineArgs().Skip(1).ToArray());
         DataContext = SettingsManager.Current;
         WindowHelper.SetNoActivate(this); // prevents some fullscreen apps from minimizing
         InitializeComponent();
@@ -100,44 +104,54 @@ public partial class MainWindow : MicaWindow
 
         if (!singleton.WaitOne(TimeSpan.Zero, true)) // if another instance is already running, close this one
         {
-            // Signal the existing instance to open settings
-            Task.Run(() =>
+            try
             {
-                try
-                {
-                    using (EventWaitHandle settingsEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "FluentFlyout_OpenSettings"))
-                    {
-                        settingsEvent.Set();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex, "Failed to signal existing instance");
-                }
-            });
+                using EventWaitHandle launchEvent = new(
+                    false,
+                    EventResetMode.AutoReset,
+                    SomniaLaunchRequest.GetExistingInstanceSignalName(_launchDestination));
+                launchEvent.Set();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "Failed to signal existing instance");
+            }
 
             Environment.Exit(0);
         }
 
         Logger.Info("Starting FluentFlyout MainWindow");
 
-        // in the existing instance, listen for the signal to open settings
         Task.Run(() =>
         {
             try
             {
-                using (EventWaitHandle settingsEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "FluentFlyout_OpenSettings"))
+                using EventWaitHandle settingsEvent = new(
+                    false,
+                    EventResetMode.AutoReset,
+                    SomniaLaunchRequest.GetExistingInstanceSignalName(SomniaLaunchDestination.ExistingDefault));
+                using EventWaitHandle somniaEvent = new(
+                    false,
+                    EventResetMode.AutoReset,
+                    SomniaLaunchRequest.GetExistingInstanceSignalName(SomniaLaunchDestination.SomniaHome));
+                WaitHandle[] launchEvents = [settingsEvent, somniaEvent];
+
+                while (true)
                 {
-                    while (true)
+                    int signalIndex = WaitHandle.WaitAny(launchEvents);
+                    if (signalIndex == 0)
                     {
-                        settingsEvent.WaitOne();
-                        Application.Current.Dispatcher.Invoke(() => { SettingsWindow.ShowInstance(); });
+                        Application.Current.Dispatcher.Invoke(SettingsWindow.ShowInstance);
+                    }
+                    else
+                    {
+                        Application.Current.Dispatcher.Invoke(SomniaWindow.ShowInstance);
                     }
                 }
             }
             catch (Exception ex)
             {
-                Logger.Error(ex, "Settings event listener error");
+                Logger.Error(ex, "Launch event listener error");
             }
         });
 
@@ -436,6 +450,11 @@ public partial class MainWindow : MicaWindow
     private void openSettings(object? sender, EventArgs e)
     {
         SettingsWindow.ShowInstance();
+    }
+
+    private void openSomnia(object? sender, EventArgs e)
+    {
+        SomniaWindow.ShowInstance();
     }
 
     public static int getDuration() // get the duration of the animation based on the speed setting
@@ -1962,6 +1981,11 @@ public partial class MainWindow : MicaWindow
         volumeMixerViewModel = new VolumeMixerViewModel();
         taskbarWindow = new TaskbarWindow();
         UpdateTaskbar();
+
+        if (_launchDestination == SomniaLaunchDestination.SomniaHome)
+        {
+            SomniaWindow.ShowInstance();
+        }
     }
 
     public void RecreateTaskbarWindow()
