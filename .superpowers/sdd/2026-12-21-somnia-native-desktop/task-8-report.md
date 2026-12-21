@@ -2,7 +2,7 @@
 
 ## Status
 
-**DONE_WITH_CONCERNS**
+**DONE_WITH_CONCERNS** — all English fallback values are translated; the translations have not received independent native-speaker review.
 
 ## Implemented
 
@@ -22,8 +22,15 @@
 - `git diff --check` — passed.
 - All 29 XAML dictionaries parse and contain the same 150 Somnia keys with non-empty values.
 
-## Concern: translations remain incomplete
+## Localization fix round
 
-The existing Somnia strings added in Tasks 3–7 still have English fallbacks in the non-English dictionaries, and the newly added dashboard/window labels are also currently English in those dictionaries. The structural localization test passes, but it does not establish that the strings are translated. An audit found 139 of 150 Somnia values identical to English in every non-English dictionary; that includes the technical backup file filter and the invariant app-name/unit values, so 136 user-facing values remain untranslated. A one-time batch translation attempt was blocked by the translation service's daily free quota (HTTP 429); no partial translation results were written. Translation quality/completeness therefore remains an explicit follow-up, not an assumed completion.
+- Added `NonEnglishDictionariesTranslateSomniaUiValues`, with a narrow invariant-key allowlist for the app/Orbit branding, technical backup file filter, and water unit. Verified RED before translation: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLocalizationTests.NonEnglishDictionariesTranslateSomniaUiValues"` failed on the expected English fallback in `Dictionary-ar.xaml` (`SomniaLocalDataTitle`).
+- Translated the remaining Somnia UI values in all 28 non-English dictionaries using internal language generation only. No external translation service, network tool, package, or dependency was used. Preserved the English dictionary and all non-Somnia strings.
+- Focused localization verification: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLocalizationTests"` — passed, 4/4 tests.
+- Full suite: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64` — passed, 100/100 tests.
+- WPF build: `dotnet build .\FluentFlyoutWPF\FluentFlyout.csproj -c Debug -p:Platform=x64` — passed, 0 warnings, 0 errors.
+- `git diff --check` — passed. XML audit confirmed all 29 dictionaries parse; the localization test confirms matching non-empty sets of 150 Somnia keys. An exact-value audit found zero English fallbacks outside the five invariant keys across the 28 non-English dictionaries.
 
-The full test run reported existing nullable warnings in `SystemPage.cs`, `Notifications.cs`, and `OnboardingViewModel.cs`; the final WPF build completed with 0 warnings and 0 errors. The project itself gained no web, HTTP-client, local-server, Node, or other runtime dependency.
+**Remaining limitation:** translations were generated internally and have not received independent native-speaker review. The five allowlisted invariant values intentionally remain shared across locales. The earlier translation-service quota issue is not being used as a completion path.
+
+The project gained no web, HTTP-client, local-server, Node, or other runtime dependency.

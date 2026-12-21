@@ -6,6 +6,15 @@ namespace FluentFlyout.Tests.Somnia;
 
 public sealed class SomniaLocalizationTests
 {
+    private static readonly HashSet<string> InvariantSomniaKeys =
+    [
+        "SomniaWindowTitle",
+        "SomniaOrbitTitle",
+        "SomniaNavOrbit",
+        "SomniaLocalDataBackupFileFilter",
+        "SomniaWaterUnitMl"
+    ];
+
     private static readonly string[] RequiredSomniaKeys =
     [
         "SomniaWindowTitle",
@@ -53,6 +62,38 @@ public sealed class SomniaLocalizationTests
             Assert.All(RequiredSomniaKeys, key => Assert.False(
                 string.IsNullOrWhiteSpace(resources[key]),
                 $"{Path.GetFileName(dictionary)} is missing a value for {key}."));
+        }
+    }
+
+    [Fact]
+    public void NonEnglishDictionariesTranslateSomniaUiValues()
+    {
+        string localizationDirectory = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Resources",
+            "Localization");
+        Dictionary<string, string> englishResources = ReadSomniaResources(
+            Path.Combine(localizationDirectory, "Dictionary-en-US.xaml"));
+
+        foreach (string dictionary in Directory.GetFiles(localizationDirectory, "Dictionary-*.xaml")
+                     .Where(path => !string.Equals(
+                         Path.GetFileName(path),
+                         "Dictionary-en-US.xaml",
+                         StringComparison.Ordinal)))
+        {
+            Dictionary<string, string> resources = ReadSomniaResources(dictionary);
+            foreach ((string key, string englishValue) in englishResources)
+            {
+                if (InvariantSomniaKeys.Contains(key))
+                {
+                    continue;
+                }
+
+                Assert.False(
+                    string.Equals(englishValue, resources[key], StringComparison.Ordinal),
+                    $"{Path.GetFileName(dictionary)} still uses the English fallback for {key}.");
+            }
         }
     }
 
