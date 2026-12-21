@@ -136,6 +136,58 @@ public class OfflineRuntimeBoundaryTests
         }
     }
 
+    [Fact]
+    public void WpfProjectBundlesXamlImageResourcesForSingleFilePublish()
+    {
+        var root = FindWorkspaceRoot();
+        var appRoot = Path.Combine(root, "FluentFlyoutWPF");
+        var project = XDocument.Load(Path.Combine(appRoot, "FluentFlyout.csproj"));
+        var resourceIncludes = project
+            .Descendants()
+            .Where(element => element.Name.LocalName == "Resource")
+            .Select(element => (string?)element.Attribute("Include"))
+            .Where(include => include is not null)
+            .Select(include => include!)
+            .Select(include => include.Replace('\\', '/'))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var referencedResources = Directory.GetFiles(appRoot, "*.xaml", SearchOption.AllDirectories)
+            .SelectMany(path => XDocument.Load(path).Descendants())
+            .SelectMany(element => element.Attributes())
+            .Select(attribute => attribute.Value)
+            .Where(value => value.StartsWith("/Resources/", StringComparison.OrdinalIgnoreCase)
+                            && (value.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                                || value.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)))
+            .Select(value => value.TrimStart('/'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        Assert.NotEmpty(referencedResources);
+        foreach (var resource in referencedResources)
+        {
+            Assert.Contains(resource, resourceIncludes);
+        }
+    }
+
+    [Fact]
+    public void SingleFilePublishProfileExtractsWpfContent()
+    {
+        var root = FindWorkspaceRoot();
+        var profile = XDocument.Load(Path.Combine(
+            root,
+            "FluentFlyoutWPF",
+            "Properties",
+            "PublishProfiles",
+            "Somnia-win-x64.pubxml"));
+
+        string? includeAllContent = profile
+            .Descendants()
+            .SingleOrDefault(element => element.Name.LocalName == "IncludeAllContentForSelfExtract")?
+            .Value;
+
+        Assert.Equal("true", includeAllContent, ignoreCase: true);
+    }
+
     private static string FindWorkspaceRoot()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory);

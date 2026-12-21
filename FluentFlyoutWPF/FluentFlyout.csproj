@@ -61,6 +61,13 @@
     <Content Include="NLog.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\FluentFlyout2.ico" />
+    <Resource Include="Resources\FluentFlyoutDemo9.1.png" />
+    <Resource Include="Resources\FluentFlyoutDemo3.1.png" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="Resources\FluentFlyout2.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
