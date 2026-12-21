@@ -254,6 +254,7 @@ Nota: Como proyecto de código abierto, estas opciones también están disponibl
     <system:String x:Key="SomniaInstalled">Instalado</system:String>
     <system:String x:Key="SomniaComingSoon">Próximamente</system:String>
     <system:String x:Key="SomniaInstallModule">Instalar</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit está lleno. Quita un módulo para liberar un espacio.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

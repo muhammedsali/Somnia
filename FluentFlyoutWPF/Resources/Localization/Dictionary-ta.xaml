@@ -47,6 +47,7 @@
     <system:String x:Key="SomniaInstalled">நிறுவப்பட்டது</system:String>
     <system:String x:Key="SomniaComingSoon">விரைவில்</system:String>
     <system:String x:Key="SomniaInstallModule">நிறுவு</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit நிரம்பியுள்ளது. ஓர் இடத்தை விடுவிக்க ஒரு தொகுதியை அகற்றவும்.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

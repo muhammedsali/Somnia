@@ -252,6 +252,7 @@
     <system:String x:Key="SomniaInstalled">インストール済み</system:String>
     <system:String x:Key="SomniaComingSoon">近日公開</system:String>
     <system:String x:Key="SomniaInstallModule">インストール</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbitはいっぱいです。モジュールを削除してスロットを空けてください。</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

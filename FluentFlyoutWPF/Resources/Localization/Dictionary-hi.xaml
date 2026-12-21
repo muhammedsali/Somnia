@@ -241,6 +241,7 @@
     <system:String x:Key="SomniaInstalled">इंस्टॉल किया गया</system:String>
     <system:String x:Key="SomniaComingSoon">जल्द आ रहा है</system:String>
     <system:String x:Key="SomniaInstallModule">इंस्टॉल करें</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit भर गया है। स्लॉट खाली करने के लिए कोई मॉड्यूल हटाएँ।</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

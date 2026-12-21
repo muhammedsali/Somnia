@@ -261,6 +261,7 @@
     <system:String x:Key="SomniaInstalled">مثبت</system:String>
     <system:String x:Key="SomniaComingSoon">قريبًا</system:String>
     <system:String x:Key="SomniaInstallModule">تثبيت</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit ممتلئ. أزل وحدة لتحرير خانة.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

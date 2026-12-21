@@ -255,6 +255,7 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
     <system:String x:Key="SomniaInstalled">Yüklü</system:String>
     <system:String x:Key="SomniaComingSoon">Çok yakında</system:String>
     <system:String x:Key="SomniaInstallModule">Yükle</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit dolu. Bir yuvayı boşaltmak için bir modülü kaldırın.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

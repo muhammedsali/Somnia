@@ -12,6 +12,59 @@ namespace FluentFlyout.Tests.Somnia;
 public sealed class ModuleCatalogViewModelTests
 {
     [Fact]
+    public async Task InstallCommandIsDisabledWhenOrbitIsFull()
+    {
+        using DatabaseWorkspace workspace = new();
+        await InitializeDatabaseAsync(workspace.DatabasePath);
+        OrbitService service = new(SomniaDatabase.CreateFactory(workspace.DatabasePath));
+
+        await service.SetInstalledAsync("notes", false);
+        foreach (string moduleId in new[] { "focus", "habits", "journal", "health" })
+        {
+            await service.SetInstalledAsync(moduleId, true);
+        }
+
+        ModuleCatalogViewModel viewModel = new(service);
+        await viewModel.LoadAsync();
+
+        Assert.Equal(SomniaDefaults.MaxOrbitSlots, (await service.GetOrbitAsync()).UsedSlots);
+        Assert.True(viewModel.IsOrbitFull);
+        OrbitCatalogItem notes = viewModel.Modules.Single(module => module.Id == "notes");
+        Assert.True(notes.IsAvailable);
+        Assert.False(notes.IsInstalled);
+        Assert.False(viewModel.InstallModuleCommand.CanExecute("notes"));
+    }
+
+    [Fact]
+    public async Task InstallCommandRefreshesAndHandlesCapacityReachedSinceCatalogLoad()
+    {
+        using DatabaseWorkspace workspace = new();
+        await InitializeDatabaseAsync(workspace.DatabasePath);
+        OrbitService service = new(SomniaDatabase.CreateFactory(workspace.DatabasePath));
+
+        await service.SetInstalledAsync("notes", false);
+        foreach (string moduleId in new[] { "focus", "habits", "journal" })
+        {
+            await service.SetInstalledAsync(moduleId, true);
+        }
+
+        ModuleCatalogViewModel viewModel = new(service);
+        await viewModel.LoadAsync();
+        Assert.True(viewModel.InstallModuleCommand.CanExecute("notes"));
+
+        await service.SetInstalledAsync("health", true);
+
+        await viewModel.InstallModuleCommand.ExecuteAsync("notes");
+
+        Assert.Equal(SomniaDefaults.MaxOrbitSlots, (await service.GetOrbitAsync()).UsedSlots);
+        Assert.True(viewModel.IsOrbitFull);
+        Assert.False(viewModel.InstallModuleCommand.CanExecute("notes"));
+        using SomniaDbContext reopenedContext =
+            SomniaDatabase.CreateFactory(workspace.DatabasePath).CreateDbContext();
+        Assert.False((await reopenedContext.OrbitModules.SingleAsync(module => module.Id == "notes")).IsInstalled);
+    }
+
+    [Fact]
     public async Task AvailableModuleCanBeReinstalledFromCatalogWhileFutureModulesStayUnavailable()
     {
         using DatabaseWorkspace workspace = new();

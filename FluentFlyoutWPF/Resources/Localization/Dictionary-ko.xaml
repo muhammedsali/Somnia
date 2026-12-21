@@ -254,6 +254,7 @@
     <system:String x:Key="SomniaInstalled">설치됨</system:String>
     <system:String x:Key="SomniaComingSoon">출시 예정</system:String>
     <system:String x:Key="SomniaInstallModule">설치</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit이 가득 찼습니다. 모듈을 제거해 슬롯을 비우세요.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

@@ -159,6 +159,7 @@ Opmerking: Aangezien dit een open-sourceproject is, zijn deze functies ook grati
     <system:String x:Key="SomniaInstalled">Geïnstalleerd</system:String>
     <system:String x:Key="SomniaComingSoon">Binnenkort</system:String>
     <system:String x:Key="SomniaInstallModule">Installeren</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit is vol. Verwijder een module om een plek vrij te maken.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

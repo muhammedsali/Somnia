@@ -239,6 +239,7 @@ Môžete pomôcť s prekladmi na</system:String>
     <system:String x:Key="SomniaInstalled">Nainštalované</system:String>
     <system:String x:Key="SomniaComingSoon">Už čoskoro</system:String>
     <system:String x:Key="SomniaInstallModule">Nainštalovať</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit je plný. Uvoľnite miesto odstránením modulu.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

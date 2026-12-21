@@ -72,6 +72,7 @@
     <system:String x:Key="SomniaInstalled">ติดตั้งแล้ว</system:String>
     <system:String x:Key="SomniaComingSoon">เร็วๆ นี้</system:String>
     <system:String x:Key="SomniaInstallModule">ติดตั้ง</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit เต็มแล้ว ลบโมดูลเพื่อเพิ่มพื้นที่</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

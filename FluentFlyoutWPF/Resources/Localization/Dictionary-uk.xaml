@@ -254,6 +254,7 @@
     <system:String x:Key="SomniaInstalled">Встановлено</system:String>
     <system:String x:Key="SomniaComingSoon">Незабаром</system:String>
     <system:String x:Key="SomniaInstallModule">Встановити</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit заповнений. Видаліть модуль, щоб звільнити слот.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

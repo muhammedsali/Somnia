@@ -254,6 +254,7 @@
     <system:String x:Key="SomniaInstalled">已安裝</system:String>
     <system:String x:Key="SomniaComingSoon">即將推出</system:String>
     <system:String x:Key="SomniaInstallModule">安裝</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit 已滿。移除一個模組以釋出插槽。</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>

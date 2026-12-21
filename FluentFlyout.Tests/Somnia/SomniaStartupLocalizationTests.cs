@@ -31,7 +31,8 @@ public sealed class SomniaStartupLocalizationTests
         "SomniaModuleRoutines",
         "SomniaModuleReading",
         "SomniaModuleShopping",
-        "SomniaInstallModule"
+        "SomniaInstallModule",
+        "SomniaOrbitFull"
     ];
 
     [Fact]

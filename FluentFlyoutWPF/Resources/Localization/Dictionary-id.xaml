@@ -254,6 +254,7 @@ Anda dapat membantu berkontribusi dalam menerjemahkan di</system:String>
     <system:String x:Key="SomniaInstalled">Terpasang</system:String>
     <system:String x:Key="SomniaComingSoon">Segera hadir</system:String>
     <system:String x:Key="SomniaInstallModule">Pasang</system:String>
+    <system:String x:Key="SomniaOrbitFull">Orbit penuh. Hapus modul untuk mengosongkan slot.</system:String>
     <system:String x:Key="SomniaModuleNotes">Notes</system:String>
     <system:String x:Key="SomniaModuleFinance">Finance</system:String>
     <system:String x:Key="SomniaModuleWater">Water</system:String>
