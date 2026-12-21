@@ -95,6 +95,31 @@ public class OfflineRuntimeBoundaryTests
     }
 
     [Fact]
+    public void TaskbarWidgetDoesNotRequirePremiumUnlockToRender()
+    {
+        var root = FindWorkspaceRoot();
+        var taskbarWindow = File.ReadAllText(Path.Combine(
+            root,
+            "FluentFlyoutWPF",
+            "Windows",
+            "TaskbarWindow.xaml.cs"));
+        var userSettings = File.ReadAllText(Path.Combine(
+            root,
+            "FluentFlyoutWPF",
+            "ViewModels",
+            "UserSettings.cs"));
+
+        Assert.DoesNotContain(
+            "!SettingsManager.Current.IsPremiumUnlocked",
+            taskbarWindow,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "newValue && !SettingsManager.Current.IsPremiumUnlocked",
+            userSettings,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void WpfProjectHasNoWebOrServerRuntimeDependencies()
     {
         var root = FindWorkspaceRoot();

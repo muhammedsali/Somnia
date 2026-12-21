@@ -356,8 +356,7 @@ on_error:
         if (_isClosing || MainWindow.ExplorerRestarting || MainWindow.DisplayChanging)
             return;
 
-        // Check premium status before allowing widget to be displayed
-        if (!SettingsManager.Current.TaskbarWidgetEnabled || !SettingsManager.Current.IsPremiumUnlocked)
+        if (!SettingsManager.Current.TaskbarWidgetEnabled)
             return;
 
         try
@@ -724,8 +723,7 @@ on_error:
 
     public void UpdateUi(string title, string artist, BitmapImage? icon, GlobalSystemMediaTransportControlsSessionPlaybackStatus? playbackStatus, GlobalSystemMediaTransportControlsSessionPlaybackControls? playbackControls = null, ImageSource? mediaPlayerIcon = null)
     {
-        // Check premium status - hide widget if not unlocked
-        if ((!SettingsManager.Current.TaskbarWidgetEnabled || !SettingsManager.Current.IsPremiumUnlocked))
+        if (!SettingsManager.Current.TaskbarWidgetEnabled)
         {
             if (_timer.IsEnabled) // pause timer to save resources
                 _timer.Stop();
@@ -810,7 +808,7 @@ on_error:
 
     public void UpdatePlaybackProgress(TimeSpan position, TimeSpan duration, DateTimeOffset lastUpdatedAt, bool isPlaying)
     {
-        if (!SettingsManager.Current.TaskbarWidgetEnabled || !SettingsManager.Current.IsPremiumUnlocked)
+        if (!SettingsManager.Current.TaskbarWidgetEnabled)
         {
             Widget.StopPlaybackProgress();
             return;
