@@ -1,5 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
-    <system:String x:Key="SomniaDatabaseInitializationFailed">Somnia could not open its local database. No data was changed. Check disk access and try again.</system:String>
+    <system:String x:Key="SomniaDatabaseInitializationFailed">Somnia ไม่สามารถเปิดฐานข้อมูลในเครื่องได้ ไม่มีการเปลี่ยนแปลงข้อมูล โปรดตรวจสอบการเข้าถึงดิสก์แล้วลองอีกครั้ง</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">เปิด Somnia</system:String>
     <system:String x:Key="TitleText">การตั้งค่า FluentFlyout</system:String>
     <system:String x:Key="HomeTitle">หน้าหลัก</system:String>
