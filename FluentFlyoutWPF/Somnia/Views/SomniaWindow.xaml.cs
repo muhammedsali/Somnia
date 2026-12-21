@@ -51,6 +51,12 @@ public partial class SomniaWindow : MicaWindow
                     case SomniaPageKey.Calendar:
                         RootNavigation.Navigate(typeof(CalendarPage));
                         break;
+                    case SomniaPageKey.Finance:
+                        RootNavigation.Navigate(typeof(FinancePage));
+                        break;
+                    case SomniaPageKey.Water:
+                        RootNavigation.Navigate(typeof(WaterPage));
+                        break;
                 }
             }
         };
@@ -88,6 +94,16 @@ public partial class SomniaWindow : MicaWindow
                     CalendarViewModel calendarViewModel = new(runtime.CalendarService);
                     calendarPage.DataContext = calendarViewModel;
                     await calendarViewModel.LoadAsync();
+                    break;
+                case FinancePage financePage:
+                    FinanceViewModel financeViewModel = new(runtime.FinanceService);
+                    financePage.DataContext = financeViewModel;
+                    await financeViewModel.LoadAsync();
+                    break;
+                case WaterPage waterPage:
+                    WaterViewModel waterViewModel = new(runtime.WaterService);
+                    waterPage.DataContext = waterViewModel;
+                    await waterViewModel.LoadAsync();
                     break;
             }
         };

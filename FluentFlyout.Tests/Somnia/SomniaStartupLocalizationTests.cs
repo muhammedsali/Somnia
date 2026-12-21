@@ -106,6 +106,42 @@ public sealed class SomniaStartupLocalizationTests
         "SomniaWorkspaceInvalidInput"
     ];
 
+    private static readonly string[] FinanceWaterKeys =
+    [
+        "SomniaFinanceTitle",
+        "SomniaFinancePreviousMonth",
+        "SomniaFinanceNextMonth",
+        "SomniaFinanceIncome",
+        "SomniaFinanceExpense",
+        "SomniaFinanceBalance",
+        "SomniaFinanceNewTransaction",
+        "SomniaFinanceTitleField",
+        "SomniaFinanceTypeField",
+        "SomniaFinanceTypeIncome",
+        "SomniaFinanceTypeExpense",
+        "SomniaFinanceCategoryField",
+        "SomniaFinanceAmountField",
+        "SomniaFinanceDateField",
+        "SomniaFinanceAdd",
+        "SomniaFinanceCategories",
+        "SomniaFinanceBudgetField",
+        "SomniaFinanceSaveBudget",
+        "SomniaFinanceEmpty",
+        "SomniaWaterTitle",
+        "SomniaWaterProgress",
+        "SomniaWaterRemaining",
+        "SomniaWaterStreak",
+        "SomniaWaterHistory",
+        "SomniaWaterQuickIntake",
+        "SomniaWaterAddGlass",
+        "SomniaWaterAddBottle",
+        "SomniaWaterTarget",
+        "SomniaWaterSaveTarget",
+        "SomniaWaterIntakeHistory",
+        "SomniaWaterLabelGlass",
+        "SomniaWaterLabelBottle"
+    ];
+
     [Fact]
     public void AllDictionariesContainDatabaseFailureMessage()
     {
@@ -206,6 +242,35 @@ public sealed class SomniaStartupLocalizationTests
                 .ToArray();
 
             Assert.All(TaskCalendarKeys, key =>
+            {
+                XElement? resource = resources.SingleOrDefault(element =>
+                    (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);
+
+                Assert.NotNull(resource);
+                Assert.False(string.IsNullOrWhiteSpace(resource!.Value));
+            });
+        }
+    }
+
+    [Fact]
+    public void AllDictionariesContainFinanceAndWaterText()
+    {
+        string repositoryRoot = FindRepositoryRoot();
+        string localizationDirectory = Path.Combine(
+            repositoryRoot,
+            "FluentFlyoutWPF",
+            "Resources",
+            "Localization");
+        string[] dictionaries = Directory.GetFiles(localizationDirectory, "Dictionary-*.xaml");
+
+        Assert.Equal(29, dictionaries.Length);
+        foreach (string dictionary in dictionaries)
+        {
+            XElement[] resources = XDocument.Load(dictionary)
+                .Descendants()
+                .ToArray();
+
+            Assert.All(FinanceWaterKeys, key =>
             {
                 XElement? resource = resources.SingleOrDefault(element =>
                     (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);

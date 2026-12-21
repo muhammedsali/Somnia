@@ -7,5 +7,7 @@ public enum SomniaPageKey
     ModuleCatalog,
     Notes,
     Tasks,
-    Calendar
+    Calendar,
+    Finance,
+    Water
 }

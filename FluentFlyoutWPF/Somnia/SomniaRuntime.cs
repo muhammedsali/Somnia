@@ -16,6 +16,10 @@ public sealed class SomniaRuntime(IDbContextFactory<SomniaDbContext> dbContextFa
 
     public CalendarService CalendarService { get; } = new(dbContextFactory);
 
+    public FinanceService FinanceService { get; } = new(dbContextFactory);
+
+    public WaterService WaterService { get; } = new(dbContextFactory);
+
     public static async Task<SomniaRuntime> CreateAsync(CancellationToken cancellationToken = default)
     {
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
