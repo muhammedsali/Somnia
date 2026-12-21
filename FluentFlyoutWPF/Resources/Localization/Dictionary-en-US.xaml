@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:System="clr-namespace:System;assembly=mscorlib">
+    <System:String x:Key="SomniaDatabaseInitializationFailed">Somnia could not open its local database. No data was changed. Check disk access and try again.</System:String>
     <System:String x:Key="TrayIcon_OpenSomniaOption">Open Somnia</System:String>
     <System:String x:Key="TitleText">FluentFlyout Settings</System:String>
     <System:String x:Key="HomeTitle">Home</System:String>

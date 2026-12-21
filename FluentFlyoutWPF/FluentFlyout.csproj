@@ -43,6 +43,12 @@
     <PackageReference Include="Dubya.WindowsMediaController" Version="2.5.6" />
     <PackageReference Include="MicaWPF" Version="6.3.2" />
 	<PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+	  <PrivateAssets>all</PrivateAssets>
+	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	</PackageReference>
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+	<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
 	<PackageReference Include="NAudio" Version="2.3.0" />
     <PackageReference Include="NLog" Version="6.1.3" />
     <PackageReference Include="unchihugo.WPF-UI" Version="4.4.3" />

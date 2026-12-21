@@ -1,4 +1,5 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:system="clr-namespace:System;assembly=mscorlib">
+    <system:String x:Key="SomniaDatabaseInitializationFailed">Somnia could not open its local database. No data was changed. Check disk access and try again.</system:String>
     <system:String x:Key="TrayIcon_OpenSomniaOption">Otwórz Somnia</system:String>
     <system:String x:Key="TitleText">FluentFlyout - Ustawienia</system:String>
     <system:String x:Key="MediaFlyoutTitle">Panel Mediów</system:String>

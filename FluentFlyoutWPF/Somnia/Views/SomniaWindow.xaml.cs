@@ -1,4 +1,5 @@
 using FluentFlyoutWPF.Somnia.Contracts;
+using FluentFlyoutWPF.Somnia;
 using FluentFlyoutWPF.Somnia.ViewModels;
 using MicaWPF.Controls;
 using System.Windows;
@@ -12,6 +13,7 @@ namespace FluentFlyoutWPF.Somnia.Views;
 public partial class SomniaWindow : MicaWindow
 {
     private static SomniaWindow? instance;
+    private SomniaRuntime? runtime;
 
     public SomniaWindow()
     {
@@ -52,8 +54,24 @@ public partial class SomniaWindow : MicaWindow
         instance.Focus();
     }
 
-    private void SomniaWindow_Loaded(object sender, RoutedEventArgs e)
+    private async void SomniaWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        try
+        {
+            runtime = await SomniaRuntime.CreateAsync();
+        }
+        catch (Exception)
+        {
+            System.Windows.MessageBox.Show(
+                this,
+                (string)Application.Current.FindResource("SomniaDatabaseInitializationFailed"),
+                "Somnia",
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Error);
+            Close();
+            return;
+        }
+
         RootNavigation.Navigate(typeof(SomniaHomePage));
     }
 }
