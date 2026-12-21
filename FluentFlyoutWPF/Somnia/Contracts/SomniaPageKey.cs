@@ -4,5 +4,6 @@ public enum SomniaPageKey
 {
     Home,
     Orbit,
-    ModuleCatalog
+    ModuleCatalog,
+    Notes
 }

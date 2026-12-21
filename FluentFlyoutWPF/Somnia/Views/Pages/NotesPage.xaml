@@ -1,0 +1,207 @@
+<Page
+    x:Class="FluentFlyoutWPF.Somnia.Views.Pages.NotesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <TextBlock
+                Text="{DynamicResource SomniaNotesTitle}"
+                FontSize="30"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                VerticalAlignment="Center" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button
+                    Content="{DynamicResource SomniaNotesNewNote}"
+                    Margin="0,0,8,0"
+                    Click="CreateNote_Click" />
+                <Button
+                    Content="{DynamicResource SomniaNotesNewChecklist}"
+                    Click="CreateChecklist_Click" />
+            </StackPanel>
+        </DockPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,16">
+            <TextBlock
+                Text="{DynamicResource SomniaNotesSearch}"
+                VerticalAlignment="Center"
+                Margin="0,0,8,0" />
+            <TextBox
+                Width="250"
+                MinHeight="32"
+                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            <StackPanel Margin="16,0,8,0">
+                <TextBlock Text="{DynamicResource SomniaNotesFolderName}" Margin="0,0,0,3" />
+                <TextBox x:Name="FolderNameTextBox" Width="170" MinHeight="32" />
+            </StackPanel>
+            <Button
+                Content="{DynamicResource SomniaNotesAddFolder}"
+                Click="CreateFolder_Click" />
+        </StackPanel>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock
+                    Text="{DynamicResource SomniaNotesFolders}"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,8" />
+                <Button
+                    Content="{DynamicResource SomniaNotesAllNotes}"
+                    HorizontalContentAlignment="Left"
+                    Click="ShowAll_Click" />
+                <Button
+                    Content="{DynamicResource SomniaNotesPinned}"
+                    HorizontalContentAlignment="Left"
+                    Click="ShowPinned_Click" />
+                <Button
+                    Content="{DynamicResource SomniaNotesArchived}"
+                    HorizontalContentAlignment="Left"
+                    Click="ShowArchived_Click" />
+                <ItemsControl ItemsSource="{Binding Folders}" Margin="0,10,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button
+                                Content="{Binding Name}"
+                                Tag="{Binding Id}"
+                                HorizontalContentAlignment="Left"
+                                Click="SelectFolder_Click" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <Grid Grid.Column="2">
+                <TabControl>
+                <TabItem Header="{DynamicResource SomniaNotesGrid}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding VisibleNotes}" Margin="12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Width="250"
+                                        MinHeight="180"
+                                        Margin="0,0,12,12"
+                                        Padding="14"
+                                        CornerRadius="10"
+                                        BorderThickness="1"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                                        <StackPanel>
+                                            <Button
+                                                Content="{Binding Title}"
+                                                Tag="{Binding}"
+                                                HorizontalContentAlignment="Left"
+                                                FontSize="17"
+                                                FontWeight="SemiBold"
+                                                Click="EditNote_Click" />
+                                            <TextBlock
+                                                Text="{Binding Content}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="Wrap"
+                                                MaxHeight="68"
+                                                Margin="0,8,0,0" />
+                                            <TextBlock Text="{Binding Tag}" Opacity="0.7" Margin="0,8,0,0" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                                <Button
+                                                    Content="{DynamicResource SomniaNotesTogglePin}"
+                                                    Tag="{Binding}"
+                                                    Click="TogglePin_Click" />
+                                                <Button
+                                                    Content="{DynamicResource SomniaNotesToggleArchive}"
+                                                    Tag="{Binding}"
+                                                    Margin="6,0,0,0"
+                                                    Click="ToggleArchive_Click" />
+                                                <Button
+                                                    Content="{DynamicResource SomniaNotesDelete}"
+                                                    Tag="{Binding}"
+                                                    Margin="6,0,0,0"
+                                                    Click="DeleteNote_Click" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{DynamicResource SomniaNotesList}">
+                    <ListView ItemsSource="{Binding VisibleNotes}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="4">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button
+                                            Content="{DynamicResource SomniaNotesEdit}"
+                                            Tag="{Binding}"
+                                            Click="EditNote_Click" />
+                                        <Button
+                                            Content="{DynamicResource SomniaNotesDelete}"
+                                            Tag="{Binding}"
+                                            Margin="6,0,0,0"
+                                            Click="DeleteNote_Click" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Content}" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </TabItem>
+                <TabItem Header="{DynamicResource SomniaNotesTable}">
+                    <DataGrid
+                        ItemsSource="{Binding VisibleNotes}"
+                        AutoGenerateColumns="False"
+                        IsReadOnly="True"
+                        MouseDoubleClick="EditSelectedNote">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn
+                                Header="{DynamicResource SomniaNotesTitleField}"
+                                Binding="{Binding Title}"
+                                Width="*" />
+                            <DataGridTextColumn
+                                Header="{DynamicResource SomniaNotesTagField}"
+                                Binding="{Binding Tag}"
+                                Width="160" />
+                            <DataGridCheckBoxColumn
+                                Header="{DynamicResource SomniaNotesPinned}"
+                                Binding="{Binding IsPinned}"
+                                Width="Auto" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+                </TabControl>
+                <TextBlock
+                    Text="{DynamicResource SomniaNotesEmpty}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding VisibleNotes.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

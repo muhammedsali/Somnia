@@ -35,6 +35,41 @@ public sealed class SomniaStartupLocalizationTests
         "SomniaOrbitFull"
     ];
 
+    private static readonly string[] NotesKeys =
+    [
+        "SomniaNotesTitle",
+        "SomniaNotesNewNote",
+        "SomniaNotesNewChecklist",
+        "SomniaNotesFolderName",
+        "SomniaNotesSearch",
+        "SomniaNotesFolders",
+        "SomniaNotesAllNotes",
+        "SomniaNotesPinned",
+        "SomniaNotesArchived",
+        "SomniaNotesEmpty",
+        "SomniaNotesGrid",
+        "SomniaNotesList",
+        "SomniaNotesTable",
+        "SomniaNotesSave",
+        "SomniaNotesCancel",
+        "SomniaNotesDelete",
+        "SomniaNotesDeleteConfirm",
+        "SomniaNotesEdit",
+        "SomniaNotesTogglePin",
+        "SomniaNotesToggleArchive",
+        "SomniaNotesOperationFailed",
+        "SomniaNotesTitleField",
+        "SomniaNotesContentField",
+        "SomniaNotesTagField",
+        "SomniaNotesFolderField",
+        "SomniaNotesColorField",
+        "SomniaNotesChecklist",
+        "SomniaNotesAddItem",
+        "SomniaNotesAddFolder",
+        "SomniaNotesItemPlaceholder",
+        "SomniaNotesChecked"
+    ];
+
     [Fact]
     public void AllDictionariesContainDatabaseFailureMessage()
     {
@@ -77,6 +112,35 @@ public sealed class SomniaStartupLocalizationTests
                 .ToArray();
 
             Assert.All(OrbitCatalogKeys, key =>
+            {
+                XElement? resource = resources.SingleOrDefault(element =>
+                    (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);
+
+                Assert.NotNull(resource);
+                Assert.False(string.IsNullOrWhiteSpace(resource!.Value));
+            });
+        }
+    }
+
+    [Fact]
+    public void AllDictionariesContainNotesWorkspaceText()
+    {
+        string repositoryRoot = FindRepositoryRoot();
+        string localizationDirectory = Path.Combine(
+            repositoryRoot,
+            "FluentFlyoutWPF",
+            "Resources",
+            "Localization");
+        string[] dictionaries = Directory.GetFiles(localizationDirectory, "Dictionary-*.xaml");
+
+        Assert.Equal(29, dictionaries.Length);
+        foreach (string dictionary in dictionaries)
+        {
+            XElement[] resources = XDocument.Load(dictionary)
+                .Descendants()
+                .ToArray();
+
+            Assert.All(NotesKeys, key =>
             {
                 XElement? resource = resources.SingleOrDefault(element =>
                     (string?)element.Attribute("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key);

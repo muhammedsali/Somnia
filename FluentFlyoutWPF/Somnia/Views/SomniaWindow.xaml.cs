@@ -42,6 +42,9 @@ public partial class SomniaWindow : MicaWindow
                     case SomniaPageKey.ModuleCatalog:
                         RootNavigation.Navigate(typeof(ModuleCatalogPage));
                         break;
+                    case SomniaPageKey.Notes:
+                        RootNavigation.Navigate(typeof(NotesPage));
+                        break;
                 }
             }
         };
@@ -64,6 +67,11 @@ public partial class SomniaWindow : MicaWindow
                     ModuleCatalogViewModel catalogViewModel = new(runtime.OrbitService);
                     catalogPage.DataContext = catalogViewModel;
                     await catalogViewModel.LoadAsync();
+                    break;
+                case NotesPage notesPage:
+                    NotesViewModel notesViewModel = new(runtime.NotesService);
+                    notesPage.DataContext = notesViewModel;
+                    await notesViewModel.LoadAsync();
                     break;
             }
         };
