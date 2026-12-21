@@ -154,6 +154,21 @@ public sealed class SomniaLocalizationTests
             "Views",
             "SomniaWindow.xaml"));
         Assert.Contains("SomniaLogo.ico", somniaWindow, StringComparison.Ordinal);
+
+        string themeManager = File.ReadAllText(Path.Combine(
+            root,
+            "FluentFlyoutWPF",
+            "Classes",
+            "ThemeManager.cs"));
+        Assert.DoesNotContain("TrayIcons/FluentFlyout", themeManager, StringComparison.Ordinal);
+        Assert.DoesNotContain("FluentFlyout2.ico", themeManager, StringComparison.Ordinal);
+        Assert.Contains("SomniaLogo.ico", themeManager, StringComparison.Ordinal);
+
+        string mainWindow = File.ReadAllText(Path.Combine(
+            root,
+            "FluentFlyoutWPF",
+            "MainWindow.xaml"));
+        Assert.Contains("TooltipText=\"Somnia\"", mainWindow, StringComparison.Ordinal);
     }
 
     [Fact]

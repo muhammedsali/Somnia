@@ -102,19 +102,8 @@ internal static class ThemeManager
         {
             if (Application.Current.MainWindow.FindName("nIcon") is NotifyIcon nIcon)
             {
-                if (SettingsManager.Current.NIconSymbol == true)
-                {
-                    WindowsThemeDetector.GetWindowsTheme(out _, out var systemTheme);
-                    var iconUri = new Uri(systemTheme == WindowsThemeDetector.ThemeMode.Dark
-                        ? "pack://application:,,,/Resources/TrayIcons/FluentFlyoutWhite.png"
-                        : "pack://application:,,,/Resources/TrayIcons/FluentFlyoutBlack.png");
-                    nIcon.Icon = new BitmapImage(iconUri);
-                }
-                else
-                {
-                    var iconUi = new Uri("pack://application:,,,/Resources/FluentFlyout2.ico");
-                    nIcon.Icon = new BitmapImage(iconUi);
-                }
+                var iconUri = new Uri("pack://application:,,,/Resources/SomniaLogo.ico");
+                nIcon.Icon = new BitmapImage(iconUri);
             }
         });
     }
