@@ -28,16 +28,16 @@
 ### Task 1: Add macro-compatible output shortcuts
 
 **Files:**
-- Create: `FluentFlyoutWPF/Classes/AudioOutputDeviceShortcut.cs`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml.cs`
-- Create: `FluentFlyout.Tests/AudioOutputDeviceShortcutTests.cs`
+- Create: `SomniaWPF/Classes/AudioOutputDeviceShortcut.cs`
+- Modify: `SomniaWPF/MainWindow.xaml.cs`
+- Create: `Somnia.Tests/AudioOutputDeviceShortcutTests.cs`
 
 **Interfaces:**
 - Produce `AudioOutputDeviceShortcut.TryGetTarget(int virtualKey, bool controlPressed, bool altPressed, bool shiftPressed, bool windowsKeyPressed, out AudioOutputDeviceShortcutTarget target)`.
 - Produce `AudioOutputDeviceShortcut.ResolveUniqueDevice(IReadOnlyList<AudioOutputDevice> devices, AudioOutputDeviceShortcutTarget target)`, which returns the sole name-matching device or throws `InvalidOperationException`.
 
 - [x] **Step 1: Write focused failing tests** for the Ctrl+Alt+1/Realtek mapping, Ctrl+Alt+2/Razer mapping, ignored wrong or modified key combinations, unique friendly-name resolution even when Windows reports Speakers, and missing/ambiguous endpoint errors.
-- [x] **Step 2: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj --filter FullyQualifiedName~AudioOutputDeviceShortcutTests` and verify the tests fail because the helper does not exist.**
+- [x] **Step 2: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj --filter FullyQualifiedName~AudioOutputDeviceShortcutTests` and verify the tests fail because the helper does not exist.**
 - [x] **Step 3: Implement the helper and connect the existing keyboard hook.** Defer device enumeration and switching to the WPF dispatcher; suppress the recognized shortcut keys while held; use the existing `AudioOutputDeviceService` and `ShowOutputDeviceError`.
 - [x] **Step 4: Run the focused tests and verify they pass.**
-- [x] **Step 5: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj` and `dotnet build FluentFlyoutWPF\FluentFlyout.csproj -c "GitHub Release" -p:Platform=x64`; verify both succeed.**
+- [x] **Step 5: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj` and `dotnet build SomniaWPF\Somnia.csproj -c "GitHub Release" -p:Platform=x64`; verify both succeed.**

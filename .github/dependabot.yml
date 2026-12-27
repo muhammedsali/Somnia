@@ -6,6 +6,6 @@
 version: 2
 updates:
   - package-ecosystem: "nuget"
-    directory: "/FluentFlyoutWPF/"
+    directory: "/SomniaWPF/"
     schedule:
       interval: "daily"

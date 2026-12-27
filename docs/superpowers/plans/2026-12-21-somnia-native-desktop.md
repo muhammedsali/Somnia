@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Deliver Somnia as a native, offline-first WPF desktop experience with persistent local SQLite data, while preserving FluentFlyout's current media, taskbar, settings, and tray behavior.
+**Goal:** Deliver Somnia as a native, offline-first WPF desktop experience with persistent local SQLite data, while preserving Somnia's current media, taskbar, settings, and tray behavior.
 
 **Architecture:** Keep the existing hidden media `MainWindow` and settings window intact, and add a separate `SomniaWindow` with native module navigation. Use EF Core SQLite behind asynchronous module services, store the database under the current Windows user's LocalAppData, and publish the app as a self-contained single-file Windows executable.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Keep the existing `FluentFlyoutWPF/MainWindow.xaml` media flyout, taskbar widget, settings window, configurable tray click, and default single-instance route working.
+- Keep the existing `SomniaWPF/MainWindow.xaml` media flyout, taskbar widget, settings window, configurable tray click, and default single-instance route working.
 - Somnia screens are native WPF; do not add WebView, Next.js, Node.js, a local HTTP server, PostgreSQL, or network dependencies.
 - Use EF Core SQLite and store persistent data at `%LocalAppData%\Somnia\somnia.db`, outside the executable.
 - Seed the catalog with 14 current catalog definitions, five installed modules (notes, finance, water, tasks, calendar), and an eight-slot Orbit limit. Do not seed demo notes, tasks, transactions, water logs, or personal credentials.
@@ -44,55 +44,55 @@ and can be reviewed as a separately testable delivery.
 Before changing product code, run the existing baseline and keep any pre-existing
 failure separate from regressions introduced by Somnia.
 
-Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
-Run: `dotnet build .\FluentFlyoutWPF\FluentFlyout.csproj -c Debug -p:Platform=x64`
+Run: `dotnet build .\SomniaWPF\Somnia.csproj -c Debug -p:Platform=x64`
 
 Expected: record the actual baseline result; do not assume or conceal existing
 failures.
 
 ## Planned File Structure
 
-- `FluentFlyoutWPF/Somnia/Launch/SomniaLaunchRequest.cs` — parse the `--somnia` argument without changing the existing default launch route.
-- `FluentFlyoutWPF/Somnia/Contracts/SomniaPageKey.cs` — stable identifiers for native Somnia pages.
-- `FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml` and `.xaml.cs` — separate native main window and module navigation.
-- `FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs` — selected page and navigation state for Somnia.
-- `FluentFlyoutWPF/Somnia/Data/Entities/*.cs` — SQLite entities for catalog state, notes, finance, water, tasks, calendar, and Somnia preferences.
-- `FluentFlyoutWPF/Somnia/Data/SomniaDbContext.cs` — EF Core entity sets, keys, indexes, constraints, and relationships.
-- `FluentFlyoutWPF/Somnia/Data/SomniaDatabase.cs` — database path and context-factory creation.
-- `FluentFlyoutWPF/Somnia/Data/SomniaDatabaseInitializer.cs` — startup migration and built-in metadata initialization when Somnia opens.
-- `FluentFlyoutWPF/Somnia/Data/SomniaDesignTimeDbContextFactory.cs` — EF CLI design-time context creation.
-- `FluentFlyoutWPF/Somnia/Data/SomniaDefaults.cs` — eight Orbit slots, 2,500 ml default water goal, and non-personal defaults.
-- `FluentFlyoutWPF/Somnia/SomniaRuntime.cs` — compose and own the data factory and module services; initialize only when Somnia opens.
-- `FluentFlyoutWPF/Somnia/Data/Migrations/*.cs` — versioned EF Core schema migrations.
-- `FluentFlyoutWPF/Somnia/Data/SomniaBackupService.cs` — migration safety copy and user-requested backup/restore.
-- `FluentFlyoutWPF/Somnia/Services/*.cs` — module-specific query, write, and calculation behavior.
-- `FluentFlyoutWPF/Somnia/ViewModels/*.cs` — module presentation state and commands; no database logic in views.
-- `FluentFlyoutWPF/Somnia/Views/Pages/*.xaml` and `.xaml.cs` — Orbit, catalog, notes, finance, water, tasks, calendar, and local-data screens.
-- `FluentFlyoutWPF/MainWindow.xaml` and `.xaml.cs` — add a dedicated tray command and forward `--somnia` requests; preserve the existing media/tray settings path.
-- `FluentFlyoutWPF/Resources/Localization/Dictionary-*.xaml` — localized Somnia navigation and module strings in all supported dictionaries.
-- `FluentFlyoutWPF/FluentFlyout.csproj` — EF Core dependency and final executable identity/publish configuration.
-- `FluentFlyout.Tests/FluentFlyout.Tests.csproj` — SQLite test provider dependency.
-- `FluentFlyout.Tests/Somnia/*Tests.cs` — launch, database, module, backup, and localization regression tests.
-- `FluentFlyoutWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml` — reproducible self-contained single-file publish profile.
+- `SomniaWPF/Somnia/Launch/SomniaLaunchRequest.cs` — parse the `--somnia` argument without changing the existing default launch route.
+- `SomniaWPF/Somnia/Contracts/SomniaPageKey.cs` — stable identifiers for native Somnia pages.
+- `SomniaWPF/Somnia/Views/SomniaWindow.xaml` and `.xaml.cs` — separate native main window and module navigation.
+- `SomniaWPF/Somnia/ViewModels/SomniaShellViewModel.cs` — selected page and navigation state for Somnia.
+- `SomniaWPF/Somnia/Data/Entities/*.cs` — SQLite entities for catalog state, notes, finance, water, tasks, calendar, and Somnia preferences.
+- `SomniaWPF/Somnia/Data/SomniaDbContext.cs` — EF Core entity sets, keys, indexes, constraints, and relationships.
+- `SomniaWPF/Somnia/Data/SomniaDatabase.cs` — database path and context-factory creation.
+- `SomniaWPF/Somnia/Data/SomniaDatabaseInitializer.cs` — startup migration and built-in metadata initialization when Somnia opens.
+- `SomniaWPF/Somnia/Data/SomniaDesignTimeDbContextFactory.cs` — EF CLI design-time context creation.
+- `SomniaWPF/Somnia/Data/SomniaDefaults.cs` — eight Orbit slots, 2,500 ml default water goal, and non-personal defaults.
+- `SomniaWPF/Somnia/SomniaRuntime.cs` — compose and own the data factory and module services; initialize only when Somnia opens.
+- `SomniaWPF/Somnia/Data/Migrations/*.cs` — versioned EF Core schema migrations.
+- `SomniaWPF/Somnia/Data/SomniaBackupService.cs` — migration safety copy and user-requested backup/restore.
+- `SomniaWPF/Somnia/Services/*.cs` — module-specific query, write, and calculation behavior.
+- `SomniaWPF/Somnia/ViewModels/*.cs` — module presentation state and commands; no database logic in views.
+- `SomniaWPF/Somnia/Views/Pages/*.xaml` and `.xaml.cs` — Orbit, catalog, notes, finance, water, tasks, calendar, and local-data screens.
+- `SomniaWPF/MainWindow.xaml` and `.xaml.cs` — add a dedicated tray command and forward `--somnia` requests; preserve the existing media/tray settings path.
+- `SomniaWPF/Resources/Localization/Dictionary-*.xaml` — localized Somnia navigation and module strings in all supported dictionaries.
+- `SomniaWPF/Somnia.csproj` — EF Core dependency and final executable identity/publish configuration.
+- `Somnia.Tests/Somnia.Tests.csproj` — SQLite test provider dependency.
+- `Somnia.Tests/Somnia/*Tests.cs` — launch, database, module, backup, and localization regression tests.
+- `SomniaWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml` — reproducible self-contained single-file publish profile.
 - `README.md` and `README.tr.md` — Somnia launch, offline-data, backup, and executable instructions.
 
 ## Task 1: Add a separate Somnia window and launch route
 
 **Files:**
-- Create: `FluentFlyoutWPF/Somnia/Launch/SomniaLaunchRequest.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/SomniaPageKey.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml.cs`
-- Modify: `FluentFlyoutWPF/Resources/Localization/Dictionary-*.xaml`
-- Test: `FluentFlyout.Tests/Somnia/SomniaLaunchRequestTests.cs`
+- Create: `SomniaWPF/Somnia/Launch/SomniaLaunchRequest.cs`
+- Create: `SomniaWPF/Somnia/Contracts/SomniaPageKey.cs`
+- Create: `SomniaWPF/Somnia/Views/SomniaWindow.xaml`
+- Create: `SomniaWPF/Somnia/Views/SomniaWindow.xaml.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/SomniaShellViewModel.cs`
+- Modify: `SomniaWPF/MainWindow.xaml`
+- Modify: `SomniaWPF/MainWindow.xaml.cs`
+- Modify: `SomniaWPF/Resources/Localization/Dictionary-*.xaml`
+- Test: `Somnia.Tests/Somnia/SomniaLaunchRequestTests.cs`
 
 **Interfaces:**
 - Produces: `SomniaLaunchRequest.Parse(IReadOnlyList<string> args) -> SomniaLaunchDestination`, where the destination is `ExistingDefault` or `SomniaHome`.
-- Produces: `SomniaLaunchRequest.GetExistingInstanceSignalName(SomniaLaunchDestination destination) -> string`, returning `FluentFlyout_OpenSettings` for `ExistingDefault` and `FluentFlyout_OpenSomnia` for `SomniaHome`.
+- Produces: `SomniaLaunchRequest.GetExistingInstanceSignalName(SomniaLaunchDestination destination) -> string`, returning `Somnia_OpenSettings` for `ExistingDefault` and `Somnia_OpenSomnia` for `SomniaHome`.
 - Produces: `SomniaWindow.ShowInstance() -> void`, which activates or creates one Somnia window on the WPF dispatcher.
 - Produces: `SomniaShellViewModel.NavigateTo(SomniaPageKey page) -> void`.
 - Consumes: current `SettingsWindow.ShowInstance()`, existing single-instance signaling, WPF-UI navigation, Mica resources, and `CommunityToolkit.Mvvm`.
@@ -103,7 +103,7 @@ failures.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~SomniaLaunchRequestTests`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~SomniaLaunchRequestTests`
 
   Expected: FAIL because `SomniaLaunchRequest` and `SomniaLaunchDestination` do not exist.
 
@@ -113,47 +113,47 @@ failures.
 
 - [ ] **Step 4: Run focused and compatibility tests**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLaunchRequestTests|FullyQualifiedName~OfflineRuntimeBoundaryTests"`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLaunchRequestTests|FullyQualifiedName~OfflineRuntimeBoundaryTests"`
 
   Expected: PASS; existing offline and tray-related behavior remains intact.
 
 - [ ] **Step 5: Commit the shell**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Launch/SomniaLaunchRequest.cs FluentFlyoutWPF/Somnia/Contracts/SomniaPageKey.cs FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml.cs FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs FluentFlyoutWPF/MainWindow.xaml FluentFlyoutWPF/MainWindow.xaml.cs FluentFlyoutWPF/Resources/Localization FluentFlyout.Tests/Somnia/SomniaLaunchRequestTests.cs
+  git add SomniaWPF/Somnia/Launch/SomniaLaunchRequest.cs SomniaWPF/Somnia/Contracts/SomniaPageKey.cs SomniaWPF/Somnia/Views/SomniaWindow.xaml SomniaWPF/Somnia/Views/SomniaWindow.xaml.cs SomniaWPF/Somnia/ViewModels/SomniaShellViewModel.cs SomniaWPF/MainWindow.xaml SomniaWPF/MainWindow.xaml.cs SomniaWPF/Resources/Localization Somnia.Tests/Somnia/SomniaLaunchRequestTests.cs
   git commit -m "feat: add native Somnia window" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 2: Create the SQLite data foundation
 
 **Files:**
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/OrbitModuleEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/NoteFolderEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/NoteEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/NoteChecklistItemEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/BudgetCategoryEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/FinanceTransactionEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/WaterDayGoalEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/WaterIntakeEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/SomniaTaskEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/CalendarEventEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Entities/SomniaPreferenceEntity.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/SomniaDbContext.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/SomniaDatabase.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/SomniaDatabaseInitializer.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/SomniaDesignTimeDbContextFactory.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/SomniaDefaults.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/SomniaModuleCatalog.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/SomniaBackupService.cs`
-- Create: `FluentFlyoutWPF/Somnia/SomniaRuntime.cs`
-- Modify: `FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Migrations/*.cs`
-- Modify: `FluentFlyoutWPF/FluentFlyout.csproj`
-- Modify: `FluentFlyoutWPF/Resources/Localization/Dictionary-*.xaml`
-- Modify: `FluentFlyout.Tests/FluentFlyout.Tests.csproj`
+- Create: `SomniaWPF/Somnia/Data/Entities/OrbitModuleEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/NoteFolderEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/NoteEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/NoteChecklistItemEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/BudgetCategoryEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/FinanceTransactionEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/WaterDayGoalEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/WaterIntakeEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/SomniaTaskEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/CalendarEventEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/Entities/SomniaPreferenceEntity.cs`
+- Create: `SomniaWPF/Somnia/Data/SomniaDbContext.cs`
+- Create: `SomniaWPF/Somnia/Data/SomniaDatabase.cs`
+- Create: `SomniaWPF/Somnia/Data/SomniaDatabaseInitializer.cs`
+- Create: `SomniaWPF/Somnia/Data/SomniaDesignTimeDbContextFactory.cs`
+- Create: `SomniaWPF/Somnia/Data/SomniaDefaults.cs`
+- Create: `SomniaWPF/Somnia/Data/SomniaModuleCatalog.cs`
+- Create: `SomniaWPF/Somnia/Data/SomniaBackupService.cs`
+- Create: `SomniaWPF/Somnia/SomniaRuntime.cs`
+- Modify: `SomniaWPF/Somnia/Views/SomniaWindow.xaml.cs`
+- Create: `SomniaWPF/Somnia/Data/Migrations/*.cs`
+- Modify: `SomniaWPF/Somnia.csproj`
+- Modify: `SomniaWPF/Resources/Localization/Dictionary-*.xaml`
+- Modify: `Somnia.Tests/Somnia.Tests.csproj`
 - Create: `.config/dotnet-tools.json`
-- Test: `FluentFlyout.Tests/Somnia/SomniaDatabaseInitializerTests.cs`
-- Test: `FluentFlyout.Tests/Somnia/SomniaStartupLocalizationTests.cs`
+- Test: `Somnia.Tests/Somnia/SomniaDatabaseInitializerTests.cs`
+- Test: `Somnia.Tests/Somnia/SomniaStartupLocalizationTests.cs`
 
 **Interfaces:**
 - Produces: `SomniaDatabase.GetDatabasePath(string localAppDataPath) -> string`.
@@ -170,7 +170,7 @@ failures.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~SomniaDatabaseInitializerTests`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~SomniaDatabaseInitializerTests`
 
   Expected: FAIL because the Somnia database, entities, and initializer do not exist.
 
@@ -182,36 +182,36 @@ failures.
 
   Run: `dotnet tool restore`
 
-  Run: `dotnet ef migrations add SomniaInitial --project .\FluentFlyoutWPF\FluentFlyout.csproj --startup-project .\FluentFlyoutWPF\FluentFlyout.csproj --output-dir Somnia\Data\Migrations`
+  Run: `dotnet ef migrations add SomniaInitial --project .\SomniaWPF\Somnia.csproj --startup-project .\SomniaWPF\Somnia.csproj --output-dir Somnia\Data\Migrations`
 
-  Expected: the initial migration and model snapshot are generated under `FluentFlyoutWPF/Somnia/Data/Migrations`.
+  Expected: the initial migration and model snapshot are generated under `SomniaWPF/Somnia/Data/Migrations`.
 
 - [ ] **Step 5: Run database tests and full existing unit tests**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
   Expected: PASS, including a reopen test that reads persisted rows from a new context and a migration-failure test that confirms the original database remains readable.
 
 - [ ] **Step 6: Commit the storage foundation**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Data FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml.cs FluentFlyoutWPF/FluentFlyout.csproj FluentFlyoutWPF/Resources/Localization FluentFlyout.Tests/FluentFlyout.Tests.csproj FluentFlyout.Tests/Somnia/SomniaDatabaseInitializerTests.cs FluentFlyout.Tests/Somnia/SomniaStartupLocalizationTests.cs .config/dotnet-tools.json
+  git add SomniaWPF/Somnia/Data SomniaWPF/Somnia/SomniaRuntime.cs SomniaWPF/Somnia/Views/SomniaWindow.xaml.cs SomniaWPF/Somnia.csproj SomniaWPF/Resources/Localization Somnia.Tests/Somnia.Tests.csproj Somnia.Tests/Somnia/SomniaDatabaseInitializerTests.cs Somnia.Tests/Somnia/SomniaStartupLocalizationTests.cs .config/dotnet-tools.json
   git commit -m "feat: add Somnia SQLite storage" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 3: Implement Orbit and module catalog persistence
 
 **Files:**
-- Create: `FluentFlyoutWPF/Somnia/Services/OrbitService.cs`
-- Modify: `FluentFlyoutWPF/Somnia/SomniaRuntime.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/OrbitOverview.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/OrbitViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/ModuleCatalogViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml.cs`
-- Test: `FluentFlyout.Tests/Somnia/OrbitServiceTests.cs`
+- Create: `SomniaWPF/Somnia/Services/OrbitService.cs`
+- Modify: `SomniaWPF/Somnia/SomniaRuntime.cs`
+- Create: `SomniaWPF/Somnia/Contracts/OrbitOverview.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/OrbitViewModel.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/ModuleCatalogViewModel.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/OrbitPage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/OrbitPage.xaml.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml.cs`
+- Test: `Somnia.Tests/Somnia/OrbitServiceTests.cs`
 
 **Interfaces:**
 - Produces: `OrbitService.GetOrbitAsync(CancellationToken cancellationToken = default) -> Task<OrbitOverview>`.
@@ -225,7 +225,7 @@ failures.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~OrbitServiceTests`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~OrbitServiceTests`
 
   Expected: FAIL because `OrbitService` and its result contract do not exist.
 
@@ -235,32 +235,32 @@ failures.
 
 - [ ] **Step 4: Run Orbit and database tests**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~OrbitServiceTests|FullyQualifiedName~SomniaDatabaseInitializerTests"`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~OrbitServiceTests|FullyQualifiedName~SomniaDatabaseInitializerTests"`
 
   Expected: PASS; installation changes survive reopening the database.
 
 - [ ] **Step 5: Commit Orbit and catalog**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/OrbitService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/OrbitOverview.cs FluentFlyoutWPF/Somnia/ViewModels/OrbitViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/ModuleCatalogViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml.cs FluentFlyout.Tests/Somnia/OrbitServiceTests.cs
+  git add SomniaWPF/Somnia/Services/OrbitService.cs SomniaWPF/Somnia/SomniaRuntime.cs SomniaWPF/Somnia/Contracts/OrbitOverview.cs SomniaWPF/Somnia/ViewModels/OrbitViewModel.cs SomniaWPF/Somnia/ViewModels/ModuleCatalogViewModel.cs SomniaWPF/Somnia/Views/Pages/OrbitPage.xaml SomniaWPF/Somnia/Views/Pages/OrbitPage.xaml.cs SomniaWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml SomniaWPF/Somnia/Views/Pages/ModuleCatalogPage.xaml.cs Somnia.Tests/Somnia/OrbitServiceTests.cs
   git commit -m "feat: add persistent Orbit catalog" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 4: Implement native notes and checklists
 
 **Files:**
-- Create: `FluentFlyoutWPF/Somnia/Services/NotesService.cs`
-- Modify: `FluentFlyoutWPF/Somnia/SomniaRuntime.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/NoteDraft.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/NoteFolderDraft.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/NoteMetadataUpdate.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/NotesWorkspace.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/NotesViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml.cs`
-- Test: `FluentFlyout.Tests/Somnia/NotesServiceTests.cs`
+- Create: `SomniaWPF/Somnia/Services/NotesService.cs`
+- Modify: `SomniaWPF/Somnia/SomniaRuntime.cs`
+- Create: `SomniaWPF/Somnia/Contracts/NoteDraft.cs`
+- Create: `SomniaWPF/Somnia/Contracts/NoteFolderDraft.cs`
+- Create: `SomniaWPF/Somnia/Contracts/NoteMetadataUpdate.cs`
+- Create: `SomniaWPF/Somnia/Contracts/NotesWorkspace.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/NotesViewModel.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/NotesPage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/NotesPage.xaml.cs`
+- Create: `SomniaWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml`
+- Create: `SomniaWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml.cs`
+- Test: `Somnia.Tests/Somnia/NotesServiceTests.cs`
 
 **Interfaces:**
 - Produces: `NotesService.GetWorkspaceAsync(CancellationToken cancellationToken = default) -> Task<NotesWorkspace>`.
@@ -277,7 +277,7 @@ failures.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~NotesServiceTests`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~NotesServiceTests`
 
   Expected: FAIL because the notes service and contracts do not exist.
 
@@ -287,38 +287,38 @@ failures.
 
 - [ ] **Step 4: Run notes and database tests**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~NotesServiceTests|FullyQualifiedName~SomniaDatabaseInitializerTests"`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~NotesServiceTests|FullyQualifiedName~SomniaDatabaseInitializerTests"`
 
   Expected: PASS; note edits and checklist state remain after creating a new context.
 
 - [ ] **Step 5: Commit notes**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/NotesService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/NoteDraft.cs FluentFlyoutWPF/Somnia/Contracts/NoteFolderDraft.cs FluentFlyoutWPF/Somnia/Contracts/NotesWorkspace.cs FluentFlyoutWPF/Somnia/Contracts/NoteMetadataUpdate.cs FluentFlyoutWPF/Somnia/ViewModels/NotesViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/NotesPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml FluentFlyoutWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml.cs FluentFlyout.Tests/Somnia/NotesServiceTests.cs
+  git add SomniaWPF/Somnia/Services/NotesService.cs SomniaWPF/Somnia/SomniaRuntime.cs SomniaWPF/Somnia/Contracts/NoteDraft.cs SomniaWPF/Somnia/Contracts/NoteFolderDraft.cs SomniaWPF/Somnia/Contracts/NotesWorkspace.cs SomniaWPF/Somnia/Contracts/NoteMetadataUpdate.cs SomniaWPF/Somnia/ViewModels/NotesViewModel.cs SomniaWPF/Somnia/Views/Pages/NotesPage.xaml SomniaWPF/Somnia/Views/Pages/NotesPage.xaml.cs SomniaWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml SomniaWPF/Somnia/Views/Dialogs/NoteEditorDialog.xaml.cs Somnia.Tests/Somnia/NotesServiceTests.cs
   git commit -m "feat: add persistent native notes" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 5: Implement tasks and recurring calendar events
 
 **Files:**
-- Create: `FluentFlyoutWPF/Somnia/Services/TasksService.cs`
-- Create: `FluentFlyoutWPF/Somnia/Services/CalendarService.cs`
-- Modify: `FluentFlyoutWPF/Somnia/SomniaRuntime.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/TaskDraft.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/TaskFilter.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/CalendarEventDraft.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/CalendarOccurrence.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/TasksViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/CalendarViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml.cs`
-- Modify: `FluentFlyoutWPF/Somnia/Data/Entities/CalendarEventEntity.cs`
-- Modify: `FluentFlyoutWPF/Somnia/Data/SomniaDbContext.cs`
-- Create: `FluentFlyoutWPF/Somnia/Data/Migrations/*CalendarRecurrence*.cs`
-- Test: `FluentFlyout.Tests/Somnia/TasksServiceTests.cs`
-- Test: `FluentFlyout.Tests/Somnia/CalendarServiceTests.cs`
+- Create: `SomniaWPF/Somnia/Services/TasksService.cs`
+- Create: `SomniaWPF/Somnia/Services/CalendarService.cs`
+- Modify: `SomniaWPF/Somnia/SomniaRuntime.cs`
+- Create: `SomniaWPF/Somnia/Contracts/TaskDraft.cs`
+- Create: `SomniaWPF/Somnia/Contracts/TaskFilter.cs`
+- Create: `SomniaWPF/Somnia/Contracts/CalendarEventDraft.cs`
+- Create: `SomniaWPF/Somnia/Contracts/CalendarOccurrence.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/TasksViewModel.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/CalendarViewModel.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/TasksPage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/TasksPage.xaml.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/CalendarPage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/CalendarPage.xaml.cs`
+- Modify: `SomniaWPF/Somnia/Data/Entities/CalendarEventEntity.cs`
+- Modify: `SomniaWPF/Somnia/Data/SomniaDbContext.cs`
+- Create: `SomniaWPF/Somnia/Data/Migrations/*CalendarRecurrence*.cs`
+- Test: `Somnia.Tests/Somnia/TasksServiceTests.cs`
+- Test: `Somnia.Tests/Somnia/CalendarServiceTests.cs`
 
 **Interfaces:**
 - Produces: `TasksService.GetTasksAsync(TaskFilter filter, CancellationToken cancellationToken = default) -> Task<IReadOnlyList<SomniaTaskEntity>>`.
@@ -337,7 +337,7 @@ failures.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~TasksServiceTests|FullyQualifiedName~CalendarServiceTests"`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~TasksServiceTests|FullyQualifiedName~CalendarServiceTests"`
 
   Expected: FAIL because the services, recurrence fields, and occurrence contract do not exist.
 
@@ -351,35 +351,35 @@ failures.
 
 - [ ] **Step 5: Run focused and complete tests**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
   Expected: PASS, including weekly weekday selection and recurrence end-date tests.
 
 - [ ] **Step 6: Commit tasks and calendar**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/TasksService.cs FluentFlyoutWPF/Somnia/Services/CalendarService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/TaskDraft.cs FluentFlyoutWPF/Somnia/Contracts/TaskFilter.cs FluentFlyoutWPF/Somnia/Contracts/CalendarEventDraft.cs FluentFlyoutWPF/Somnia/Contracts/CalendarOccurrence.cs FluentFlyoutWPF/Somnia/ViewModels/TasksViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/CalendarViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/TasksPage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/CalendarPage.xaml.cs FluentFlyoutWPF/Somnia/Data FluentFlyout.Tests/Somnia/TasksServiceTests.cs FluentFlyout.Tests/Somnia/CalendarServiceTests.cs
+  git add SomniaWPF/Somnia/Services/TasksService.cs SomniaWPF/Somnia/Services/CalendarService.cs SomniaWPF/Somnia/SomniaRuntime.cs SomniaWPF/Somnia/Contracts/TaskDraft.cs SomniaWPF/Somnia/Contracts/TaskFilter.cs SomniaWPF/Somnia/Contracts/CalendarEventDraft.cs SomniaWPF/Somnia/Contracts/CalendarOccurrence.cs SomniaWPF/Somnia/ViewModels/TasksViewModel.cs SomniaWPF/Somnia/ViewModels/CalendarViewModel.cs SomniaWPF/Somnia/Views/Pages/TasksPage.xaml SomniaWPF/Somnia/Views/Pages/TasksPage.xaml.cs SomniaWPF/Somnia/Views/Pages/CalendarPage.xaml SomniaWPF/Somnia/Views/Pages/CalendarPage.xaml.cs SomniaWPF/Somnia/Data Somnia.Tests/Somnia/TasksServiceTests.cs Somnia.Tests/Somnia/CalendarServiceTests.cs
   git commit -m "feat: add tasks and recurring calendar" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 6: Implement finance and water tracking
 
 **Files:**
-- Create: `FluentFlyoutWPF/Somnia/Services/FinanceService.cs`
-- Create: `FluentFlyoutWPF/Somnia/Services/WaterService.cs`
-- Modify: `FluentFlyoutWPF/Somnia/SomniaRuntime.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/FinanceTransactionDraft.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/FinanceOverview.cs`
-- Create: `FluentFlyoutWPF/Somnia/Contracts/WaterOverview.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/FinanceViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/WaterViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml.cs`
-- Modify: `FluentFlyoutWPF/Somnia/Data/SomniaDbContext.cs`
-- Test: `FluentFlyout.Tests/Somnia/FinanceServiceTests.cs`
-- Test: `FluentFlyout.Tests/Somnia/WaterServiceTests.cs`
+- Create: `SomniaWPF/Somnia/Services/FinanceService.cs`
+- Create: `SomniaWPF/Somnia/Services/WaterService.cs`
+- Modify: `SomniaWPF/Somnia/SomniaRuntime.cs`
+- Create: `SomniaWPF/Somnia/Contracts/FinanceTransactionDraft.cs`
+- Create: `SomniaWPF/Somnia/Contracts/FinanceOverview.cs`
+- Create: `SomniaWPF/Somnia/Contracts/WaterOverview.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/FinanceViewModel.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/WaterViewModel.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/FinancePage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/FinancePage.xaml.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/WaterPage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/WaterPage.xaml.cs`
+- Modify: `SomniaWPF/Somnia/Data/SomniaDbContext.cs`
+- Test: `Somnia.Tests/Somnia/FinanceServiceTests.cs`
+- Test: `Somnia.Tests/Somnia/WaterServiceTests.cs`
 
 **Interfaces:**
 - Produces: `FinanceService.GetOverviewAsync(int year, int month, CancellationToken cancellationToken = default) -> Task<FinanceOverview>`.
@@ -396,7 +396,7 @@ failures.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~FinanceServiceTests|FullyQualifiedName~WaterServiceTests"`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~FinanceServiceTests|FullyQualifiedName~WaterServiceTests"`
 
   Expected: FAIL because the module services and overview contracts do not exist.
 
@@ -416,28 +416,28 @@ failures.
 
 - [ ] **Step 6: Run focused and complete tests**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
   Expected: PASS, including decimal calculation, target-history, local-date, and restart persistence cases.
 
 - [ ] **Step 7: Commit finance and water**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Services/FinanceService.cs FluentFlyoutWPF/Somnia/Services/WaterService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/Contracts/FinanceTransactionDraft.cs FluentFlyoutWPF/Somnia/Contracts/FinanceOverview.cs FluentFlyoutWPF/Somnia/Contracts/WaterOverview.cs FluentFlyoutWPF/Somnia/ViewModels/FinanceViewModel.cs FluentFlyoutWPF/Somnia/ViewModels/WaterViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml FluentFlyoutWPF/Somnia/Views/Pages/FinancePage.xaml.cs FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/WaterPage.xaml.cs FluentFlyoutWPF/Somnia/Data FluentFlyout.Tests/Somnia/FinanceServiceTests.cs FluentFlyout.Tests/Somnia/WaterServiceTests.cs
+  git add SomniaWPF/Somnia/Services/FinanceService.cs SomniaWPF/Somnia/Services/WaterService.cs SomniaWPF/Somnia/SomniaRuntime.cs SomniaWPF/Somnia/Contracts/FinanceTransactionDraft.cs SomniaWPF/Somnia/Contracts/FinanceOverview.cs SomniaWPF/Somnia/Contracts/WaterOverview.cs SomniaWPF/Somnia/ViewModels/FinanceViewModel.cs SomniaWPF/Somnia/ViewModels/WaterViewModel.cs SomniaWPF/Somnia/Views/Pages/FinancePage.xaml SomniaWPF/Somnia/Views/Pages/FinancePage.xaml.cs SomniaWPF/Somnia/Views/Pages/WaterPage.xaml SomniaWPF/Somnia/Views/Pages/WaterPage.xaml.cs SomniaWPF/Somnia/Data Somnia.Tests/Somnia/FinanceServiceTests.cs Somnia.Tests/Somnia/WaterServiceTests.cs
   git commit -m "feat: add local finance and water tracking" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 7: Add local backup, restore, and database recovery
 
 **Files:**
-- Modify: `FluentFlyoutWPF/Somnia/Data/SomniaBackupService.cs`
-- Modify: `FluentFlyoutWPF/Somnia/SomniaRuntime.cs`
-- Create: `FluentFlyoutWPF/Somnia/ViewModels/LocalDataViewModel.cs`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml`
-- Create: `FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml.cs`
-- Modify: `FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml`
-- Modify: `FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs`
-- Test: `FluentFlyout.Tests/Somnia/SomniaBackupServiceTests.cs`
+- Modify: `SomniaWPF/Somnia/Data/SomniaBackupService.cs`
+- Modify: `SomniaWPF/Somnia/SomniaRuntime.cs`
+- Create: `SomniaWPF/Somnia/ViewModels/LocalDataViewModel.cs`
+- Create: `SomniaWPF/Somnia/Views/Pages/LocalDataPage.xaml`
+- Create: `SomniaWPF/Somnia/Views/Pages/LocalDataPage.xaml.cs`
+- Modify: `SomniaWPF/Somnia/Views/SomniaWindow.xaml`
+- Modify: `SomniaWPF/Somnia/ViewModels/SomniaShellViewModel.cs`
+- Test: `Somnia.Tests/Somnia/SomniaBackupServiceTests.cs`
 
 **Interfaces:**
 - Produces: `SomniaBackupService.CreateBackupAsync(string destinationPath, CancellationToken cancellationToken = default) -> Task`.
@@ -450,7 +450,7 @@ failures.
 
 - [ ] **Step 2: Run the focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~SomniaBackupServiceTests`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter FullyQualifiedName~SomniaBackupServiceTests`
 
   Expected: FAIL because user-requested backup and restore operations do not exist.
 
@@ -464,29 +464,29 @@ failures.
 
 - [ ] **Step 5: Run backup, database, and complete tests**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
   Expected: PASS; invalid restore leaves the live database and its rows unchanged.
 
 - [ ] **Step 6: Commit data safety**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia/Data/SomniaBackupService.cs FluentFlyoutWPF/Somnia/SomniaRuntime.cs FluentFlyoutWPF/Somnia/ViewModels/LocalDataViewModel.cs FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml FluentFlyoutWPF/Somnia/Views/Pages/LocalDataPage.xaml.cs FluentFlyoutWPF/Somnia/Views/SomniaWindow.xaml FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs FluentFlyout.Tests/Somnia/SomniaBackupServiceTests.cs
+  git add SomniaWPF/Somnia/Data/SomniaBackupService.cs SomniaWPF/Somnia/SomniaRuntime.cs SomniaWPF/Somnia/ViewModels/LocalDataViewModel.cs SomniaWPF/Somnia/Views/Pages/LocalDataPage.xaml SomniaWPF/Somnia/Views/Pages/LocalDataPage.xaml.cs SomniaWPF/Somnia/Views/SomniaWindow.xaml SomniaWPF/Somnia/ViewModels/SomniaShellViewModel.cs Somnia.Tests/Somnia/SomniaBackupServiceTests.cs
   git commit -m "feat: add local Somnia backup and restore" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 8: Connect module summaries and complete Somnia branding/localization
 
 **Files:**
-- Modify: `FluentFlyoutWPF/Somnia/ViewModels/SomniaShellViewModel.cs`
-- Modify: `FluentFlyoutWPF/Somnia/ViewModels/OrbitViewModel.cs`
-- Modify: `FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml`
-- Modify: `FluentFlyoutWPF/Somnia/Views/Pages/OrbitPage.xaml.cs`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml`
-- Modify: `FluentFlyoutWPF/Resources/Localization/Dictionary-*.xaml`
-- Create: `FluentFlyout.Tests/Somnia/SomniaLocalizationTests.cs`
-- Test: `FluentFlyout.Tests/Somnia/OrbitViewModelTests.cs`
-- Modify: `FluentFlyout.Tests/OfflineRuntimeBoundaryTests.cs`
+- Modify: `SomniaWPF/Somnia/ViewModels/SomniaShellViewModel.cs`
+- Modify: `SomniaWPF/Somnia/ViewModels/OrbitViewModel.cs`
+- Modify: `SomniaWPF/Somnia/Views/Pages/OrbitPage.xaml`
+- Modify: `SomniaWPF/Somnia/Views/Pages/OrbitPage.xaml.cs`
+- Modify: `SomniaWPF/MainWindow.xaml`
+- Modify: `SomniaWPF/Resources/Localization/Dictionary-*.xaml`
+- Create: `Somnia.Tests/Somnia/SomniaLocalizationTests.cs`
+- Test: `Somnia.Tests/Somnia/OrbitViewModelTests.cs`
+- Modify: `Somnia.Tests/OfflineRuntimeBoundaryTests.cs`
 - Modify: `README.md`
 - Modify: `README.tr.md`
 
@@ -501,7 +501,7 @@ failures.
 
 - [ ] **Step 2: Run focused tests and verify failure**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLocalizationTests|FullyQualifiedName~OfflineRuntimeBoundaryTests"`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SomniaLocalizationTests|FullyQualifiedName~OfflineRuntimeBoundaryTests"`
 
   Expected: FAIL until the Somnia resource keys and module-backed summaries exist.
 
@@ -511,32 +511,32 @@ failures.
 
 - [ ] **Step 4: Add Somnia branding and translations**
 
-  Set Somnia as the visible life-app window title and tray command, add native page labels and validation/error messages to all 29 supported language dictionaries, and update the English and Turkish README instructions. Do not remove FluentFlyout's license notices or change its media-window behavior.
+  Set Somnia as the visible life-app window title and tray command, add native page labels and validation/error messages to all 29 supported language dictionaries, and update the English and Turkish README instructions. Do not remove Somnia's license notices or change its media-window behavior.
 
 - [ ] **Step 5: Run the complete test suite and WPF build**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
-  Run: `dotnet build .\FluentFlyoutWPF\FluentFlyout.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet build .\SomniaWPF\Somnia.csproj -c Debug -p:Platform=x64`
 
   Expected: both PASS; locale resources parse and offline tests find no newly added web/backend runtime.
 
 - [ ] **Step 6: Commit integration and branding**
 
   ```powershell
-  git add FluentFlyoutWPF/Somnia FluentFlyoutWPF/MainWindow.xaml FluentFlyoutWPF/Resources/Localization FluentFlyout.Tests/OfflineRuntimeBoundaryTests.cs FluentFlyout.Tests/Somnia/SomniaLocalizationTests.cs README.md README.tr.md
+  git add SomniaWPF/Somnia SomniaWPF/MainWindow.xaml SomniaWPF/Resources/Localization Somnia.Tests/OfflineRuntimeBoundaryTests.cs Somnia.Tests/Somnia/SomniaLocalizationTests.cs README.md README.tr.md
   git commit -m "feat: integrate Somnia branding and summaries" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 
 ## Task 9: Publish and verify the single-file Windows executable
 
 **Files:**
-- Create: `FluentFlyoutWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml`
-- Modify: `FluentFlyoutWPF/FluentFlyout.csproj`
+- Create: `SomniaWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml`
+- Modify: `SomniaWPF/Somnia.csproj`
 - Modify: `README.md`
 - Modify: `README.tr.md`
-- Test: `FluentFlyout.Tests/Somnia/SomniaLaunchRequestTests.cs`
-- Test: complete `FluentFlyout.Tests` suite
+- Test: `Somnia.Tests/Somnia/SomniaLaunchRequestTests.cs`
+- Test: complete `Somnia.Tests` suite
 
 **Interfaces:**
 - Produces: self-contained `Somnia.exe` for `win-x64`, with no separately required Node, PostgreSQL, or .NET runtime installation.
@@ -548,13 +548,13 @@ failures.
 
 - [ ] **Step 2: Run unit tests before packaging**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
   Expected: PASS.
 
 - [ ] **Step 3: Publish the self-contained executable**
 
-  Run: `dotnet publish .\FluentFlyoutWPF\FluentFlyout.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=Somnia`
+  Run: `dotnet publish .\SomniaWPF\Somnia.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:AssemblyName=Somnia`
 
   Expected: publish succeeds and produces `Somnia.exe` in the `win-x64\publish` output.
 
@@ -564,14 +564,14 @@ failures.
 
 - [ ] **Step 5: Run final regression checks**
 
-  Run: `dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64`
+  Run: `dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64`
 
   Expected: PASS; existing media, settings, tray, offline-boundary, and compatibility tests all remain green.
 
 - [ ] **Step 6: Commit the release configuration and instructions**
 
   ```powershell
-  git add FluentFlyoutWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml FluentFlyoutWPF/FluentFlyout.csproj FluentFlyout.Tests/Somnia/SomniaLaunchRequestTests.cs README.md README.tr.md
+  git add SomniaWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml SomniaWPF/Somnia.csproj Somnia.Tests/Somnia/SomniaLaunchRequestTests.cs README.md README.tr.md
   git commit -m "build: publish Somnia as a single-file app" --trailer "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
   ```
 

@@ -1,4 +1,4 @@
-name: Notify FluentFlyout-Pages of new Release
+name: Notify Somnia-Pages of new Release
 
 permissions: {}
 
@@ -16,5 +16,5 @@ jobs:
         uses: peter-evans/repository-dispatch@v4
         with:
           token: ${{ secrets.PAGES_CONTROLLER_PAT }}
-          repository: unchihugo/FluentFlyout-Pages 
+          repository: unchihugo/Somnia-Pages 
           event-type: app-release-published

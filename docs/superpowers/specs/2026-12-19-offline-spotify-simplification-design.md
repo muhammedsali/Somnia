@@ -2,7 +2,7 @@
 
 ## Intent
 
-Keep the media flyout useful while simplifying FluentFlyout: show Spotify only in the separate taskbar media widget, preserve the current all-player media flyout without moving its left-side content, move the output-device picker to the media flyout's upper-right area, remove four unwanted flyout features, and prevent FluentFlyout from making internet connections or transmitting app data.
+Keep the media flyout useful while simplifying Somnia: show Spotify only in the separate taskbar media widget, preserve the current all-player media flyout without moving its left-side content, move the output-device picker to the media flyout's upper-right area, remove four unwanted flyout features, and prevent Somnia from making internet connections or transmitting app data.
 
 ## Goals
 
@@ -10,16 +10,16 @@ Keep the media flyout useful while simplifying FluentFlyout: show Spotify only i
 - Keep the speaker/headphone output-device picker, but move its button to the media flyout's upper-right corner and make selection independent of the volume-flyout window.
 - Remove the custom Volume Flyout, Taskbar Visualizer, Next Up Flyout, and Lock Keys Flyout, including their settings pages, dashboard/navigation entries, popup logic, and feature-specific hotkeys. Preserve the separate Taskbar Widget, the main Media Flyout, the output switcher, and the previously added G1/G2 macro-compatible shortcuts.
 - Remove runtime outbound connections and app-triggered external web navigation, including telemetry, experiments, update checks, remote changelog loading, Store entitlement/purchase requests, and external URL launch actions. Remove the MSIX `internetClient` capability.
-- Add a Windows Firewall outbound block rule for the installed per-user `FluentFlyout.exe` only. Do not change network policy for Windows, Spotify, the browser, or any other application.
+- Add a Windows Firewall outbound block rule for the installed per-user `Somnia.exe` only. Do not change network policy for Windows, Spotify, the browser, or any other application.
 - Keep existing user settings files loadable; retired setting values must not break startup or require deleting the user's configuration.
-- Update the privacy documentation so it no longer claims FluentFlyout sends telemetry.
+- Update the privacy documentation so it no longer claims Somnia sends telemetry.
 
 ## Non-goals
 
 - Do not filter or reposition the upper-left media flyout's player, title, artwork, or existing controls.
 - Do not remove the Taskbar Widget that presents media information and playback controls; only the separate audio visualizer is removed.
 - Do not disable internet access for the computer or for other applications.
-- Do not block NuGet package restore, SDK downloads, or other build-time network access. The offline guarantee applies to the running FluentFlyout application, not developer tooling.
+- Do not block NuGet package restore, SDK downloads, or other build-time network access. The offline guarantee applies to the running Somnia application, not developer tooling.
 - Do not add hardware-specific G1/G2 HID support; keep their existing macro-compatible shortcut bindings.
 
 ## Approaches
@@ -40,7 +40,7 @@ Approach 1 is recommended because the requested behavior is explicit and because
 - Remove Next Up and Lock Keys popup triggers, windows, settings pages, onboarding cards, and direct settings controls. Do not remove the distinct G1/G2 output shortcuts.
 - Remove application HTTP requests (telemetry, experiments, update API, changelog API), Store online entitlement and purchase calls, and app UI actions that launch external websites. Update-related UI must no longer imply that an online check was performed. Windows Settings `ms-settings:` links are local system navigation, not internet links, and may remain if still relevant.
 - Existing local settings should continue to deserialize. Removed feature settings may be ignored; startup must not need a settings reset.
-- The app firewall rule is scoped to the installed path `C:\\Users\\Muhammed\\AppData\\Local\\Programs\\FluentFlyout-2.17.1\\FluentFlyout.exe`. It must not be a broad rule for dotnet, Windows, or the user's entire profile. If Windows refuses to create the rule without elevation, report that explicitly and keep the source-level offline changes intact.
+- The app firewall rule is scoped to the installed path `C:\\Users\\Muhammed\\AppData\\Local\\Programs\\Somnia-2.17.1\\Somnia.exe`. It must not be a broad rule for dotnet, Windows, or the user's entire profile. If Windows refuses to create the rule without elevation, report that explicitly and keep the source-level offline changes intact.
 - A Store build that no longer contacts Store services cannot perform online purchase or entitlement refresh. Existing GitHub Release builds continue to use their current local premium behavior. This loss of Store connectivity is intentional under the offline requirement.
 
 ## Validation expectations
@@ -48,5 +48,5 @@ Approach 1 is recommended because the requested behavior is explicit and because
 - Tests prove that the taskbar selector accepts Spotify sessions and rejects other players while general media-flyout selection remains unchanged.
 - Tests or focused XAML checks prove the output-device button is in the flyout's upper-right and not in the playback row.
 - Tests prove legacy settings containing removed feature fields still load and that those features have no active popup triggers.
-- Source-level verification finds no runtime `HttpClient`, `FluentFlyoutApiClient`, Store online purchase/license call, telemetry/experiments/update/changelog request, or app-launched HTTP(S) URL path.
+- Source-level verification finds no runtime `HttpClient`, `LegacyRemoteApiClient`, Store online purchase/license call, telemetry/experiments/update/changelog request, or app-launched HTTP(S) URL path.
 - Build and test the WPF and test projects. Verify the firewall rule, when permitted, is limited to the exact installed executable and outbound direction.

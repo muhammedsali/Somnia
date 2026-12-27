@@ -9,9 +9,9 @@ Task 1: complete (no Git commit available; 6 service tests pass).
 Task 2: complete (picker is in the media flyout playback-controls row, not the separate volume flyout; localized empty-device message, visible/logged switch errors, and current-default check mark are implemented).
 
 Verification:
-- `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj` → 10 passed, 0 failed.
-- `dotnet build FluentFlyoutWPF\FluentFlyout.csproj -c "GitHub Release" -p:Platform=x64` → succeeded with pre-existing warnings.
-- The Release build was copied to `%LOCALAPPDATA%\Programs\FluentFlyout-2.17.1`; its assembly hash matches the build output and the relaunched process reports responsive.
+- `dotnet test Somnia.Tests\Somnia.Tests.csproj` → 10 passed, 0 failed.
+- `dotnet build SomniaWPF\Somnia.csproj -c "GitHub Release" -p:Platform=x64` → succeeded with pre-existing warnings.
+- The Release build was copied to `%LOCALAPPDATA%\Programs\Somnia-2.17.1`; its assembly hash matches the build output and the relaunched process reports responsive.
 - The media-flyout placement regression test was added and verified red before the control was moved.
-- `dotnet build FluentFlyout.sln -c "GitHub Release" -p:Platform=x64` → blocked by missing Visual Studio Desktop Bridge (`Microsoft.DesktopBridge.props`) required by the MSIX packaging project. The WPF application itself builds successfully.
+- `dotnet build Somnia.sln -c "GitHub Release" -p:Platform=x64` → blocked by missing Visual Studio Desktop Bridge (`Microsoft.DesktopBridge.props`) required by the MSIX packaging project. The WPF application itself builds successfully.
 - Did not switch the user's real audio output device during verification.

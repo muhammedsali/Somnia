@@ -1,32 +1,32 @@
 <p align="center">
 	<picture>
-		<source width="65%" alt="fluentflyout-title" media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/daa2969f-8ad2-4832-8253-26133a50c921" />
-		<source width="65%" alt="fluentflyout-title" media="(prefers-color-scheme: light)" srcset="https://github.com/user-attachments/assets/3e75e514-b9a6-40e3-b170-af9d29a82bb4" />
-		<img width="65%" alt="fluentflyout-title" src="https://github.com/user-attachments/assets/daa2969f-8ad2-4832-8253-26133a50c921">
+		<source width="65%" alt="somnia-title" media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/daa2969f-8ad2-4832-8253-26133a50c921" />
+		<source width="65%" alt="somnia-title" media="(prefers-color-scheme: light)" srcset="https://github.com/user-attachments/assets/3e75e514-b9a6-40e3-b170-af9d29a82bb4" />
+		<img width="65%" alt="somnia-title" src="https://github.com/user-attachments/assets/daa2969f-8ad2-4832-8253-26133a50c921">
 	</picture>
 </p>
 
 <p align="center">
-	<img alt="GitHub Release" src="https://img.shields.io/github/v/release/unchihugo/FluentFlyout">
+	<img alt="GitHub Release" src="https://img.shields.io/github/v/release/unchihugo/Somnia">
 	<img alt="Static Badge" src="https://img.shields.io/badge/downloads-500k%2B-blue?color=limegreen">
-	<a href="https://hosted.weblate.org/engage/fluentflyout/"><img src="https://hosted.weblate.org/widget/fluentflyout/svg-badge.svg" alt="Translation status"/></a>
-	<img alt="GitHub contributors" src="https://img.shields.io/github/contributors-anon/unchihugo/fluentflyout?labelColor=midnightblue&color=goldenrod">
+	<a href="https://hosted.weblate.org/engage/somnia/"><img src="https://hosted.weblate.org/widget/somnia/svg-badge.svg" alt="Translation status"/></a>
+	<img alt="GitHub contributors" src="https://img.shields.io/github/contributors-anon/unchihugo/somnia?labelColor=midnightblue&color=goldenrod">
 </p>
 <p align="center">
-  <a href="https://github.com/unchihugo/FluentFlyout/blob/master/README.md">English</a> | <a href="https://github.com/unchihugo/FluentFlyout/blob/master/README.zh.md">简体中文</a> | <a href="https://github.com/unchihugo/FluentFlyout/blob/master/README.nl.md">Nederlands</a> | <a href="https://github.com/unchihugo/FluentFlyout/blob/master/README.tr.md">Türkçe</a> | <a href="https://github.com/unchihugo/FluentFlyout/blob/master/README.ru.md">Русский</a> | <a href="https://github.com/unchihugo/FluentFlyout/blob/master/README.kr.md">한국어</a> | <strong>Tiếng Việt</strong>
+  <a href="https://github.com/unchihugo/Somnia/blob/master/README.md">English</a> | <a href="https://github.com/unchihugo/Somnia/blob/master/README.zh.md">简体中文</a> | <a href="https://github.com/unchihugo/Somnia/blob/master/README.nl.md">Nederlands</a> | <a href="https://github.com/unchihugo/Somnia/blob/master/README.tr.md">Türkçe</a> | <a href="https://github.com/unchihugo/Somnia/blob/master/README.ru.md">Русский</a> | <a href="https://github.com/unchihugo/Somnia/blob/master/README.kr.md">한국어</a> | <strong>Tiếng Việt</strong>
 </p>
 
 ---
-FluentFlyout là ứng dụng Flyout hiện đại dành cho Windows, được xây dựng theo các nguyên tắc thiết kế Fluent 2.  
+Somnia là ứng dụng Flyout hiện đại dành cho Windows, được xây dựng theo các nguyên tắc thiết kế Fluent 2.  
 Giao diện hòa nhập mượt mà với Windows 11, mang lại trải nghiệm liền mạch, gọn gàng và tự nhiên như ứng dụng gốc khi điều khiển phương tiện truyền thông, các phím khóa và nhiều tính năng khác.  
 
-FluentFlyout sở hữu các hiệu ứng động mượt mà, đồng bộ với chủ đề màu sắc hệ thống của bạn và tích hợp bộ tùy chỉnh cá nhân hóa phong phú, đồng thời hiển thị thông tin và trình điều khiển đa phương tiện trong các cửa sổ bật lên (flyout) hiện đại, đẹp mắt.
+Somnia sở hữu các hiệu ứng động mượt mà, đồng bộ với chủ đề màu sắc hệ thống của bạn và tích hợp bộ tùy chỉnh cá nhân hóa phong phú, đồng thời hiển thị thông tin và trình điều khiển đa phương tiện trong các cửa sổ bật lên (flyout) hiện đại, đẹp mắt.
 
 <a href="https://apps.microsoft.com/detail/9n45nsm4tnbp?referrer=appbadge&cid=GitHub_README&mode=direct">
 	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
 </a>
 
-<img alt="FluentFlyoutHero-Cinemascope" src="https://github.com/user-attachments/assets/a7c7e2db-e21b-4435-9acc-0b2c5f38eb7d" />
+<img alt="SomniaHero-Cinemascope" src="https://github.com/user-attachments/assets/a7c7e2db-e21b-4435-9acc-0b2c5f38eb7d" />
 
 ## Tính năng ✨
 - **Flyout âm thanh: Hiển thị ảnh bìa, tiêu đề, nghệ sĩ và các nút điều khiển media**
@@ -82,12 +82,12 @@ https://github.com/user-attachments/assets/bfc7666f-1d59-4cbf-8d15-3855671cb147
 	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="300"/>
 </a>
   
-(Tìm các tùy chọn tải khác trên [trang tải về](https://fluentflyout.com/download/) của chúng tôi)
+(Tìm các tùy chọn tải khác trên [trang tải về](https://somnia.com/download/) của chúng tôi)
 
 ### Cài bằng trình cài đặt thủ công
-1. Truy cập [trang tải về](https://fluentflyout.com/download/) trên website của chúng tôi
+1. Truy cập [trang tải về](https://somnia.com/download/) trên website của chúng tôi
 2. Tải trình cài đặt thủ công *(GitHub release (x64))*
-3. Chạy trình cài đặt (**FluentFlyout_Installer.bat**) và làm theo hướng dẫn. Nếu bạn muốn cài đặt mà không cần trình cài đặt tự động, hãy làm theo hướng dẫn trong phần **\"Cài bằng trình cài đặt .msixbundle\"** bên dưới.
+3. Chạy trình cài đặt (**Somnia_Installer.bat**) và làm theo hướng dẫn. Nếu bạn muốn cài đặt mà không cần trình cài đặt tự động, hãy làm theo hướng dẫn trong phần **\"Cài bằng trình cài đặt .msixbundle\"** bên dưới.
 
 ### Cài bằng trình cài đặt .msixbundle
 1. Tìm và tải về tệp **\"*.cer\"**
@@ -96,25 +96,25 @@ https://github.com/user-attachments/assets/bfc7666f-1d59-4cbf-8d15-3855671cb147
 4. Chọn **\"Place all certificates in the following store\"**, sau đó nhấn **\"Browse...\"**, chọn **\"Trusted Root Certification Authorities\"** và **\"OK\"**
 5. Cuối cùng, nhấn **\"Next\"** rồi **\"Finish\"**. Hệ thống có thể yêu cầu xác nhận, hãy nhấn **Yes**
 6. Tải về tệp **\"*.msixbundle\"**
-7. App Installer sẽ xuất hiện, nhấn **\"Install\"**, hoặc **\"Update\"** nếu bạn đã cài đặt FluentFlyout trước đó
+7. App Installer sẽ xuất hiện, nhấn **\"Install\"**, hoặc **\"Update\"** nếu bạn đã cài đặt Somnia trước đó
 
 ## Đóng góp 💖
-Rất hoan nghênh bạn đóng góp theo bất kỳ cách nào có thể! Xem [CONTRIBUTING.md](https://github.com/unchihugo/FluentFlyout/blob/master/.github/CONTRIBUTING.md) để bắt đầu.  
-Nếu bạn muốn hỗ trợ dịch thuật, vui lòng truy cập [trang Weblate](https://hosted.weblate.org/engage/fluentflyout/) của chúng tôi.
+Rất hoan nghênh bạn đóng góp theo bất kỳ cách nào có thể! Xem [CONTRIBUTING.md](https://github.com/unchihugo/Somnia/blob/master/.github/CONTRIBUTING.md) để bắt đầu.  
+Nếu bạn muốn hỗ trợ dịch thuật, vui lòng truy cập [trang Weblate](https://hosted.weblate.org/engage/somnia/) của chúng tôi.
 
 ### Tình trạng dịch thuật
-<a href="https://hosted.weblate.org/engage/fluentflyout/">
-<img src="https://hosted.weblate.org/widget/fluentflyout/multi-auto.svg" alt="Translation status" />
+<a href="https://hosted.weblate.org/engage/somnia/">
+<img src="https://hosted.weblate.org/widget/somnia/multi-auto.svg" alt="Translation status" />
 </a>
 
 ### Cảm ơn đội ngũ những người đóng góp tuyệt vời của chúng tôi!
-<a href="https://github.com/unchihugo/fluentflyout/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=unchihugo/fluentflyout&anon=1" />
+<a href="https://github.com/unchihugo/somnia/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=unchihugo/somnia&anon=1" />
 </a>
 
 <a id="tính-bền-vững-microsoft-store" name="tính-bền-vững-microsoft-store"></a>
 ## Tính bền vững & Microsoft Store 💰
-FluentFlyout luôn luôn là phần mềm miễn phí và mã nguồn mở. Bạn có thể tải các bản dựng mới nhất từ tab [Releases](https://github.com/unchihugo/FluentFlyout/releases/latest) hoặc tự biên dịch dự án để trải nghiệm đầy đủ tính năng mà không bị giới hạn.
+Somnia luôn luôn là phần mềm miễn phí và mã nguồn mở. Bạn có thể tải các bản dựng mới nhất từ tab [Releases](https://github.com/unchihugo/Somnia/releases/latest) hoặc tự biên dịch dự án để trải nghiệm đầy đủ tính năng mà không bị giới hạn.
 
 Duy trì một dự án với quy mô thế này đòi hỏi nhiều thời gian và công sức. Để hỗ trợ việc phát triển liên tục, phiên bản Microsoft Store mang lại cách cài đặt tiện lợi và đi kèm một vài tính năng tùy chọn có thể mở khóa thông qua một khoản thanh toán nhỏ (€2,99, thay đổi tùy theo khu vực).
 
@@ -129,7 +129,7 @@ Cảm ơn sự ủng hộ và thấu hiểu của bạn!
 - [AksharDP](https://github.com/AksharDP) - Đóng góp mã nguồn (thanh tua media & thời lượng)
 - [Hykerisme](https://github.com/Hykerisme) - Dịch tiếng Trung
 - [nopeless](https://github.com/nopeless) - Đóng góp mã nguồn (tính năng cải thiện trải nghiệm)
-- Cùng tất cả những người đóng góp tuyệt vời của chúng tôi! Xem danh sách đầy đủ trên [trang Contributors GitHub](https://github.com/unchihugo/FluentFlyout/graphs/contributors?all=1)
+- Cùng tất cả những người đóng góp tuyệt vời của chúng tôi! Xem danh sách đầy đủ trên [trang Contributors GitHub](https://github.com/unchihugo/Somnia/graphs/contributors?all=1)
 
 ### Các thư viện phụ thuộc
 - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)

@@ -1,4 +1,4 @@
-﻿# Somnia Windows Kurulum Betiği (Kullanıcı Kapsamlı Standart Kurulum)
+# Somnia Windows Kurulum Betiği (Kullanıcı Kapsamlı Standart Kurulum)
 # Somnia Windows Installer Script (Standard Per-User Desktop Installation)
 
 param(
@@ -11,11 +11,11 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$projectPath = Join-Path $repoRoot "FluentFlyoutWPF\FluentFlyout.csproj"
-$publishDir = Join-Path $repoRoot "FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish"
+$projectPath = Join-Path $repoRoot "SomniaWPF\Somnia.csproj"
+$publishDir = Join-Path $repoRoot "SomniaWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish"
 $installDir = Join-Path $env:LOCALAPPDATA "Programs\Somnia"
 $installedExe = Join-Path $installDir "Somnia.exe"
-$iconSource = Join-Path $repoRoot "FluentFlyoutWPF\Resources\SomniaLogo.ico"
+$iconSource = Join-Path $repoRoot "SomniaWPF\Resources\SomniaLogo.ico"
 $installedIcon = Join-Path $installDir "SomniaLogo.ico"
 $uninstallScriptSource = Join-Path $PSScriptRoot "Uninstall-Somnia.ps1"
 $installedUninstallScript = Join-Path $installDir "Uninstall-Somnia.ps1"
@@ -108,10 +108,10 @@ Set-ItemProperty -Path $uninstallRegPath -Name "UninstallString" -Value "powersh
 $runRegPath = "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
 if (-not $DisableAutoStart) {
     # Windows açılışında pencere açmadan sistem tepsisinde hazır bekler. // Launches silently in system tray at Windows logon.
-    Set-ItemProperty -Path $runRegPath -Name "FluentFlyout" -Value "`"$installedExe`" --background"
+    Set-ItemProperty -Path $runRegPath -Name "Somnia" -Value "`"$installedExe`" --background"
 
-    # FluentFlyout settings.xml içinde de Startup ayarını senkronize et (varsa). // Sync Startup flag in settings.xml if present.
-    $settingsXmlPath = Join-Path $env:APPDATA "FluentFlyout\settings.xml"
+    # Somnia settings.xml içinde de Startup ayarını senkronize et (varsa). // Sync Startup flag in settings.xml if present.
+    $settingsXmlPath = Join-Path $env:APPDATA "Somnia\settings.xml"
     if (Test-Path $settingsXmlPath) {
         try {
             [xml]$xml = Get-Content -Path $settingsXmlPath -Raw
@@ -126,7 +126,7 @@ if (-not $DisableAutoStart) {
     }
 }
 else {
-    Remove-ItemProperty -Path $runRegPath -Name "FluentFlyout" -ErrorAction SilentlyContinue
+    Remove-ItemProperty -Path $runRegPath -Name "Somnia" -ErrorAction SilentlyContinue
 }
 
 Write-Host ""

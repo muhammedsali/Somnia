@@ -1,14 +1,14 @@
 # Uygulama Planı: Somnia Jarvis Komuta Merkezi, Modül Kataloğu & Google Entegrasyonu
 
 ## Genel Bakış
-Somnia (.NET 10 WPF + WPF-UI + EF Core SQLite + FluentFlyout), mevcut FluentFlyout medya/görev çubuğu/sistem tepsisi altyapısını bozmadan; kişisel **Jarvis Komuta Merkezi** deneyimine, eksiksiz çalışan **8 gerçek yerel modüllü Modül Kataloğu** sistemine ve **Local-First + Çift Yönlü Google Entegrasyonu**na (OAuth 2.0 Loopback + DPAPI + Calendar v3 / Tasks v1 / Drive v3) yükseltilecektir.
+Somnia (.NET 10 WPF + WPF-UI + EF Core SQLite + Somnia), mevcut Somnia medya/görev çubuğu/sistem tepsisi altyapısını bozmadan; kişisel **Jarvis Komuta Merkezi** deneyimine, eksiksiz çalışan **8 gerçek yerel modüllü Modül Kataloğu** sistemine ve **Local-First + Çift Yönlü Google Entegrasyonu**na (OAuth 2.0 Loopback + DPAPI + Calendar v3 / Tasks v1 / Drive v3) yükseltilecektir.
 
 ## Mimari Kararlar (SOLID & Güvenlik)
 - **Dependency Inversion & Test Edilebilirlik:** Tüm servisler ve Google API ağ geçitleri arayüzler (`IGoogleAuthService`, `IGoogleCalendarGateway`, `IGoogleTasksGateway`, `IGoogleDriveGateway`, `IDataProtectionService`, `IMediaSessionBridge`, `IFocusService`, `IHabitsService`, `IQuickLinksService`) arkasına alınır; böylece hem Last-Write-Wins senkronizasyonu hem RRULE dönüşümü hem de ViewModel mantığı ağ erişimi olmadan birim testleriyle doğrulanır.
 - **Tasarım Sistemi & tr-TR Yerelleştirme:** `Somnia/Resources/SomniaTheme.xaml` içerisinde semantik renk fırçaları ve kart stilleri tanımlanır (sayfa XAML'larında ham `#` hex kullanımı yok). `SomniaWindow` ve diyaloglarda `XmlLanguage("tr-TR")` + `SomniaFormatters` (`₺`, `27 Ara 2026`, `27.12.2026`) kullanılarak tek bir `$` veya `MM/dd/yyyy` kalmaz.
 - **Güvenli Token & Kimlik Bilgisi Saklama:** Google OAuth tokenları ve `client_secret` verileri Windows DPAPI (`ProtectedData`, `DataProtectionScope.CurrentUser`) ile şifrelenerek `%LOCALAPPDATA%\Somnia\google-auth\` altında saklanır; hiçbir gizli veri loglanmaz veya repoya işlenmez.
 - **Gerçek Modül Kataloğu:** 5 çekirdek modül (`notes`, `tasks`, `calendar`, `finance`, `water`) + 3 yeni tam işlevsel modül (`focus`, `habits`, `quicklinks`) SQLite üzerinden canlı olarak yüklenir/kaldırılır; sol menü ve Ana Sayfa kartları anlık güncellenir. Ölü "Çok yakında" modülleri kaldırılır.
-- **FluentFlyout Koruması:** `MainWindow`, `TaskbarWindow`, `MediaFlyoutPage`, `TaskbarWidgetPage` ve `SystemPage` korunur; "Şu An Çalıyor" kartı `FluentFlyoutMediaBridge` üzerinden yalnızca mevcut medya oturumunu okur ve standart oynatma metodlarını tetikler.
+- **Somnia Koruması:** `MainWindow`, `TaskbarWindow`, `MediaFlyoutPage`, `TaskbarWidgetPage` ve `SystemPage` korunur; "Şu An Çalıyor" kartı `SomniaMediaBridge` üzerinden yalnızca mevcut medya oturumunu okur ve standart oynatma metodlarını tetikler.
 
 ## Görev Listesi
 
@@ -28,7 +28,7 @@ Somnia (.NET 10 WPF + WPF-UI + EF Core SQLite + FluentFlyout), mevcut FluentFlyo
 - [ ] Modül Kataloğu ve yeni modül testleri geçer, derleme temiz.
 
 ### Faz 3: Jarvis Komuta Merkezi & Alt Sayfa UI/UX İyileştirmeleri
-- [ ] Görev 6: `SomniaTheme.xaml`, `SomniaFormatConverters`, `FluentFlyoutMediaBridge` ve `QuickTaskDialog` oluştur.
+- [ ] Görev 6: `SomniaTheme.xaml`, `SomniaFormatConverters`, `SomniaMediaBridge` ve `QuickTaskDialog` oluştur.
 - [ ] Görev 7: `SomniaWindow` ("Ana Sayfa" menüsü, dinamik modül görünürlüğü, `tr-TR` XmlLanguage) ve `OrbitPage` / `OrbitViewModel` (Jarvis Hero, saatlik kişisel selamlama, canlı özet cümlesi, Hızlı Aksiyonlar, Şu An Çalıyor mini kontrol kartı, eşit yükseklikte KPI kartları + ProgressRing, gerçek canlı durumlu aktif modül kartları).
 - [ ] Görev 8: Alt sayfaları (`NotesPage`, `TasksPage`, `CalendarPage`, `FinancePage`, `WaterPage`, `NoteEditorDialog`) tutarlı WPF-UI tasarım dili, tam CRUD ve `₺` / `tr-TR` formatlarıyla iyileştir; 29 yerelleştirme sözlüğünü güncelle.
 
@@ -50,5 +50,5 @@ Somnia (.NET 10 WPF + WPF-UI + EF Core SQLite + FluentFlyout), mevcut FluentFlyo
 |------|------|-------|
 | Mevcut SQLite DB'si olan kullanıcıda migration hatası | Yüksek | EF Core migration + `SomniaDatabaseInitializer` otomatik güvenlik kopyası |
 | `SomniaLocalizationTests` 29 sözlük eşleşmesi | Orta | Tüm yeni `Somnia*` anahtarları 29 sözlüğe eksiksiz işlenir |
-| `OfflineRuntimeBoundaryTests` ağ kuralları | Orta | FluentFlyout çekirdek kısıtları korunur, yalnızca opt-in `Somnia\Sync\` katmanı muaf tutulur |
+| `OfflineRuntimeBoundaryTests` ağ kuralları | Orta | Somnia çekirdek kısıtları korunur, yalnızca opt-in `Somnia\Sync\` katmanı muaf tutulur |
 | WPF varsayılan `en-US` kültürü (`$` / `MM/dd/yyyy`) | Yüksek | `SomniaWindow` `XmlLanguage("tr-TR")` + explicit `tr-TR` format converter'ları |

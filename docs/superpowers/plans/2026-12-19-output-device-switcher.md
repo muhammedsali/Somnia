@@ -32,12 +32,12 @@
 ### Task 1: Add a testable output-device service
 
 **Files:**
-- Create: `FluentFlyoutWPF/Classes/AudioOutputDeviceService.cs`
-- Create: `FluentFlyoutWPF/Models/AudioOutputDevice.cs`
-- Modify: `FluentFlyoutWPF/AssemblyInfo.cs`
-- Create: `FluentFlyout.Tests/FluentFlyout.Tests.csproj`
-- Create: `FluentFlyout.Tests/AudioOutputDeviceServiceTests.cs`
-- Modify: `FluentFlyout.sln`
+- Create: `SomniaWPF/Classes/AudioOutputDeviceService.cs`
+- Create: `SomniaWPF/Models/AudioOutputDevice.cs`
+- Modify: `SomniaWPF/AssemblyInfo.cs`
+- Create: `Somnia.Tests/Somnia.Tests.csproj`
+- Create: `Somnia.Tests/AudioOutputDeviceServiceTests.cs`
+- Modify: `Somnia.sln`
 
 **Interfaces:**
 - Produce `AudioOutputDevice(string Id, string Name, AudioEndpointType Type)`.
@@ -48,19 +48,19 @@
 - [ ] **Step 1: Write `AudioOutputDeviceServiceTests`** with a fake backend and tests named `GetAvailableDevices_returnsActiveRenderDevices`, `GetDefaultDeviceId_returnsMultimediaDefault`, `SetDefaultDevice_setsAllThreeDefaultRoles`, `SetDefaultDevice_doesNothingForCurrentDefault`, `SetDefaultDevice_rejectsInactiveDevice`, and `SetDefaultDevice_propagatesPolicyFailure`. Assert the exact devices/default ID, the three requested roles, no call for an already-default or inactive endpoint, and the original exception on policy failure.
 - [ ] **Step 2: Run the tests and verify they fail** because the service contract does not exist.
 - [ ] **Step 3: Implement the output-device model, injectable service contract, and Core Audio-backed implementation** without adding a production dependency.
-- [ ] **Step 4: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj --filter FullyQualifiedName~AudioOutputDeviceServiceTests` and verify all five tests pass.**
+- [ ] **Step 4: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj --filter FullyQualifiedName~AudioOutputDeviceServiceTests` and verify all five tests pass.**
 
 ### Task 2: Add the picker to the media flyout
 
 **Files:**
-- Modify: `FluentFlyoutWPF/ViewModels/VolumeMixerViewModel.cs`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml.cs`
-- Modify: `FluentFlyoutWPF/Windows/VolumeMixerWindow.xaml`
-- Modify: `FluentFlyoutWPF/Windows/VolumeMixerWindow.xaml.cs`
-- Modify: `FluentFlyoutWPF/Resources/Localization/Dictionary-en-US.xaml`
-- Modify: `FluentFlyoutWPF/Resources/Localization/Dictionary-tr.xaml`
-- Create: `FluentFlyout.Tests/VolumeMixerViewModelTests.cs`
+- Modify: `SomniaWPF/ViewModels/VolumeMixerViewModel.cs`
+- Modify: `SomniaWPF/MainWindow.xaml`
+- Modify: `SomniaWPF/MainWindow.xaml.cs`
+- Modify: `SomniaWPF/Windows/VolumeMixerWindow.xaml`
+- Modify: `SomniaWPF/Windows/VolumeMixerWindow.xaml.cs`
+- Modify: `SomniaWPF/Resources/Localization/Dictionary-en-US.xaml`
+- Modify: `SomniaWPF/Resources/Localization/Dictionary-tr.xaml`
+- Create: `Somnia.Tests/VolumeMixerViewModelTests.cs`
 
 **Interfaces:**
 - The view model accepts an optional `IAudioOutputDeviceService` dependency, defaulting to the production service.
@@ -71,4 +71,4 @@
 - [ ] **Step 2: Run the tests and verify they fail** because the injectable constructor and device-selection API do not exist yet.
 - [x] **Step 3: Add the headphone/speaker button to the media flyout playback row and populate a device picker** using `TaskbarVisualizerOutputDeviceTitle` for its tooltip, endpoint-type icons, and a checked state for `DefaultOutputDeviceId`.
 - [ ] **Step 4: Handle empty device lists and enumeration/selection failures** with a localized no-device message or an in-app error dialog; log failures and leave the picker reflecting the actual default.
-- [ ] **Step 5: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj` and `dotnet build FluentFlyout.sln -c "GitHub Release" -p:Platform=x64`; manually verify opening the picker, selecting two active endpoints, confirming the current device is checked, and confirming volume controls follow the newly selected default.**
+- [ ] **Step 5: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj` and `dotnet build Somnia.sln -c "GitHub Release" -p:Platform=x64`; manually verify opening the picker, selecting two active endpoints, confirming the current device is checked, and confirming volume controls follow the newly selected default.**

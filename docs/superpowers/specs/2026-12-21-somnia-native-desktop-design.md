@@ -2,8 +2,8 @@
 
 ## Intent
 
-Somnia will grow from the existing FluentFlyout Windows application into a
-personal, offline-first life-management desktop app. It will keep FluentFlyout's
+Somnia will grow from the existing Somnia Windows application into a
+personal, offline-first life-management desktop app. It will keep Somnia's
 media flyouts, system-tray behavior, and Windows integration while adding the
 functional modules from `kisiselapp` as native WPF screens.
 
@@ -32,7 +32,7 @@ Orbit, notes, finance, water tracking, tasks, and calendar.
   currently contains cards without corresponding functional screens.
 - Per-occurrence exceptions for recurring calendar events. V1 edits apply to the
   whole recurring series.
-- Replacing or rewriting FluentFlyout's existing media and taskbar features.
+- Replacing or rewriting Somnia's existing media and taskbar features.
 - Importing the current web seed data as user data. The web project uses sample
   and in-memory state, not a durable personal database.
 - Renaming every namespace, solution file, or repository in the first
@@ -40,14 +40,14 @@ Orbit, notes, finance, water tracking, tasks, and calendar.
 
 ## Current State and Evidence
 
-### FluentFlyout
+### Somnia
 
 - The solution targets Windows 10.0.22000.0+ and uses WPF on .NET 10.
 - `MainWindow` is a hidden, non-taskbar 310x116 media flyout. Its loaded handler
   hides it, initializes media/taskbar behavior, and the system tray controls
   access to settings or the media flyout.
 - The tray left-click action is configurable. The existing settings window is
-  a separate Mica WPF window with navigation for FluentFlyout settings.
+  a separate Mica WPF window with navigation for Somnia settings.
 - The application has a single-instance mechanism; a second launch currently
   signals the running instance to open settings.
 - Existing WPF-UI, MicaWPF, and CommunityToolkit.Mvvm packages provide native UI
@@ -116,7 +116,7 @@ Orbit, notes, finance, water tracking, tasks, and calendar.
   inside the executable. Create the directory on first run; surface database
   initialization and migration errors rather than silently reverting to
   sample data.
-- Keep existing FluentFlyout settings in their current settings store.
+- Keep existing Somnia settings in their current settings store.
   Somnia's entities and preferences belong to the Somnia database.
 - Seed only the built-in module catalog and default installation state. Start
   user-created notes, transactions, water logs, tasks, and calendar events
@@ -141,7 +141,7 @@ Orbit, notes, finance, water tracking, tasks, and calendar.
 | `WaterIntake` | Amount, label, and timestamp; daily totals derive from records |
 | `TaskItem` | Title, category, priority, top-priority flag, due date, completion state, and timestamps |
 | `CalendarEvent` | Title, start/end timestamps, event type, and location |
-| `SomniaPreference` | Local app preferences needed by Somnia; separate from FluentFlyout settings |
+| `SomniaPreference` | Local app preferences needed by Somnia; separate from Somnia settings |
 
 The web API overview DTOs are presentation summaries, not durable entities.
 Totals, percentages, badges, and counts should be derived from persisted
@@ -205,7 +205,7 @@ records instead of saved as duplicate state.
    follow-up unless the target machine requires it.
 
 Each phase is independently buildable and testable. A phase is not complete
-until its targeted tests pass and existing FluentFlyout behavior remains
+until its targeted tests pass and existing Somnia behavior remains
 unchanged.
 
 ## Success Criteria
@@ -253,7 +253,7 @@ unchanged.
   end the streak until the day is over.
 - Persist only Somnia-specific preferences: module installation/slot state,
   water goal history, and Somnia window geometry. Theme and existing media
-  preferences remain in FluentFlyout's current settings store.
+  preferences remain in Somnia's current settings store.
 - Before applying a schema migration, create a recoverable database backup. If
   migration fails, preserve the original database, show a clear error, and stop
   Somnia startup instead of falling back to seed data.

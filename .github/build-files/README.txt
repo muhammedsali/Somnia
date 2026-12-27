@@ -1,16 +1,16 @@
-Thank you for downloading FluentFlyout!
+Thank you for downloading Somnia!
 
 
 INSTALLATION:
 Since you've chosen to install via the GitHub method, there are two ways to install:
 
-1. With FluentFlyout_Installer.bat (recommended):
+1. With Somnia_Installer.bat (recommended):
    this script will try go through the tedious manual installation process by automating most of
    the tinkering required to install a program without a paid certificate.
 
 2. With SystemFiles\*.msixbundle:
    this is the manual method. Follow the installation instructions below: 
-   https://github.com/unchihugo/FluentFlyout?tab=readme-ov-file#using-msixbundle-installer
+   https://github.com/unchihugo/Somnia?tab=readme-ov-file#using-msixbundle-installer
 
 -----------------------------------------------------------------------------------------------------
 

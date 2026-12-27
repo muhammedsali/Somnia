@@ -1,0 +1,63 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:SomniaWPF.Somnia.Views.Converters">
+    <!-- Somnia modül vurgu renkleri ve yarı saydam kart dolgu tokenları. // Somnia semantic module accent colors and translucent tint tokens. -->
+    <SolidColorBrush x:Key="SomniaAccentNotesBrush" Color="#F59E0B" />
+    <SolidColorBrush x:Key="SomniaAccentNotesTintBrush" Color="#24F59E0B" />
+
+    <SolidColorBrush x:Key="SomniaAccentTasksBrush" Color="#10B981" />
+    <SolidColorBrush x:Key="SomniaAccentTasksTintBrush" Color="#2410B981" />
+
+    <SolidColorBrush x:Key="SomniaAccentCalendarBrush" Color="#38BDF8" />
+    <SolidColorBrush x:Key="SomniaAccentCalendarTintBrush" Color="#2438BDF8" />
+
+    <SolidColorBrush x:Key="SomniaAccentFinanceBrush" Color="#A78BFA" />
+    <SolidColorBrush x:Key="SomniaAccentFinanceTintBrush" Color="#24A78BFA" />
+
+    <SolidColorBrush x:Key="SomniaAccentWaterBrush" Color="#06B6D4" />
+    <SolidColorBrush x:Key="SomniaAccentWaterTintBrush" Color="#2406B6D4" />
+
+    <SolidColorBrush x:Key="SomniaAccentFocusBrush" Color="#F43F5E" />
+    <SolidColorBrush x:Key="SomniaAccentFocusTintBrush" Color="#24F43F5E" />
+
+    <SolidColorBrush x:Key="SomniaAccentHabitsBrush" Color="#14B8A6" />
+    <SolidColorBrush x:Key="SomniaAccentHabitsTintBrush" Color="#2414B8A6" />
+
+    <SolidColorBrush x:Key="SomniaAccentQuickLinksBrush" Color="#FB923C" />
+    <SolidColorBrush x:Key="SomniaAccentQuickLinksTintBrush" Color="#24FB923C" />
+
+    <SolidColorBrush x:Key="SomniaAccentGoogleBrush" Color="#60A5FA" />
+    <SolidColorBrush x:Key="SomniaAccentGoogleTintBrush" Color="#2460A5FA" />
+
+    <SolidColorBrush x:Key="SomniaIncomeBrush" Color="#10B981" />
+    <SolidColorBrush x:Key="SomniaExpenseBrush" Color="#F43F5E" />
+    <SolidColorBrush x:Key="SomniaBadgeSuccessTintBrush" Color="#2410B981" />
+    <SolidColorBrush x:Key="SomniaBadgeNeutralTintBrush" Color="#1F94A3B8" />
+    <SolidColorBrush x:Key="SomniaBadgeWarningTintBrush" Color="#24F59E0B" />
+    <SolidColorBrush x:Key="SomniaHeroBorderBrush" Color="#3338BDF8" />
+
+    <!-- Jarvis komuta merkezi hero kartı için zarif yarı saydam yüzey gradyanı. // Subtle translucent surface gradient for the Jarvis command hero card. -->
+    <LinearGradientBrush x:Key="SomniaHeroSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#221E3A8A" Offset="0.0" />
+        <GradientStop Color="#160EA5E9" Offset="0.55" />
+        <GradientStop Color="#1414B8A6" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Şu An Çalıyor mini medya kartı yüzeyi. // Now Playing mini media card surface. -->
+    <LinearGradientBrush x:Key="SomniaMediaCardSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#240F172A" Offset="0.0" />
+        <GradientStop Color="#1A38BDF8" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Paylaşılan Somnia değer dönüştürücüleri. // Shared Somnia value converters. -->
+    <converters:SomniaCurrencyConverter x:Key="SomniaCurrencyConverter" />
+    <converters:SomniaDateConverter x:Key="SomniaDateConverter" />
+    <converters:SomniaModuleIconConverter x:Key="SomniaModuleIconConverter" />
+    <converters:SomniaModuleAccentBrushConverter x:Key="SomniaModuleAccentBrushConverter" />
+    <converters:SomniaModuleTintBrushConverter x:Key="SomniaModuleTintBrushConverter" />
+    <converters:SomniaEventTypeConverter x:Key="SomniaEventTypeConverter" />
+    <converters:SomniaRecurrenceConverter x:Key="SomniaRecurrenceConverter" />
+    <converters:SomniaBoolInverseVisibilityConverter x:Key="SomniaBoolInverseVisibilityConverter" />
+    <converters:SomniaStringNotEmptyVisibilityConverter x:Key="SomniaStringNotEmptyVisibilityConverter" />
+    <converters:SomniaHexColorBrushConverter x:Key="SomniaHexColorBrushConverter" />
+</ResourceDictionary>

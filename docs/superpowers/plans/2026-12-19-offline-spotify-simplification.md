@@ -18,7 +18,7 @@
 - Remove the custom Volume Flyout, Taskbar Visualizer, Next Up Flyout, and Lock Keys Flyout.
 - Remove runtime outbound connections and app-triggered external web navigation, including telemetry, experiments, update checks, remote changelog loading, Store entitlement/purchase requests, and external URL launch actions.
 - Remove the MSIX `internetClient` capability.
-- Add a Windows Firewall outbound block rule for the installed per-user `FluentFlyout.exe` only. Do not change network policy for Windows or other applications.
+- Add a Windows Firewall outbound block rule for the installed per-user `Somnia.exe` only. Do not change network policy for Windows or other applications.
 - Keep existing user settings files loadable; retired setting values must not break startup or require deleting the user's configuration.
 - Do not block NuGet package restore, SDK downloads, or other build-time network access.
 - The project targets .NET 10; if `dotnet` resolves to SDK 9, validate with a local .NET 10 SDK without changing the global PATH.
@@ -37,9 +37,9 @@
 ### Task 1: Filter only the taskbar widget to Spotify
 
 **Files:**
-- Create: `FluentFlyoutWPF/Classes/TaskbarMediaSessionSelector.cs`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml.cs`
-- Test: `FluentFlyout.Tests/TaskbarMediaSessionSelectorTests.cs`
+- Create: `SomniaWPF/Classes/TaskbarMediaSessionSelector.cs`
+- Modify: `SomniaWPF/MainWindow.xaml.cs`
+- Test: `Somnia.Tests/TaskbarMediaSessionSelectorTests.cs`
 
 **Interfaces:**
 - Produce `TaskbarMediaSessionSelector.SelectSpotifySession<T>(IEnumerable<T> sessions, Func<T, string?> sessionIdSelector) -> T?`.
@@ -48,16 +48,16 @@
 - Keep `MainWindow.GetActiveMediaSession()` unchanged for the upper-left media flyout.
 
 - [ ] **Step 1: Write failing tests** named `SelectSpotifySession_returnsSpotifyAfterOtherPlayers`, `SelectSpotifySession_returnsNullWhenSpotifyIsAbsent`, and `SelectSpotifySession_ignoresBrowserSessions`. Use the session IDs `chrome.exe`, `msedge.exe`, `Spotify.exe`, and `SpotifyAB.SpotifyMusic_123!Spotify`; assert desktop/packaged Spotify are selected and browser/other sessions are not.
-- [ ] **Step 2: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj --filter FullyQualifiedName~TaskbarMediaSessionSelectorTests` and verify the tests fail because the selector does not exist.**
+- [ ] **Step 2: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj --filter FullyQualifiedName~TaskbarMediaSessionSelectorTests` and verify the tests fail because the selector does not exist.**
 - [ ] **Step 3: Implement the selector and route all TaskbarWindow title, artwork, playback, and progress updates through it.** Make taskbar playback buttons and active-app volume actions target the same selected Spotify session. When it returns `null`, send the existing empty widget state and clear progress. Do not route MainWindow media-flyout updates through it.
 - [ ] **Step 4: Run the focused tests and verify they pass.**
 
 ### Task 2: Move the output picker to the upper-right
 
 **Files:**
-- Modify: `FluentFlyoutWPF/MainWindow.xaml`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml.cs`
-- Modify: `FluentFlyout.Tests/MediaFlyoutOutputDevicePickerTests.cs`
+- Modify: `SomniaWPF/MainWindow.xaml`
+- Modify: `SomniaWPF/MainWindow.xaml.cs`
+- Modify: `Somnia.Tests/MediaFlyoutOutputDevicePickerTests.cs`
 
 **Interfaces:**
 - Consume the existing `IAudioOutputDeviceService` contract and `AudioOutputDevice` model.
@@ -66,20 +66,20 @@
 - [ ] **Step 1: Update the placement regression test first** so it requires `OutputDeviceButton` at the media flyout's upper-right, outside `ControlsStackPanel`, and leaves the song-information hierarchy intact.
 - [ ] **Step 2: Run the focused placement test** and verify it fails because the button is currently in the playback row.
 - [ ] **Step 3: Move the button into the root flyout overlay** with spacing from the close button; switch its click handler to the existing output-device service and preserve visible error reporting.
-- [ ] **Step 4: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj --filter FullyQualifiedName~MediaFlyoutOutputDevicePickerTests` and verify the new placement test passes.**
+- [ ] **Step 4: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj --filter FullyQualifiedName~MediaFlyoutOutputDevicePickerTests` and verify the new placement test passes.**
 
 ### Task 3: Remove the custom Volume Flyout
 
 **Files:**
-- Delete: `FluentFlyoutWPF/Pages/VolumeMixerPage.xaml` and `.xaml.cs`
-- Delete: `FluentFlyoutWPF/Windows/VolumeMixerWindow.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml.cs`
-- Modify: `FluentFlyoutWPF/SettingsWindow.xaml`
-- Modify: `FluentFlyoutWPF/Pages/HomePage.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/ViewModels/UserSettings.cs`
+- Delete: `SomniaWPF/Pages/VolumeMixerPage.xaml` and `.xaml.cs`
+- Delete: `SomniaWPF/Windows/VolumeMixerWindow.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/MainWindow.xaml.cs`
+- Modify: `SomniaWPF/SettingsWindow.xaml`
+- Modify: `SomniaWPF/Pages/HomePage.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/ViewModels/UserSettings.cs`
 - Modify: related onboarding and localization resources
-- Test: `FluentFlyout.Tests/FlyoutRemovalTests.cs`
-- Test: `FluentFlyout.Tests/UserSettingsCompatibilityTests.cs`
+- Test: `Somnia.Tests/FlyoutRemovalTests.cs`
+- Test: `Somnia.Tests/UserSettingsCompatibilityTests.cs`
 
 **Interfaces:**
 - Keep `VolumeMixerViewModel` only for surviving Taskbar Widget volume operations; do not keep or recreate the Volume Flyout window.
@@ -88,19 +88,19 @@
 - [ ] **Step 1: Add failing compatibility/UI tests**: `VolumeFlyout_isAbsentFromSettingsAndDashboard`, and `Deserialize_ignoresRemovedFlyoutSettings`. The compatibility test deserializes a legacy settings XML document containing `VolumeControlEnabled`, `VolumeFlyoutShortcutEnabled`, and `VolumeMixerEnabled` without throwing.
 - [ ] **Step 2: Run the focused tests** and verify the removal test fails because the page is still registered and the compatibility test fails because serializing the legacy object preserves the retired XML fields.
 - [ ] **Step 3: Remove the custom window/page, Ctrl+Alt+V popup behavior, volume-flyout-only settings and onboarding/dashboard links.** Keep Taskbar Widget volume adjustment via `VolumeMixerViewModel`, and allow Windows' native volume OSD to remain available.
-- [ ] **Step 4: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj --filter "FullyQualifiedName~FlyoutRemovalTests|FullyQualifiedName~UserSettingsCompatibilityTests"` and verify the tests pass.**
+- [ ] **Step 4: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj --filter "FullyQualifiedName~FlyoutRemovalTests|FullyQualifiedName~UserSettingsCompatibilityTests"` and verify the tests pass.**
 
 ### Task 4: Remove the Taskbar Visualizer only
 
 **Files:**
-- Delete: `FluentFlyoutWPF/Pages/TaskbarVisualizerPage.xaml` and `.xaml.cs`
-- Delete: `FluentFlyoutWPF/Controls/TaskbarVisualizerControl.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/Windows/TaskbarWindow.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/ViewModels/UserSettings.cs`
-- Modify: `FluentFlyoutWPF/SettingsWindow.xaml`
-- Modify: `FluentFlyoutWPF/Pages/HomePage.xaml` and `.xaml.cs`
+- Delete: `SomniaWPF/Pages/TaskbarVisualizerPage.xaml` and `.xaml.cs`
+- Delete: `SomniaWPF/Controls/TaskbarVisualizerControl.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/Windows/TaskbarWindow.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/ViewModels/UserSettings.cs`
+- Modify: `SomniaWPF/SettingsWindow.xaml`
+- Modify: `SomniaWPF/Pages/HomePage.xaml` and `.xaml.cs`
 - Modify: related localization resources and unused visualizer-only assets
-- Test: `FluentFlyout.Tests/FlyoutRemovalTests.cs`
+- Test: `Somnia.Tests/FlyoutRemovalTests.cs`
 
 **Interfaces:**
 - Preserve `TaskbarWidgetControl` in `TaskbarWindow`; remove only `TaskbarVisualizerControl` and visualizer-only audio capture/state.
@@ -113,19 +113,19 @@
 ### Task 5: Remove Next Up and Lock Keys Flyouts
 
 **Files:**
-- Delete: `FluentFlyoutWPF/Pages/NextUpPage.xaml` and `.xaml.cs`
-- Delete: `FluentFlyoutWPF/Pages/LockKeysPage.xaml` and `.xaml.cs`
-- Delete: `FluentFlyoutWPF/Windows/NextUpWindow.xaml` and `.xaml.cs`
-- Delete: `FluentFlyoutWPF/Windows/LockWindow.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/MainWindow.xaml.cs`
-- Modify: `FluentFlyoutWPF/SettingsWindow.xaml`
-- Modify: `FluentFlyoutWPF/Pages/HomePage.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/Pages/AdvancedPage.xaml`
-- Modify: `FluentFlyoutWPF/ViewModels/UserSettings.cs`
-- Modify: `FluentFlyoutWPF/ViewModels/OnboardingViewModel.cs`
+- Delete: `SomniaWPF/Pages/NextUpPage.xaml` and `.xaml.cs`
+- Delete: `SomniaWPF/Pages/LockKeysPage.xaml` and `.xaml.cs`
+- Delete: `SomniaWPF/Windows/NextUpWindow.xaml` and `.xaml.cs`
+- Delete: `SomniaWPF/Windows/LockWindow.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/MainWindow.xaml.cs`
+- Modify: `SomniaWPF/SettingsWindow.xaml`
+- Modify: `SomniaWPF/Pages/HomePage.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/Pages/AdvancedPage.xaml`
+- Modify: `SomniaWPF/ViewModels/UserSettings.cs`
+- Modify: `SomniaWPF/ViewModels/OnboardingViewModel.cs`
 - Modify: related localization resources and popup-only assets
-- Test: `FluentFlyout.Tests/FlyoutRemovalTests.cs`
-- Test: `FluentFlyout.Tests/UserSettingsCompatibilityTests.cs`
+- Test: `Somnia.Tests/FlyoutRemovalTests.cs`
+- Test: `Somnia.Tests/UserSettingsCompatibilityTests.cs`
 
 **Interfaces:**
 - Preserve the low-level keyboard hook for the G1/G2-compatible output shortcuts; remove only volume-flyout and Caps/Num/Scroll/Insert popup triggers.
@@ -138,18 +138,18 @@
 ### Task 6: Remove all app-originated runtime internet paths
 
 **Files:**
-- Delete: `FluentFlyoutWPF/Classes/Clients/FluentFlyoutApiClient.cs`
-- Delete: `FluentFlyoutWPF/Classes/Services/TelemetryService.cs`
-- Delete: `FluentFlyoutWPF/Classes/Services/ExperimentsService.cs`
-- Delete: `FluentFlyoutWPF/Classes/Services/UpdateCheckerService.cs`
-- Delete: `FluentFlyoutWPF/Classes/Services/ChangelogService.cs`
-- Delete: `FluentFlyoutWPF/Classes/Services/ChangelogRenderer.cs`
-- Delete: `FluentFlyoutWPF/Windows/ChangelogWindow.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/App.xaml.cs`, `MainWindow.xaml.cs`, `SettingsWindow.xaml.cs`, `Pages/HomePage.xaml` and `.xaml.cs`
-- Modify: `FluentFlyoutWPF/Classes/LicenseManager.cs`, `Classes/Notifications.cs`, `ViewModels/AboutViewModel.cs`
-- Modify: `FluentFlyoutMSIX/Package.appxmanifest`
+- Delete: `SomniaWPF/Classes/Clients/LegacyRemoteApiClient.cs`
+- Delete: `SomniaWPF/Classes/Services/TelemetryService.cs`
+- Delete: `SomniaWPF/Classes/Services/ExperimentsService.cs`
+- Delete: `SomniaWPF/Classes/Services/UpdateCheckerService.cs`
+- Delete: `SomniaWPF/Classes/Services/ChangelogService.cs`
+- Delete: `SomniaWPF/Classes/Services/ChangelogRenderer.cs`
+- Delete: `SomniaWPF/Windows/ChangelogWindow.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/App.xaml.cs`, `MainWindow.xaml.cs`, `SettingsWindow.xaml.cs`, `Pages/HomePage.xaml` and `.xaml.cs`
+- Modify: `SomniaWPF/Classes/LicenseManager.cs`, `Classes/Notifications.cs`, `ViewModels/AboutViewModel.cs`
+- Modify: `SomniaMSIX/Package.appxmanifest`
 - Modify: `PRIVACY-POLICY.md`
-- Test: `FluentFlyout.Tests/OfflineRuntimeBoundaryTests.cs`
+- Test: `Somnia.Tests/OfflineRuntimeBoundaryTests.cs`
 
 **Interfaces:**
 - No runtime HTTP client, StoreContext online license/purchase flow, or app-launched HTTP(S) URL remains.
@@ -160,18 +160,18 @@
 - [ ] **Step 2: Run the focused boundary tests** and verify they fail against current files.
 - [ ] **Step 3: Remove telemetry, experiments, update/changelog requests and UI, Store license/purchase network calls, and all app-triggered external website launches.** Preserve unrelated local notifications and local settings.
 - [ ] **Step 4: Update the privacy policy** to state that the app itself does not send telemetry or make runtime internet requests, while distinguishing operating-system or Store diagnostics outside the app.
-- [ ] **Step 5: Run the focused tests and perform a source audit** for `HttpClient`, `FluentFlyoutApiClient`, `StoreContext`, `TelemetryService`, `ExperimentsService`, `UpdateCheckerService`, `ChangelogService`, and app-launched HTTP(S) URLs. No runtime network path should remain.
+- [ ] **Step 5: Run the focused tests and perform a source audit** for `HttpClient`, `LegacyRemoteApiClient`, `StoreContext`, `TelemetryService`, `ExperimentsService`, `UpdateCheckerService`, `ChangelogService`, and app-launched HTTP(S) URLs. No runtime network path should remain.
 
 ### Task 7: Validate, firewall-block, and relaunch the offline build
 
 **Files:**
-- No source files; operate only on the exact per-user install at `%LOCALAPPDATA%\Programs\FluentFlyout-2.17.1`.
+- No source files; operate only on the exact per-user install at `%LOCALAPPDATA%\Programs\Somnia-2.17.1`.
 
 **Interfaces:**
-- Firewall rule: outbound block for the exact installed `FluentFlyout.exe` path only, using display name `FluentFlyout Offline - block outbound`.
+- Firewall rule: outbound block for the exact installed `Somnia.exe` path only, using display name `Somnia Offline - block outbound`.
 
-- [ ] **Step 1: Run `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj` and verify the full suite passes.**
-- [ ] **Step 2: Run `dotnet build FluentFlyoutWPF\FluentFlyout.csproj -c "GitHub Release" -p:Platform=x64` and verify it succeeds.**
+- [ ] **Step 1: Run `dotnet test Somnia.Tests\Somnia.Tests.csproj` and verify the full suite passes.**
+- [ ] **Step 2: Run `dotnet build SomniaWPF\Somnia.csproj -c "GitHub Release" -p:Platform=x64` and verify it succeeds.**
 - [ ] **Step 3: Create or verify the exact-path outbound Windows Firewall block rule.** If Windows refuses due to elevation, stop and report that the app source is offline but OS-level blocking could not be installed; do not create a broader rule.
 - [ ] **Step 4: Copy the successful Release output to the per-user install, stop only its own running process, launch it, and verify it remains responsive.**
 - [ ] **Step 5: Verify the firewall rule's program path and outbound direction, and re-run the runtime-network source audit.**

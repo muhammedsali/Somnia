@@ -6,7 +6,7 @@ Task 9 produced a reproducible `win-x64` self-contained publish configuration an
 
 ## Configuration
 
-- Added `FluentFlyoutWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml`.
+- Added `SomniaWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml`.
 - The profile sets:
   - `RuntimeIdentifier=win-x64`
   - `Platform=x64`
@@ -14,9 +14,9 @@ Task 9 produced a reproducible `win-x64` self-contained publish configuration an
   - `PublishSingleFile=true`
   - `IncludeNativeLibrariesForSelfExtract=true`
   - `AssemblyName=Somnia`
-- Changed `FluentFlyoutWPF/FluentFlyout.csproj` so the assembly/output name is `Somnia`.
+- Changed `SomniaWPF/Somnia.csproj` so the assembly/output name is `Somnia`.
 - Updated `README.md` and `README.tr.md` with no-argument launch behavior, `--somnia` launch behavior, publish commands, output location, and data-path guidance.
-- No launch-test edit was needed because `FluentFlyout.Tests/Somnia/SomniaLaunchRequestTests.cs` already verifies no arguments, `--somnia`, case-insensitive parsing, unknown arguments, and existing-instance signal names.
+- No launch-test edit was needed because `Somnia.Tests/Somnia/SomniaLaunchRequestTests.cs` already verifies no arguments, `--somnia`, case-insensitive parsing, unknown arguments, and existing-instance signal names.
 
 ## Commands and Results
 
@@ -25,7 +25,7 @@ Task 9 produced a reproducible `win-x64` self-contained publish configuration an
 Command:
 
 ```powershell
-dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64
+dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64
 ```
 
 Result: PASS; 100 tests passed, 0 failed, 0 skipped.
@@ -35,7 +35,7 @@ Result: PASS; 100 tests passed, 0 failed, 0 skipped.
 Command:
 
 ```powershell
-dotnet publish .\FluentFlyoutWPF\FluentFlyout.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishProfile=Somnia-win-x64 -p:AssemblyName=Somnia
+dotnet publish .\SomniaWPF\Somnia.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishProfile=Somnia-win-x64 -p:AssemblyName=Somnia
 ```
 
 Result: SUCCESS with exit code 0. The publish command reported existing nullable-reference warnings in notification, onboarding, and system-page source files, but no publish errors.
@@ -43,7 +43,7 @@ Result: SUCCESS with exit code 0. The publish command reported existing nullable
 Published executable:
 
 ```text
-C:\Users\Muhammed\Projeler\FluentFlyout-master\FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
+C:\Users\Muhammed\Projeler\Somnia\SomniaWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
 ```
 
 Published executable size: 233,023,098 bytes.
@@ -55,7 +55,7 @@ Additional top-level publish files and directories include `NLog.config`, `Somni
 Command:
 
 ```powershell
-dotnet test .\FluentFlyout.Tests\FluentFlyout.Tests.csproj -c Debug -p:Platform=x64
+dotnet test .\Somnia.Tests\Somnia.Tests.csproj -c Debug -p:Platform=x64
 ```
 
 Result: PASS; 100 tests passed, 0 failed, 0 skipped.
@@ -65,7 +65,7 @@ Result: PASS; 100 tests passed, 0 failed, 0 skipped.
 Published executable:
 
 ```text
-C:\Users\Muhammed\Projeler\FluentFlyout-master\FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
+C:\Users\Muhammed\Projeler\Somnia\SomniaWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
 ```
 
 No-argument launch attempt:
@@ -101,7 +101,7 @@ Database and persistence:
 The published executable is outside the SQLite data location:
 
 ```text
-Executable: C:\Users\Muhammed\Projeler\FluentFlyout-master\FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
+Executable: C:\Users\Muhammed\Projeler\Somnia\SomniaWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
 Database: C:\Users\Muhammed\AppData\Local\Somnia\somnia.db
 ```
 
@@ -113,19 +113,19 @@ Reviewer finding: **Medium — Publish profile is not fully reproducible** — t
 
 Change:
 
-- Added `<Configuration>Release</Configuration>` to `FluentFlyoutWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml`.
+- Added `<Configuration>Release</Configuration>` to `SomniaWPF/Properties/PublishProfiles/Somnia-win-x64.pubxml`.
 
 Profile-only verification command (no `-c` or other build/publish overrides):
 
 ```powershell
-dotnet publish .\FluentFlyoutWPF\FluentFlyout.csproj -p:PublishProfile=Somnia-win-x64
+dotnet publish .\SomniaWPF\Somnia.csproj -p:PublishProfile=Somnia-win-x64
 ```
 
 Result: SUCCESS, exit code 0. Output confirms the configuration and RID paths:
 
 ```text
-C:\Users\Muhammed\Projeler\FluentFlyout-master\FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\Somnia.dll
-C:\Users\Muhammed\Projeler\FluentFlyout-master\FluentFlyoutWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
+C:\Users\Muhammed\Projeler\Somnia\SomniaWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\Somnia.dll
+C:\Users\Muhammed\Projeler\Somnia\SomniaWPF\bin\Release\net10.0-windows10.0.22000.0\win-x64\publish\Somnia.exe
 ```
 
 The publish succeeded with the existing nullable-reference compiler warnings; no new warning category or error was observed.

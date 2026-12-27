@@ -1,4 +1,4 @@
-﻿# Somnia Windows Kaldırma Betiği (Kişisel veritabanını korur)
+# Somnia Windows Kaldırma Betiği (Kişisel veritabanını korur)
 # Somnia Windows Uninstaller Script (Preserves user's personal SQLite database)
 
 $ErrorActionPreference = "SilentlyContinue"
@@ -18,7 +18,7 @@ Start-Sleep -Milliseconds 600
 # 2. Kısayolları ve kayıt defteri girdilerini temizle. // Remove shortcuts and registry entries.
 Remove-Item -Path $startMenuShortcut -Force
 Remove-Item -Path $desktopShortcut -Force
-Remove-ItemProperty -Path $runRegPath -Name "FluentFlyout"
+Remove-ItemProperty -Path $runRegPath -Name "Somnia"
 Remove-Item -Path $uninstallRegPath -Recurse -Force
 
 # 3. Kurulum klasörünü kaldır (kişisel %LOCALAPPDATA%\Somnia\somnia.db verisi korunur).

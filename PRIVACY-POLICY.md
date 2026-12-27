@@ -1,17 +1,5 @@
-# Privacy Policy
+# Somnia Gizlilik Politikası / Privacy Policy
 
-*Last updated: December 19, 2026*
-
-FluentFlyout does not collect or transmit telemetry, analytics, crash reports, or personal information. The application does not make outbound network requests, check for updates, or contact the Microsoft Store, GitHub, or FluentFlyout's website. The GitHub/MSIX package does not request the MSIX `internetClient` capability.
-
-FluentFlyout stores its settings locally on your device. It does not send those settings to the developer or a third party.
-
-## Platform diagnostics
-
-Windows, the Microsoft Store, or other software on your device may collect diagnostics according to your system settings and the policies of those services. This collection is outside FluentFlyout's control and is not initiated by FluentFlyout.
-
-Visiting a website or service yourself, including the FluentFlyout website, is separate from using the application and is governed by that service's privacy policy.
-
-## Changes to this policy
-
-Any changes to this policy will be reflected in this file in the project's repository.
+- **Local-First Veri Saklama:** Somnia kişisel verilerinizi (Notlar, Görevler, Takvim, Finans, Su, Odaklanma, Alışkanlıklar ve Hızlı Komutlar) yerel bilgisayarınızda `%LOCALAPPDATA%\Somnia\somnia.db` SQLite veritabanında ve ayarlarınızı `%APPDATA%\Somnia\settings.xml` dosyasında saklar.
+- **Sıfır Telemetri:** Somnia herhangi bir analitik, telemetri veya üçüncü taraf takip verisi toplamaz ve dış sunuculara göndermez.
+- **İsteğe Bağlı Google Entegrasyonu:** Kullanıcı kendi Google Cloud OAuth 2.0 masaüstü kimlik bilgilerini ekleyip açıkça **Google ile Bağlan** seçeneğini kullandığında, yalnızca kullanıcının etkinleştirdiği modüller (Google Calendar, Google Tasks, Google Drive `Somnia/Notlar`) doğrudan kullanıcının kendi Google hesabıyla eşitlenir. OAuth tokenları ve istemci kimlik bilgileri diskte Windows DPAPI (`CurrentUser`) ile şifrelenir.

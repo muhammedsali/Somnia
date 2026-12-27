@@ -6,7 +6,7 @@ on:
     branches:
       - master
     paths:
-      - 'FluentFlyoutMSIX/Package.appxmanifest'
+      - 'SomniaMSIX/Package.appxmanifest'
 
 permissions:
   contents: read
@@ -24,8 +24,8 @@ jobs:
         configuration: ["GitHub Release", "Release"]
 
     env:
-      SOLUTION_PATH: FluentFlyout.sln
-      WAP_PROJECT_PATH: FluentFlyoutMSIX\FluentFlyoutMSIX.wapproj
+      SOLUTION_PATH: Somnia.sln
+      WAP_PROJECT_PATH: SomniaMSIX\SomniaMSIX.wapproj
       CONFIGURATION: ${{ matrix.configuration }}
       PLATFORM: x64
 
@@ -46,7 +46,7 @@ jobs:
 
       - name: Extract app version
         run: |
-          [xml]$manifest = Get-Content 'FluentFlyoutMSIX\Package.appxmanifest'
+          [xml]$manifest = Get-Content 'SomniaMSIX\Package.appxmanifest'
           $fullVersion = $manifest.Package.Identity.Version
           $version = ($fullVersion -split '\.')[0..2] -join '.'
           echo "APP_VERSION=$version" >> $env:GITHUB_ENV
@@ -85,13 +85,13 @@ jobs:
           $testFolder = Get-ChildItem "$env:GITHUB_WORKSPACE\AppxPackages" -Directory |
             Where-Object { $_.Name -like '*_Test' } | Select-Object -First 1
           Move-Item $testFolder.FullName "$outDir\SystemFiles"
-          Copy-Item ".github\build-files\FluentFlyout_Installer.bat" "$outDir\"
+          Copy-Item ".github\build-files\Somnia_Installer.bat" "$outDir\"
           Copy-Item ".github\build-files\README.txt" "$outDir\"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: FluentFlyout_${{ env.APP_VERSION }}_${{ env.PLATFORM }}_${{ matrix.configuration == 'GitHub Release' && 'Installer' || 'Release' }}
+          name: Somnia_${{ env.APP_VERSION }}_${{ env.PLATFORM }}_${{ matrix.configuration == 'GitHub Release' && 'Installer' || 'Release' }}
           path: InstallerOutput\
 
       - name: Setup Microsoft Store CLI
