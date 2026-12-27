@@ -52,6 +52,13 @@ public sealed class SomniaDatabaseInitializer(
             await context.SaveChangesAsync(cancellationToken);
         }
 
+        // Mevcut kurulu modüllerin dolu yuvalarını hesapla (yeni eklenen varsayılan modüller çakışmasın).
+        // Collect currently occupied orbit slots so newly added default-installed modules never collide on upgrade.
+        HashSet<int> occupiedSlots = existingModules
+            .Where(module => module.IsInstalled && module.OrbitSlot.HasValue && SomniaModuleCatalog.IsAvailable(module.Id))
+            .Select(module => module.OrbitSlot!.Value)
+            .ToHashSet();
+
         // Gerçek modülleri ekler veya güncel açıklama/ikonlarını eşitler. // Inserts missing real modules or refreshes metadata on existing ones.
         foreach (OrbitModuleEntity defaultModule in SomniaModuleCatalog.CreateDefaults())
         {
@@ -63,6 +70,23 @@ public sealed class SomniaDatabaseInitializer(
             }
             else
             {
+                if (defaultModule.IsInstalled)
+                {
+                    if (!defaultModule.OrbitSlot.HasValue || occupiedSlots.Contains(defaultModule.OrbitSlot.Value))
+                    {
+                        int? freeSlot = Enumerable.Range(0, SomniaDefaults.MaxOrbitSlots)
+                            .Cast<int?>()
+                            .FirstOrDefault(slot => !occupiedSlots.Contains(slot!.Value));
+                        defaultModule.OrbitSlot = freeSlot;
+                        defaultModule.IsInstalled = freeSlot.HasValue;
+                    }
+
+                    if (defaultModule.OrbitSlot.HasValue)
+                    {
+                        occupiedSlots.Add(defaultModule.OrbitSlot.Value);
+                    }
+                }
+
                 context.OrbitModules.Add(defaultModule);
             }
         }

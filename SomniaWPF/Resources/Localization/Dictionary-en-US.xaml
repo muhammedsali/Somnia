@@ -416,4 +416,7 @@ You can help contribute translations on</System:String>
 <System:String x:Key="SomniaOrbitCalendarNavigation">Open calendar</System:String>
 <System:String x:Key="SomniaWaterUnitMl">ml</System:String>
     <System:String x:Key="SomniaModuleQuickLinks">Quick Links</System:String>
+    <System:String x:Key="SomniaModulePrayer">Prayer Times</System:String>
+    <System:String x:Key="TaskbarWidgetPrayerTimeTitle">Show prayer time countdown</System:String>
+    <System:String x:Key="TaskbarWidgetPrayerTimeDescription">Display the next prayer time and remaining minutes alongside the bottom-left taskbar widget</System:String>
 </ResourceDictionary>

@@ -134,6 +134,12 @@
                     TargetPageType="{x:Type pages:WaterPage}"
                     Tag="{x:Static contracts:SomniaPageKey.Water}" />
                 <ui:NavigationViewItem
+                    x:Name="NavPrayerItem"
+                    Content="{DynamicResource SomniaModulePrayer}"
+                    Icon="{ui:SymbolIcon WeatherMoon24}"
+                    TargetPageType="{x:Type pages:PrayerTimesPage}"
+                    Tag="{x:Static contracts:SomniaPageKey.PrayerTimes}" />
+                <ui:NavigationViewItem
                     x:Name="NavFocusItem"
                     Content="{DynamicResource SomniaModuleFocus}"
                     Icon="{ui:SymbolIcon Timer24}"

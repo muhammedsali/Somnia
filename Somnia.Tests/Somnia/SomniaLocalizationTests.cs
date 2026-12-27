@@ -130,7 +130,7 @@ public sealed class SomniaLocalizationTests
             .Where(element => element.Name.LocalName == "NavigationViewItem")
             .ToArray();
 
-        Assert.Equal(14, menuItems.Length);
+        Assert.Equal(15, menuItems.Length);
         foreach (XElement menuItem in menuItems)
         {
             Assert.False(
@@ -220,6 +220,7 @@ public sealed class SomniaLocalizationTests
             "FocusPage.xaml",
             "HabitsPage.xaml",
             "QuickLinksPage.xaml",
+            "PrayerTimesPage.xaml",
             "LocalDataPage.xaml"
         ];
 

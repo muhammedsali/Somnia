@@ -4,6 +4,10 @@
 using SomniaWPF.Classes.Settings;
 using SomniaWPF.Classes.Utils;
 using SomniaWPF;
+using SomniaWPF.Somnia.Contracts;
+using SomniaWPF.Somnia.Services;
+using SomniaWPF.Somnia.Views;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -66,7 +70,15 @@ public partial class TaskbarWidgetControl : UserControl
     private bool _isVertical;
     private bool _isTaskbarOnLeft;
     private bool _isSmallTaskbar;
+    private bool _hasActiveMedia;
+    private bool _mediaAutoHidden;
     private readonly DispatcherTimer _seekbarTimer;
+    private readonly DispatcherTimer _prayerTimer;
+    private string _cachedPrayerHeader = string.Empty;
+    private string _cachedPrayerRemaining = string.Empty;
+    private double _cachedPrayerHeaderWidth = 0;
+    private double _cachedPrayerRemainingWidth = 0;
+    private double _lastPrayerLogicalWidth = -1;
     private TimeSpan _timelinePosition;
     private TimeSpan _timelineDuration;
     private DateTimeOffset _timelineUpdatedAt;
@@ -114,26 +126,215 @@ public partial class TaskbarWidgetControl : UserControl
         };
         _seekbarTimer.Tick += (_, _) => RefreshSeekbarProgress();
 
+        // Ezan vakti geri sayım zamanlayıcısı: normalde 15 saniyede bir, son 2 dakikada saniyede bir güncellenir.
+        // Prayer countdown timer: ticks every 15s normally and every 1s in the final 2 minutes.
+        _prayerTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromSeconds(15)
+        };
+        _prayerTimer.Tick += (_, _) => RefreshPrayerTimeDisplay();
+        _prayerTimer.Start();
+
+        PrayerTimesService.Shared.SettingsChanged += OnPrayerSettingsChanged;
+        Unloaded += TaskbarWidgetControl_Unloaded;
+
         // Initialize control order
         ReorderControls();
+        RefreshPrayerTimeDisplay();
+    }
+
+    private void TaskbarWidgetControl_Unloaded(object sender, RoutedEventArgs e)
+    {
+        _prayerTimer.Stop();
+        PrayerTimesService.Shared.SettingsChanged -= OnPrayerSettingsChanged;
+    }
+
+    private void OnPrayerSettingsChanged()
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            RefreshPrayerTimeDisplay();
+        }
+        else
+        {
+            Dispatcher.BeginInvoke(RefreshPrayerTimeDisplay);
+        }
+    }
+
+    // Otomatik gizleme sırasında yalnızca medya alanını gizler; ezan vakti görünür kalır.
+    // Hides only the media section during auto-hide so the prayer countdown stays visible.
+    public void SetMediaAutoHidden(bool hidden)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(() => SetMediaAutoHidden(hidden));
+            return;
+        }
+
+        if (_mediaAutoHidden == hidden)
+        {
+            return;
+        }
+
+        _mediaAutoHidden = hidden;
+        UpdateSectionVisibilities();
+        _mainWindow?.taskbarWindow?.RequestPositionRefresh();
+    }
+
+    // Ezan vakti metnini, ipucu listesini ve panel görünürlüğünü canlı olarak yeniler.
+    // Refreshes live next prayer text, full 6-prayer tooltip, and panel visibility.
+    public void RefreshPrayerTimeDisplay()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(RefreshPrayerTimeDisplay);
+            return;
+        }
+
+        try
+        {
+            if (!SettingsManager.Current.TaskbarPrayerTimeEnabled)
+            {
+                _cachedPrayerHeader = string.Empty;
+                _cachedPrayerRemaining = string.Empty;
+                _cachedPrayerHeaderWidth = 0;
+                _cachedPrayerRemainingWidth = 0;
+                _lastPrayerLogicalWidth = 0;
+                UpdateSectionVisibilities();
+                _mainWindow?.taskbarWindow?.RequestPositionRefresh();
+                return;
+            }
+
+            PrayerTimesSnapshot snapshot = PrayerTimesService.Shared.GetSnapshot();
+            string header = snapshot.TaskbarHeaderText;
+            string remaining = snapshot.CompactRemainingText;
+
+            PrayerHeaderText.Text = header;
+            PrayerRemainingText.Text = remaining;
+            PrayerRemainingText.Visibility = _isSmallTaskbar ? Visibility.Collapsed : Visibility.Visible;
+
+            // İpucu kutusunda seçili şehrin gün içindeki 6 ezan vaktini özetle.
+            // Build a clean Turkish tooltip listing all 6 daily prayer times for the selected city.
+            StringBuilder tooltip = new();
+            tooltip.AppendLine($"{snapshot.City.Name} — Ezan Vakitleri ({snapshot.HijriDateText})");
+            tooltip.AppendLine($"Sıradaki: {snapshot.NextPrayer.DisplayName} ({snapshot.NextPrayer.FormattedTime}) • {remaining}");
+            tooltip.AppendLine();
+            foreach (PrayerTimeEntry entry in snapshot.TodayEntries)
+            {
+                string marker = entry.IsNext ? "▶ " : entry.IsCurrent ? "• " : "  ";
+                tooltip.AppendLine($"{marker}{entry.DisplayName}: {entry.FormattedTime}");
+            }
+
+            tooltip.AppendLine();
+            tooltip.Append("Ezan Vakitleri sayfasını açmak için tıklayın");
+            PrayerTimePanel.ToolTip = tooltip.ToString();
+
+            // Son 2 dakikada saniye hassasiyetine geç. // Switch to 1s ticking during the final 2 minutes.
+            TimeSpan desiredInterval = snapshot.TimeRemaining.TotalMinutes <= 2.0
+                ? TimeSpan.FromSeconds(1)
+                : TimeSpan.FromSeconds(15);
+            if (_prayerTimer.Interval != desiredInterval)
+            {
+                _prayerTimer.Interval = desiredInterval;
+            }
+
+            bool textWidthChanged = false;
+            if (!string.Equals(header, _cachedPrayerHeader, StringComparison.Ordinal))
+            {
+                _cachedPrayerHeader = header;
+                _cachedPrayerHeaderWidth = Math.Round(StringWidth.GetStringWidth(header, 500, 13) + 4, 2);
+                textWidthChanged = true;
+            }
+
+            if (!string.Equals(remaining, _cachedPrayerRemaining, StringComparison.Ordinal))
+            {
+                _cachedPrayerRemaining = remaining;
+                _cachedPrayerRemainingWidth = Math.Round(StringWidth.GetStringWidth(remaining, 400, 11) + 2, 2);
+                textWidthChanged = true;
+            }
+
+            UpdateSectionVisibilities();
+
+            double currentPrayerWidth = ComputePrayerSectionLogicalWidth();
+            if (textWidthChanged || Math.Abs(currentPrayerWidth - _lastPrayerLogicalWidth) > 1.0)
+            {
+                _lastPrayerLogicalWidth = currentPrayerWidth;
+                _mainWindow?.taskbarWindow?.RequestPositionRefresh();
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn(ex, "Failed to refresh taskbar prayer time display");
+        }
+    }
+
+    private bool IsPrayerSectionVisible() =>
+        SettingsManager.Current.TaskbarPrayerTimeEnabled && !_isVertical;
+
+    private bool IsMediaSectionVisible()
+    {
+        if (!SettingsManager.Current.TaskbarWidgetEnabled || _mediaAutoHidden)
+        {
+            return false;
+        }
+
+        if (_hasActiveMedia)
+        {
+            return true;
+        }
+
+        // Medya çalmıyorken ezan vakti açıksa boş nota simgesini gizleyip sade görünüm sun.
+        // When no media is active and prayer display is on, hide the empty music note for a clean look.
+        return !SettingsManager.Current.TaskbarWidgetHideCompletely && !IsPrayerSectionVisible();
+    }
+
+    private void UpdateSectionVisibilities()
+    {
+        bool mediaVisible = IsMediaSectionVisible();
+        bool prayerVisible = IsPrayerSectionVisible();
+
+        MediaSectionStackPanel.Visibility = mediaVisible ? Visibility.Visible : Visibility.Collapsed;
+        PrayerTimePanel.Visibility = prayerVisible ? Visibility.Visible : Visibility.Collapsed;
+        PrayerSeparator.Visibility = (mediaVisible && prayerVisible) ? Visibility.Visible : Visibility.Collapsed;
+        BackgroundImage.Visibility = (mediaVisible && _hasActiveMedia && SettingsManager.Current.TaskbarWidgetBackgroundBlur)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        Visibility = (mediaVisible || prayerVisible) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private double ComputePrayerSectionLogicalWidth()
+    {
+        if (!IsPrayerSectionVisible())
+        {
+            return 0;
+        }
+
+        double textWidth = _isSmallTaskbar
+            ? _cachedPrayerHeaderWidth
+            : Math.Max(_cachedPrayerHeaderWidth, _cachedPrayerRemainingWidth);
+
+        // Hilal ikonu (17 + 6 margin) + metin genişliği + iç boşluk (6 + 8) + güvenlik payı.
+        // Crescent icon (17 + 6 margin) + text width + horizontal padding (6 + 8) + safety margin.
+        return 24 + textWidth + 18;
     }
 
     public void ReorderControls()
     {
-        // Remove ControlsStackPanel from MainStackPanel
-        MainStackPanel.Children.Remove(ControlsStackPanel);
+        // Medya kontrol butonlarını yalnızca MediaSectionStackPanel içinde sırala (ezan panelini bozma).
+        // Reorder media buttons strictly inside MediaSectionStackPanel so the prayer panel stays aligned at the end.
+        MediaSectionStackPanel.Children.Remove(ControlsStackPanel);
 
         // Reorder based on position setting
         if (SettingsManager.Current.TaskbarWidgetControlsPosition == 0)
         {
             // Left: Controls, Image, Info
-            MainStackPanel.Children.Insert(0, ControlsStackPanel);
+            MediaSectionStackPanel.Children.Insert(0, ControlsStackPanel);
             ControlsStackPanel.Margin = new Thickness(2, 0, 6, 0); // for some reason margins are weird on left side
         }
         else
         {
             // Right: Image, Info, Controls
-            MainStackPanel.Children.Add(ControlsStackPanel);
+            MediaSectionStackPanel.Children.Add(ControlsStackPanel);
             ControlsStackPanel.Margin = new Thickness(8, 0, 0, 0);
         }
 
@@ -169,6 +370,7 @@ public partial class TaskbarWidgetControl : UserControl
             : VerticalAlignment.Top;
 
         UpdateSeekbarPresentation();
+        UpdateSectionVisibilities();
     }
 
     public void SetSmallTaskbarMode(bool isSmallTaskbar)
@@ -177,6 +379,7 @@ public partial class TaskbarWidgetControl : UserControl
         SongArtistContainer.Visibility = !isSmallTaskbar && !_isVertical && !string.IsNullOrEmpty(_actualArtist)
             ? Visibility.Visible
             : Visibility.Collapsed;
+        PrayerRemainingText.Visibility = isSmallTaskbar ? Visibility.Collapsed : Visibility.Visible;
 
         double coverImageSize = isSmallTaskbar ? SmallCoverImageSize : DefaultCoverImageSize;
         SongImageBorder.Width = coverImageSize;
@@ -430,6 +633,12 @@ public partial class TaskbarWidgetControl : UserControl
 
         SongTitle.Foreground = foreground;
         SongArtist.Foreground = foreground;
+        PrayerHeaderText.Foreground = foreground;
+        PrayerRemainingText.Foreground = foreground;
+        PrayerSeparator.Background = foreground;
+        PrayerMoonIcon.Foreground = new SolidColorBrush(isDark
+            ? Color.FromRgb(0x2D, 0xD4, 0xBF)
+            : Color.FromRgb(0x0D, 0x94, 0x88));
         var progressTrackBrush = new SolidColorBrush(Color.FromArgb(0x40,
             isDark ? (byte)255 : (byte)0,
             isDark ? (byte)255 : (byte)0,
@@ -442,7 +651,7 @@ public partial class TaskbarWidgetControl : UserControl
 
     private void Grid_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (string.IsNullOrEmpty(SongTitle.Text + SongArtist.Text)) return;
+        if (string.IsNullOrEmpty(SongTitle.Text + SongArtist.Text) && PrayerTimePanel.Visibility != Visibility.Visible) return;
 
         RefreshAppVolumeTooltip();
 
@@ -490,7 +699,7 @@ public partial class TaskbarWidgetControl : UserControl
 
     private void Grid_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (string.IsNullOrEmpty(SongTitle.Text + SongArtist.Text)) return;
+        if (string.IsNullOrEmpty(SongTitle.Text + SongArtist.Text) && PrayerTimePanel.Visibility != Visibility.Visible) return;
 
         // Animate back to transparent
         var backgroundAnimation = new ColorAnimation
@@ -515,10 +724,26 @@ public partial class TaskbarWidgetControl : UserControl
 
     private void Grid_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        // Yalnızca ezan vakti gösteriliyorsa tıklamada Ezan Vakitleri sayfasını aç.
+        // If only prayer time is shown (no active media), clicking opens the Prayer Times page directly.
+        if (!IsMediaSectionVisible() && IsPrayerSectionVisible())
+        {
+            SomniaWindow.ShowAndNavigate(SomniaPageKey.PrayerTimes);
+            return;
+        }
+
         if (_mainWindow == null) return;
 
         // toggle main flyout when clicked
         _mainWindow.ShowMediaFlyout(toggleMode: true, forceShow: true);
+    }
+
+    // Ezan vakti paneline tıklandığında Medya Flyout'u tetiklemeden doğrudan Somnia Ezan Vakitleri sayfasını açar.
+    // Clicking the prayer time panel opens Somnia directly on Prayer Times without toggling the media flyout.
+    private void PrayerTimePanel_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        SomniaWindow.ShowAndNavigate(SomniaPageKey.PrayerTimes);
     }
 
     private void MainBorder_MouseWheel(object sender, MouseWheelEventArgs e)
@@ -534,72 +759,93 @@ public partial class TaskbarWidgetControl : UserControl
 
     public (double logicalWidth, double logicalHeight) CalculateSize(double dpiScale)
     {
-        double coverImageMargin = _isSmallTaskbar ? SmallCoverImageMargin : DefaultCoverImageMargin;
+        bool mediaVisible = IsMediaSectionVisible();
+        bool prayerVisible = IsPrayerSectionVisible();
+        double logicalWidth = 0;
 
-        // calculate widget width - use cached values if text hasn't changed
-        string currentTitle = _actualTitle;
-        string currentArtist = _actualArtist;
-
-        bool textChanged = false;
-
-        if (!string.Equals(currentTitle, _cachedTitleText, StringComparison.Ordinal))
+        if (mediaVisible)
         {
-            _cachedTitleWidth = Math.Round(StringWidth.GetStringWidth(currentTitle, 400), 2);
-            _cachedTitleText = currentTitle;
-            textChanged = true;
+            double coverImageMargin = _isSmallTaskbar ? SmallCoverImageMargin : DefaultCoverImageMargin;
+
+            // calculate widget width - use cached values if text hasn't changed
+            string currentTitle = _actualTitle;
+            string currentArtist = _actualArtist;
+
+            bool textChanged = false;
+
+            if (!string.Equals(currentTitle, _cachedTitleText, StringComparison.Ordinal))
+            {
+                _cachedTitleWidth = Math.Round(StringWidth.GetStringWidth(currentTitle, 400), 2);
+                _cachedTitleText = currentTitle;
+                textChanged = true;
+            }
+            if (!string.Equals(currentArtist, _cachedArtistText, StringComparison.Ordinal))
+            {
+                _cachedArtistWidth = Math.Round(StringWidth.GetStringWidth(currentArtist, 400), 2);
+                _cachedArtistText = currentArtist;
+                textChanged = true;
+            }
+
+            // maximum width limit, same as Windows native widget
+            double maxLogicalWidth = _nativeWidgetsPadding / _scale;
+
+            if (_isVertical)
+            {
+                logicalWidth = coverImageMargin;
+            }
+            else if (SettingsManager.Current.TaskbarWidgetFixedWidth)
+            {
+                // pin to maximum width so right-aligned controls don't shift between songs
+                logicalWidth = maxLogicalWidth;
+            }
+            else
+            {
+                double contentWidth = _isSmallTaskbar ? _cachedTitleWidth : Math.Max(_cachedTitleWidth, _cachedArtistWidth);
+                logicalWidth = contentWidth + coverImageMargin + _extraMarginForText; // add margin for cover image
+                logicalWidth = Math.Min(logicalWidth, maxLogicalWidth);
+            }
+
+            double newTextContainerWidth = Math.Max(logicalWidth - coverImageMargin, 0);
+            bool widthChanged = false;
+
+            if (_cachedTextContainerWidth != newTextContainerWidth)
+            {
+                SongTitleContainer.Width = newTextContainerWidth;
+                SongArtistContainer.Width = newTextContainerWidth;
+                _cachedTextContainerWidth = newTextContainerWidth;
+                widthChanged = true;
+            }
+
+            // Refresh animations if layout bounds or text contents change
+            if (textChanged || widthChanged)
+            {
+                UpdateMarquees();
+            }
+
+            // add space for playback controls if enabled and visible
+            if (SettingsManager.Current.TaskbarWidgetControlsEnabled && ControlsStackPanel.Visibility == Visibility.Visible)
+            {
+                double controlsWidth = PreviousButton.Width + PlayPauseButton.Width + NextButton.Width;
+                if (!_isVertical)
+                    controlsWidth += ControlsStackPanel.Margin.Left + ControlsStackPanel.Margin.Right;
+
+                logicalWidth += controlsWidth;
+            }
         }
-        if (!string.Equals(currentArtist, _cachedArtistText, StringComparison.Ordinal))
-        {
-            _cachedArtistWidth = Math.Round(StringWidth.GetStringWidth(currentArtist, 400), 2);
-            _cachedArtistText = currentArtist;
-            textChanged = true;
-        }
 
-        // maximum width limit, same as Windows native widget
-        double maxLogicalWidth = _nativeWidgetsPadding / _scale;
-        double logicalWidth;
-
-        if (_isVertical)
+        // Ezan vakti panelinin (ve gerekirse ayırıcı çizginin) piksel genişliğini ekle.
+        // Add logical width for the prayer time panel (and separator when combined with media).
+        if (prayerVisible)
         {
-            logicalWidth = coverImageMargin;
-        }
-        else if (SettingsManager.Current.TaskbarWidgetFixedWidth)
-        {
-            // pin to maximum width so right-aligned controls don't shift between songs
-            logicalWidth = maxLogicalWidth;
-        }
-        else
-        {
-            double contentWidth = _isSmallTaskbar ? _cachedTitleWidth : Math.Max(_cachedTitleWidth, _cachedArtistWidth);
-            logicalWidth = contentWidth + coverImageMargin + _extraMarginForText; // add margin for cover image
-            logicalWidth = Math.Min(logicalWidth, maxLogicalWidth);
-        }
-
-        double newTextContainerWidth = Math.Max(logicalWidth - coverImageMargin, 0);
-        bool widthChanged = false;
-
-        if (_cachedTextContainerWidth != newTextContainerWidth)
-        {
-            SongTitleContainer.Width = newTextContainerWidth;
-            SongArtistContainer.Width = newTextContainerWidth;
-            _cachedTextContainerWidth = newTextContainerWidth;
-            widthChanged = true;
-        }
-
-        // Refresh animations if layout bounds or text contents change
-        if (textChanged || widthChanged)
-        {
-            UpdateMarquees();
-        }
-
-        // add space for playback controls if enabled and visible
-        if (SettingsManager.Current.TaskbarWidgetControlsEnabled && ControlsStackPanel.Visibility == Visibility.Visible)
-        {
-            double controlsWidth = PreviousButton.Width + PlayPauseButton.Width + NextButton.Width;
-            if (!_isVertical)
-                controlsWidth += ControlsStackPanel.Margin.Left + ControlsStackPanel.Margin.Right;
-
-            logicalWidth += controlsWidth;
+            double prayerWidth = ComputePrayerSectionLogicalWidth();
+            if (mediaVisible)
+            {
+                logicalWidth += 15 + prayerWidth; // ayırıcı çizgi (1 + 8 + 6) + ezan paneli. // separator + prayer panel.
+            }
+            else
+            {
+                logicalWidth = prayerWidth + 10; // sol/sağ dış boşluk. // outer left/right margin.
+            }
         }
 
         double logicalHeight = _isSmallTaskbar ? SmallTaskbarWidgetHeight : DefaultTaskbarWidgetHeight;
@@ -621,9 +867,10 @@ public partial class TaskbarWidgetControl : UserControl
     {
         if (title == "-" && artist == "-")
         {
-            // No media playing, hide UI
+            // No media playing, hide media UI (keep prayer panel visible if enabled)
             Dispatcher.Invoke(() =>
             {
+                _hasActiveMedia = false;
                 _actualTitle = string.Empty;
                 _actualArtist = string.Empty;
                 _songInfoTooltip = string.Empty;
@@ -636,12 +883,6 @@ public partial class TaskbarWidgetControl : UserControl
                 MediaPlayerIconImage.Visibility = Visibility.Collapsed;
                 UpdateAlbumArtCutoutMask(false);
                 SongImagePlaceholder.SetResourceReference(ForegroundProperty, "MicaWPF.Brushes.SystemAccentColorTertiary");
-
-                if (SettingsManager.Current.TaskbarWidgetHideCompletely)
-                {
-                    Visibility = Visibility.Collapsed;
-                    return;
-                }
 
                 ControlsStackPanel.Visibility = Visibility.Collapsed;
                 SongTitle.Text = string.Empty;
@@ -658,8 +899,7 @@ public partial class TaskbarWidgetControl : UserControl
                 MainBorder.Background.Opacity = 0;
                 TopBorder.BorderBrush = Brushes.Transparent;
                 UpdateSeekbarPresentation();
-
-                Visibility = Visibility.Visible;
+                UpdateSectionVisibilities();
             });
             return;
         }
@@ -697,6 +937,7 @@ public partial class TaskbarWidgetControl : UserControl
 
         Dispatcher.Invoke(() =>
         {
+            _hasActiveMedia = true;
             string newTitle = !string.IsNullOrEmpty(title) ? title : "-";
             string newArtist = artist ?? string.Empty;
 
@@ -781,8 +1022,7 @@ public partial class TaskbarWidgetControl : UserControl
                 : Visibility.Collapsed;
 
             UpdateSeekbarPresentation();
-
-            Visibility = Visibility.Visible;
+            UpdateSectionVisibilities();
         });
     }
 
@@ -876,6 +1116,11 @@ public partial class TaskbarWidgetControl : UserControl
     private void TaskbarContextMenu_Opened(object sender, RoutedEventArgs e)
     {
         _mainWindow?.PopulateSessionSwitcherMenu(ContextMenuSessionSwitcher);
+    }
+
+    private void ContextMenuPrayerTimes_Click(object sender, RoutedEventArgs e)
+    {
+        SomniaWindow.ShowAndNavigate(SomniaPageKey.PrayerTimes);
     }
 
     private void ContextMenuSettings_Click(object sender, RoutedEventArgs e)

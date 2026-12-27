@@ -82,6 +82,7 @@ public sealed class SomniaModuleIconConverter : IValueConverter
             "focus" or "timer24" => SymbolRegular.Timer24,
             "habits" or "checkmarkstarburst24" => SymbolRegular.CheckmarkStarburst24,
             "quicklinks" or "flash24" => SymbolRegular.Flash24,
+            "prayer" or "weathermoon24" => SymbolRegular.WeatherMoon24,
             "globe" => SymbolRegular.Globe24,
             "folder" => SymbolRegular.Folder24,
             "code" => SymbolRegular.Code24,
@@ -110,6 +111,7 @@ public sealed class SomniaModuleAccentBrushConverter : IValueConverter
             "focus" => "SomniaAccentFocusBrush",
             "habits" => "SomniaAccentHabitsBrush",
             "quicklinks" => "SomniaAccentQuickLinksBrush",
+            "prayer" => "SomniaAccentPrayerBrush",
             _ => "SomniaAccentCalendarBrush"
         };
 
@@ -136,6 +138,7 @@ public sealed class SomniaModuleTintBrushConverter : IValueConverter
             "focus" => "SomniaAccentFocusTintBrush",
             "habits" => "SomniaAccentHabitsTintBrush",
             "quicklinks" => "SomniaAccentQuickLinksTintBrush",
+            "prayer" => "SomniaAccentPrayerTintBrush",
             _ => "SomniaAccentCalendarTintBrush"
         };
 

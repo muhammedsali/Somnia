@@ -394,4 +394,5 @@
 <system:String x:Key="SomniaOrbitCalendarNavigation">פתיחת לוח שנה</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">קישורים מהירים</system:String>
+    <system:String x:Key="SomniaModulePrayer">זמני תפילה</system:String>
 </ResourceDictionary>

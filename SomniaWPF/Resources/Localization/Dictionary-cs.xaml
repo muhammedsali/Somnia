@@ -338,4 +338,5 @@ Poznámka: Jelikož se jedná o open-source projekt, jsou tyto funkce k dispozic
 <system:String x:Key="SomniaOrbitCalendarNavigation">Otevřít kalendář</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">Rychlé odkazy</system:String>
+    <system:String x:Key="SomniaModulePrayer">Časy modliteb</system:String>
 </ResourceDictionary>

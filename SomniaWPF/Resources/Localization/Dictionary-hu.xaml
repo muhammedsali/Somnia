@@ -365,4 +365,5 @@ Segíts te is a fordításban a(z)</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Naptár megnyitása</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">Gyorsparancsok</system:String>
+    <system:String x:Key="SomniaModulePrayer">Imaidők</system:String>
 </ResourceDictionary>

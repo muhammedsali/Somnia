@@ -20,9 +20,9 @@ public sealed class OrbitServiceTests
         OrbitOverview orbit = await service.GetOrbitAsync();
 
         Assert.Equal(SomniaDefaults.MaxOrbitSlots, orbit.MaxSlots);
-        Assert.Equal(5, orbit.UsedSlots);
+        Assert.Equal(6, orbit.UsedSlots);
         Assert.Equal(
-            new[] { "notes", "tasks", "calendar", "finance", "water" },
+            new[] { "notes", "tasks", "calendar", "finance", "water", "prayer" },
             orbit.InstalledModules.Select(module => module.Id));
     }
 
@@ -63,7 +63,7 @@ public sealed class OrbitServiceTests
     }
 
     [Fact]
-    public async Task SetInstalledAsync_AllowsInstallingAllEightNativeModules()
+    public async Task SetInstalledAsync_AllowsInstallingAllNineNativeModules()
     {
         using DatabaseWorkspace workspace = new();
         await InitializeDatabaseAsync(workspace.DatabasePath);

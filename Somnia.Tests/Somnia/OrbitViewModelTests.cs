@@ -70,7 +70,7 @@ public sealed class OrbitViewModelTests
 
         await viewModel.RefreshAsync();
 
-        Assert.Equal(5, viewModel.Orbit!.UsedSlots);
+        Assert.Equal(6, viewModel.Orbit!.UsedSlots);
         Assert.Equal(1, viewModel.NotesCount);
         Assert.Equal(75m, viewModel.FinanceIncome);
         Assert.Equal(0m, viewModel.FinanceExpense);
@@ -84,7 +84,7 @@ public sealed class OrbitViewModelTests
         Assert.True(viewModel.OpenModuleCommand.CanExecute("notes"));
         Assert.True(viewModel.OpenModuleCommand.CanExecute("focus"));
         Assert.False(viewModel.OpenModuleCommand.CanExecute("nonexistent"));
-        Assert.Equal(5, viewModel.ActiveModuleCards.Count);
+        Assert.Equal(6, viewModel.ActiveModuleCards.Count);
         Assert.Contains("Muhammed", viewModel.GreetingTitle, StringComparison.Ordinal);
         Assert.Contains("₺75", viewModel.ActiveModuleCards.Single(c => c.Id == "finance").LiveStatus, StringComparison.Ordinal);
         SomniaPageKey? requestedPage = null;

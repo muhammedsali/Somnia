@@ -394,4 +394,5 @@ Du kannst helfen, die App zu übersetzen auf</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Kalender öffnen</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">Schnellbefehle</system:String>
+    <system:String x:Key="SomniaModulePrayer">Gebetszeiten</system:String>
 </ResourceDictionary>

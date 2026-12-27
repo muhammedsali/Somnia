@@ -401,4 +401,5 @@
 <system:String x:Key="SomniaOrbitCalendarNavigation">فتح التقويم</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">أوامر سريعة</system:String>
+    <system:String x:Key="SomniaModulePrayer">مواقيت الصلاة</system:String>
 </ResourceDictionary>

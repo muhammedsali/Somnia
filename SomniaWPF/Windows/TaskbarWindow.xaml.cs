@@ -152,6 +152,36 @@ public partial class TaskbarWindow : Window
         SetupWindow();
         _mainWindow = (MainWindow)Application.Current.MainWindow;
         Widget.SetMainWindow(_mainWindow);
+        Widget.RefreshPrayerTimeDisplay();
+        Dispatcher.BeginInvoke(() => UpdatePosition(), DispatcherPriority.Background);
+    }
+
+    // Medya veya ezan vakti görev çubuğu öğelerinden en az birinin etkin olup olmadığını döndürür.
+    // Returns true if either the media taskbar widget or the taskbar prayer countdown is enabled.
+    private static bool IsAnyTaskbarContentEnabled() =>
+        SettingsManager.Current.TaskbarWidgetEnabled || SettingsManager.Current.TaskbarPrayerTimeEnabled;
+
+    // Ezan vakti genişliği veya ayarları değiştiğinde görev çubuğu kapsül boyutunu anında günceller.
+    // Refreshes taskbar widget geometry immediately when prayer countdown width or settings change.
+    internal void RequestPositionRefresh()
+    {
+        if (_isClosing)
+        {
+            return;
+        }
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!_isClosing)
+            {
+                if (IsAnyTaskbarContentEnabled() && !_timer.IsEnabled)
+                {
+                    _timer.Start();
+                }
+
+                UpdatePosition();
+            }
+        }, DispatcherPriority.Background);
     }
 
     private IntPtr GetSelectedTaskbarHandle(out bool isMainTaskbarSelected)
@@ -356,7 +386,7 @@ on_error:
         if (_isClosing || MainWindow.ExplorerRestarting || MainWindow.DisplayChanging)
             return;
 
-        if (!SettingsManager.Current.TaskbarWidgetEnabled)
+        if (!IsAnyTaskbarContentEnabled())
             return;
 
         try
@@ -532,7 +562,7 @@ on_error:
 
     private Rect PositionWidget(IntPtr taskbarHandle, RECT taskbarRect, double dpiScale, bool isMainTaskbarSelected, bool isVertical)
     {
-        if (!SettingsManager.Current.TaskbarWidgetEnabled)
+        if (!IsAnyTaskbarContentEnabled())
             return Rect.Empty;
 
         bool isTaskbarOnLeft = true;
@@ -723,7 +753,7 @@ on_error:
 
     public void UpdateUi(string title, string artist, BitmapImage? icon, GlobalSystemMediaTransportControlsSessionPlaybackStatus? playbackStatus, GlobalSystemMediaTransportControlsSessionPlaybackControls? playbackControls = null, ImageSource? mediaPlayerIcon = null)
     {
-        if (!SettingsManager.Current.TaskbarWidgetEnabled)
+        if (!IsAnyTaskbarContentEnabled())
         {
             if (_timer.IsEnabled) // pause timer to save resources
                 _timer.Stop();
@@ -737,11 +767,13 @@ on_error:
 
         // Autohide - Widget hides when playback is paused
         _lastPlaybackStatus = playbackStatus;
+        bool prayerEnabled = SettingsManager.Current.TaskbarPrayerTimeEnabled;
 
-        bool hideWhilePaused = SettingsManager.Current.TaskbarWidgetAutoHide
+        bool hideWhilePaused = SettingsManager.Current.TaskbarWidgetEnabled
+            && SettingsManager.Current.TaskbarWidgetAutoHide
             && playbackStatus != GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
 
-        if ((SettingsManager.Current.TaskbarWidgetAutoHide))
+        if (SettingsManager.Current.TaskbarWidgetEnabled && SettingsManager.Current.TaskbarWidgetAutoHide)
         {
             // Media events arrive on arbitrary threads. A DispatcherTimer is bound to the dispatcher of the thread
             // that creates it, so one created on a thread without a message loop never ticks and, being kept in
@@ -753,6 +785,7 @@ on_error:
                     _autoHideTimer?.Stop();
                     _autoHideTimer = null;
 
+                    Widget.SetMediaAutoHidden(false);
                     Visibility = Visibility.Visible;
                 }
                 // Start delayed hide (not needed if the widget is already hidden)
@@ -771,7 +804,16 @@ on_error:
 
                         if (_lastPlaybackStatus != GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
                         {
-                            Visibility = Visibility.Collapsed;
+                            if (SettingsManager.Current.TaskbarPrayerTimeEnabled)
+                            {
+                                // Ezan vakti açıkken yalnızca medya kısmını gizle; pencereyi görünür tut.
+                                // When prayer countdown is enabled, hide only the media portion and keep the window visible.
+                                Widget.SetMediaAutoHidden(true);
+                            }
+                            else
+                            {
+                                Visibility = Visibility.Collapsed;
+                            }
                         }
                     };
 
@@ -780,19 +822,23 @@ on_error:
                 }
             });
         }
+        else
+        {
+            Widget.SetMediaAutoHidden(false);
+        }
 
         if (!_timer.IsEnabled)
             _timer.Start();
 
         // Delegate UI update to widget control
         Widget.UpdateUi(title, artist, icon, playbackStatus, playbackControls, mediaPlayerIcon);
+        Widget.RefreshPrayerTimeDisplay();
 
         // Update position after UI change
         Dispatcher.BeginInvoke(() => UpdatePosition(), DispatcherPriority.Background);
 
-        // Don't re-show a widget that auto-hide has hidden: updates for paused/closed sessions
-        // (e.g. another, filtered-out app being paused) must not make it flash up again
-        if (!hideWhilePaused)
+        // Don't re-show a widget that auto-hide has hidden (unless prayer countdown keeps it visible)
+        if (!hideWhilePaused || prayerEnabled)
         {
             Dispatcher.Invoke(() =>
             {

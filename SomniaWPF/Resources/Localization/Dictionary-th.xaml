@@ -212,4 +212,5 @@
 <system:String x:Key="SomniaOrbitCalendarNavigation">เปิดปฏิทิน</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">ลิงก์ด่วน</system:String>
+    <system:String x:Key="SomniaModulePrayer">เวลาละหมาด</system:String>
 </ResourceDictionary>

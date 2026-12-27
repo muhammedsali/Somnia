@@ -5,7 +5,7 @@ namespace SomniaWPF.Somnia.Data;
 // Somnia varsayılan başlangıç sabitleri ve başlangıç bütçe kategorileri. // Somnia default constants and initial budget categories.
 public static class SomniaDefaults
 {
-    public const int MaxOrbitSlots = 8;
+    public const int MaxOrbitSlots = 9;
 
     public const int InitialWaterTargetMl = 2500;
 

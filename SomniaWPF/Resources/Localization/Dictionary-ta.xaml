@@ -187,4 +187,5 @@
 <system:String x:Key="SomniaOrbitCalendarNavigation">நாட்காட்டியைத் திற</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">விரைவு இணைப்புகள்</system:String>
+    <system:String x:Key="SomniaModulePrayer">தொழுகை நேரங்கள்</system:String>
 </ResourceDictionary>

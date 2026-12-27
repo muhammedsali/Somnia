@@ -379,4 +379,5 @@ Pots ajudar a contribuir amb les traduccions a</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Obre el calendari</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">Accessos ràpids</system:String>
+    <system:String x:Key="SomniaModulePrayer">Horaris de pregària</system:String>
 </ResourceDictionary>

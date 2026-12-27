@@ -419,4 +419,7 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
 <system:String x:Key="SomniaOrbitCalendarNavigation">Takvimi aç</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">Hızlı Komutlar</system:String>
+    <system:String x:Key="SomniaModulePrayer">Ezan Vakitleri</system:String>
+    <system:String x:Key="TaskbarWidgetPrayerTimeTitle">Görev çubuğunda ezan vaktini göster</system:String>
+    <system:String x:Key="TaskbarWidgetPrayerTimeDescription">Sol alt görev çubuğu aracının yanında sıradaki ezan vaktini ve kalan dakikayı canlı olarak gösterin</system:String>
 </ResourceDictionary>

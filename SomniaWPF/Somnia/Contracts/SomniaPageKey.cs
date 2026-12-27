@@ -13,5 +13,6 @@ public enum SomniaPageKey
     Focus,
     Habits,
     QuickLinks,
+    PrayerTimes,
     LocalData
 }

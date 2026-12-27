@@ -7,6 +7,7 @@ using SomniaWPF.Classes.Utils;
 using SomniaWPF.Controls;
 using SomniaWPF.Windows;
 using SomniaWPF.Somnia.Launch;
+using SomniaWPF.Somnia.Services;
 using SomniaWPF.Somnia.Views;
 using SomniaWPF.ViewModels;
 using MicaWPF.Controls;
@@ -71,6 +72,7 @@ public partial class MainWindow : MicaWindow
     private DateTime _lastSelfUpdateTimestamp = DateTime.MinValue;
 
     internal TaskbarWindow? taskbarWindow;
+    private PrayerNotificationMonitor? _prayerNotificationMonitor;
 
     private VolumeMixerViewModel? volumeMixerViewModel;
 
@@ -1610,6 +1612,9 @@ public partial class MainWindow : MicaWindow
             volumeMixerViewModel?.Dispose();
             volumeMixerViewModel = null;
 
+            _prayerNotificationMonitor?.Dispose();
+            _prayerNotificationMonitor = null;
+
             // dispose mutex
             singleton?.Dispose();
 
@@ -1996,6 +2001,10 @@ public partial class MainWindow : MicaWindow
         volumeMixerViewModel = new VolumeMixerViewModel();
         taskbarWindow = new TaskbarWindow();
         UpdateTaskbar();
+
+        // Arka plan ezan vakti bildirim izleyicisini başlat. // Start background prayer time notification monitor.
+        _prayerNotificationMonitor = new PrayerNotificationMonitor(PrayerTimesService.Shared);
+        _prayerNotificationMonitor.Start();
 
         if (_launchDestination == SomniaLaunchDestination.SomniaHome)
         {

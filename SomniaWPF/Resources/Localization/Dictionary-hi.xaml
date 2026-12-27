@@ -381,4 +381,5 @@
 <system:String x:Key="SomniaOrbitCalendarNavigation">कैलेंडर खोलें</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">त्वरित लिंक</system:String>
+    <system:String x:Key="SomniaModulePrayer">नमाज़ का समय</system:String>
 </ResourceDictionary>

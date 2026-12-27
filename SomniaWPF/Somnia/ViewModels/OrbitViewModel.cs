@@ -34,6 +34,7 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
     private readonly IFocusService? focusService;
     private readonly IHabitsService? habitsService;
     private readonly IQuickLinksService? quickLinksService;
+    private readonly IPrayerTimesService? prayerTimesService;
     private readonly IGoogleAuthService? googleAuthService;
     private readonly IGoogleSyncCoordinator? googleSyncCoordinator;
     private readonly IMediaSessionBridge? mediaSessionBridge;
@@ -53,7 +54,8 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
         IGoogleAuthService? googleAuthService = null,
         IGoogleSyncCoordinator? googleSyncCoordinator = null,
         IMediaSessionBridge? mediaSessionBridge = null,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        IPrayerTimesService? prayerTimesService = null)
     {
         this.orbitService = orbitService;
         this.notesService = notesService;
@@ -64,6 +66,7 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
         this.focusService = focusService;
         this.habitsService = habitsService;
         this.quickLinksService = quickLinksService;
+        this.prayerTimesService = prayerTimesService;
         this.googleAuthService = googleAuthService;
         this.googleSyncCoordinator = googleSyncCoordinator;
         this.mediaSessionBridge = mediaSessionBridge;
@@ -77,6 +80,12 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
         {
             this.mediaSessionBridge.SessionChanged += OnMediaSessionChanged;
             RefreshMediaSnapshot();
+        }
+
+        if (this.prayerTimesService is not null)
+        {
+            this.prayerTimesService.SettingsChanged += OnPrayerSettingsChanged;
+            RefreshPrayerSnapshot();
         }
     }
 
@@ -184,6 +193,10 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private int quickLinksCount;
+
+    // Ana sayfadaki Ezan Vakitleri modül kartının canlı özet metni. // Live summary text for the Prayer Times card on Home.
+    [ObservableProperty]
+    private string prayerLiveStatus = "Vakitler hazır";
 
     [ObservableProperty]
     private bool isGoogleConnected;
@@ -434,6 +447,7 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
                 WaterIntakeMl ?? 0,
                 WaterTargetMl ?? SomniaDefaults.InitialWaterTargetMl);
 
+            RefreshPrayerSnapshot();
             RebuildActiveModuleCards();
             RefreshMediaSnapshot();
         }
@@ -608,6 +622,11 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
             mediaSessionBridge.SessionChanged -= OnMediaSessionChanged;
             mediaSessionBridge.Dispose();
         }
+
+        if (prayerTimesService is not null)
+        {
+            prayerTimesService.SettingsChanged -= OnPrayerSettingsChanged;
+        }
     }
 
     private static bool CanOpenModule(string moduleId) =>
@@ -660,8 +679,45 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
             "quicklinks" => QuickLinksCount > 0
                 ? $"{QuickLinksCount} kısayol hazır"
                 : "Kısayol eklemeye hazır",
+            "prayer" => PrayerLiveStatus,
             _ => "Aktif"
         };
+
+    private void OnPrayerSettingsChanged()
+    {
+        if (Application.Current?.Dispatcher is { } dispatcher)
+        {
+            dispatcher.InvokeAsync(() =>
+            {
+                RefreshPrayerSnapshot();
+                RebuildActiveModuleCards();
+            });
+        }
+        else
+        {
+            RefreshPrayerSnapshot();
+            RebuildActiveModuleCards();
+        }
+    }
+
+    private void RefreshPrayerSnapshot()
+    {
+        if (prayerTimesService is null)
+        {
+            PrayerLiveStatus = "Ezan vakitlerini görüntüle";
+            return;
+        }
+
+        try
+        {
+            PrayerTimesSnapshot snapshot = prayerTimesService.GetSnapshot(clock());
+            PrayerLiveStatus = $"{snapshot.NextPrayer.DisplayName} {snapshot.NextPrayer.FormattedTime} • {snapshot.CompactRemainingText}";
+        }
+        catch
+        {
+            PrayerLiveStatus = "Ezan vakitlerini görüntüle";
+        }
+    }
 
     private void OnMediaSessionChanged()
     {

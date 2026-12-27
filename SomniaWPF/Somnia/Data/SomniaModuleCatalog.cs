@@ -24,6 +24,7 @@ public static class SomniaModuleCatalog
         new("calendar", "Takvim", "Etkinliklerinizi ve haftalık rutinlerinizi planlayın; Google Calendar ile senkronize edin.", "Planlama", "CalendarLtr24", SomniaPageKey.Calendar, true, 2),
         new("finance", "Finans", "Gelir, gider ve aylık bütçe limitlerinizi ₺ cinsinden takip edin.", "Kişisel Yaşam", "WalletCreditCard24", SomniaPageKey.Finance, true, 3),
         new("water", "Su Takibi", "Günlük su tüketiminizi, hedefinizi ve ardışık seri performansınızı izleyin.", "Sağlık", "Drop24", SomniaPageKey.Water, true, 4),
+        new("prayer", "Ezan Vakitleri", "81 il için Diyanet uyumlu günlük namaz vakitleri, canlı geri sayım ve görev çubuğu göstergesi.", "Kişisel Yaşam", "WeatherMoon24", SomniaPageKey.PrayerTimes, true, 5),
         new("focus", "Odak / Pomodoro", "Pomodoro zamanlayıcısı ile derin çalışma seansları yürütün ve günlük odak sürenizi kaydedin.", "Üretkenlik", "Timer24", SomniaPageKey.Focus, false, null),
         new("habits", "Alışkanlık Takibi", "Günlük alışkanlıklarınızı işaretleyin, 7 günlük ritminizi ve seri rekorunuzu takip edin.", "Sağlık", "CheckmarkStarburst24", SomniaPageKey.Habits, false, null),
         new("quicklinks", "Hızlı Komutlar", "Sık kullandığınız klasör, uygulama ve web bağlantılarını tek tıkla başlatın.", "Araçlar", "Flash24", SomniaPageKey.QuickLinks, false, null)

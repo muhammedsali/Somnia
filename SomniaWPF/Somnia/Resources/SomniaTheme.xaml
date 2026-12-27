@@ -26,6 +26,10 @@
     <SolidColorBrush x:Key="SomniaAccentQuickLinksBrush" Color="#FB923C" />
     <SolidColorBrush x:Key="SomniaAccentQuickLinksTintBrush" Color="#24FB923C" />
 
+    <!-- Ezan Vakitleri modülü vurgu renk tokenları. // Semantic accent tokens for the Prayer Times module. -->
+    <SolidColorBrush x:Key="SomniaAccentPrayerBrush" Color="#2DD4BF" />
+    <SolidColorBrush x:Key="SomniaAccentPrayerTintBrush" Color="#242DD4BF" />
+
     <SolidColorBrush x:Key="SomniaAccentGoogleBrush" Color="#60A5FA" />
     <SolidColorBrush x:Key="SomniaAccentGoogleTintBrush" Color="#2460A5FA" />
 

@@ -474,6 +474,41 @@ public partial class UserSettings : ObservableObject
     [ObservableProperty]
     public partial bool LegacyTaskbarWidthEnabled { get; set; }
 
+    // Ezan vakitleri seçili şehir anahtarı (varsayılan: istanbul). // Selected prayer times city key (default: istanbul).
+    [ObservableProperty]
+    public partial string PrayerCityKey { get; set; }
+
+    // Görev çubuğunda sol altta ezan vakti geri sayımını gösterme ayarı. // Whether to display next prayer countdown on the taskbar widget.
+    [ObservableProperty]
+    public partial bool TaskbarPrayerTimeEnabled { get; set; }
+
+    // Ezan vakti yaklaşırken masaüstü bildirimi gönderme ayarı. // Whether to display desktop toast notifications before prayer times.
+    [ObservableProperty]
+    public partial bool PrayerNotificationsEnabled { get; set; }
+
+    // Ezan vaktinden kaç dakika önce bildirim gönderileceği. // Lead time in minutes before a prayer time to send a toast notification.
+    [ObservableProperty]
+    public partial int PrayerNotifyMinutesBefore { get; set; }
+
+    // Her vakit için dakika bazlı temkin/ince ayar sapmaları. // Per-prayer minute calibration offsets.
+    [ObservableProperty]
+    public partial int PrayerFajrOffsetMinutes { get; set; }
+
+    [ObservableProperty]
+    public partial int PrayerSunriseOffsetMinutes { get; set; }
+
+    [ObservableProperty]
+    public partial int PrayerDhuhrOffsetMinutes { get; set; }
+
+    [ObservableProperty]
+    public partial int PrayerAsrOffsetMinutes { get; set; }
+
+    [ObservableProperty]
+    public partial int PrayerMaghribOffsetMinutes { get; set; }
+
+    [ObservableProperty]
+    public partial int PrayerIshaOffsetMinutes { get; set; }
+
     [XmlIgnore]
     private bool _initializing = true;
 
@@ -541,6 +576,16 @@ public partial class UserSettings : ObservableObject
         AcrylicBlurOpacity = 175;
         UseAlbumArtAsAccentColor = false;
         LegacyTaskbarWidthEnabled = false;
+        PrayerCityKey = "istanbul";
+        TaskbarPrayerTimeEnabled = true;
+        PrayerNotificationsEnabled = true;
+        PrayerNotifyMinutesBefore = 10;
+        PrayerFajrOffsetMinutes = 0;
+        PrayerSunriseOffsetMinutes = 0;
+        PrayerDhuhrOffsetMinutes = 0;
+        PrayerAsrOffsetMinutes = 0;
+        PrayerMaghribOffsetMinutes = 0;
+        PrayerIshaOffsetMinutes = 0;
         AllowedApps = [];
         BlockedApps = [];
 
@@ -730,10 +775,30 @@ public partial class UserSettings : ObservableObject
         UpdateTaskbar();
     }
 
+    // Görev çubuğunda ezan vakti görünürlüğü değiştiğinde widget ve bildirim dinleyicilerini anlık günceller.
+    // Updates taskbar widget and prayer subscribers immediately when taskbar prayer display is toggled.
+    partial void OnTaskbarPrayerTimeEnabledChanged(bool oldValue, bool newValue)
+    {
+        if (oldValue == newValue || _initializing) return;
+        SomniaWPF.Somnia.Services.PrayerTimesService.Shared.NotifySettingsChanged();
+        UpdateTaskbar();
+    }
+
+    // Seçili şehir değiştiğinde görev çubuğu ezan vakti göstergesini anında yeniler.
+    // Refreshes the taskbar prayer display immediately when the selected city changes.
+    partial void OnPrayerCityKeyChanged(string oldValue, string newValue)
+    {
+        if (oldValue == newValue || _initializing) return;
+        SomniaWPF.Somnia.Services.PrayerTimesService.Shared.NotifySettingsChanged();
+        UpdateTaskbar();
+    }
+
     private void UpdateTaskbar()
     {
-        MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
-        mainWindow.UpdateTaskbar();
+        if (Application.Current?.MainWindow is MainWindow mainWindow)
+        {
+            mainWindow.UpdateTaskbar();
+        }
     }
 
     partial void OnTaskbarWidgetScrollingEnabledChanged(bool oldValue, bool newValue)

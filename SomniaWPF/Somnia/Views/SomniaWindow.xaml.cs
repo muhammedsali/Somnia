@@ -25,6 +25,7 @@ public partial class SomniaWindow : FluentWindow
 
     private static SomniaWindow? instance;
     private SomniaRuntime? runtime;
+    private SomniaPageKey? pendingNavigationPage;
 
     public SomniaWindow()
     {
@@ -64,7 +65,9 @@ public partial class SomniaWindow : FluentWindow
                         runtime.QuickLinksService,
                         runtime.GoogleAuthService,
                         runtime.GoogleSyncCoordinator,
-                        new SomniaMediaBridge());
+                        new SomniaMediaBridge(),
+                        clock: null,
+                        prayerTimesService: runtime.PrayerTimesService);
                     orbitViewModel.NavigationRequested += NavigateToPage;
                     orbitPage.DataContext = orbitViewModel;
                     await orbitViewModel.RefreshAsync();
@@ -118,6 +121,11 @@ public partial class SomniaWindow : FluentWindow
                     quickLinksPage.DataContext = quickLinksViewModel;
                     await quickLinksViewModel.LoadAsync();
                     break;
+                case PrayerTimesPage prayerTimesPage:
+                    PrayerTimesViewModel prayerTimesViewModel = new(runtime.PrayerTimesService);
+                    prayerTimesPage.DataContext = prayerTimesViewModel;
+                    prayerTimesViewModel.Refresh();
+                    break;
                 case LocalDataPage localDataPage:
                     LocalDataViewModel localDataVm =
                         ((SomniaShellViewModel)DataContext).LocalDataViewModel
@@ -157,6 +165,41 @@ public partial class SomniaWindow : FluentWindow
             instance = new SomniaWindow();
             instance.Closed += (_, _) => instance = null;
             instance.Show();
+        }
+
+        if (instance.WindowState == WindowState.Minimized)
+        {
+            instance.WindowState = WindowState.Normal;
+        }
+
+        instance.Activate();
+        instance.Focus();
+    }
+
+    // Pencereyi açar/öne getirir ve doğrudan belirtilen Somnia sayfasına yönlendirir (ör. Görev Çubuğu ezan vakti tıklaması).
+    // Opens/focuses the window and navigates directly to the requested Somnia page (e.g. clicking taskbar prayer badge).
+    public static void ShowAndNavigate(SomniaPageKey pageKey)
+    {
+        Dispatcher dispatcher = Application.Current.Dispatcher;
+        if (!dispatcher.CheckAccess())
+        {
+            dispatcher.Invoke(() => ShowAndNavigate(pageKey));
+            return;
+        }
+
+        if (instance is null)
+        {
+            instance = new SomniaWindow { pendingNavigationPage = pageKey };
+            instance.Closed += (_, _) => instance = null;
+            instance.Show();
+        }
+        else if (instance.runtime is not null)
+        {
+            instance.NavigateToPage(pageKey);
+        }
+        else
+        {
+            instance.pendingNavigationPage = pageKey;
         }
 
         if (instance.WindowState == WindowState.Minimized)
@@ -396,7 +439,15 @@ public partial class SomniaWindow : FluentWindow
         UpdateQuickThemeButton(ThemeManager.CurrentMode);
         ((SomniaShellViewModel)DataContext).AttachRuntime(runtime);
         await SyncNavigationMenuVisibilityAsync();
-        RootNavigation.Navigate(typeof(OrbitPage));
+        if (pendingNavigationPage is { } requestedPage)
+        {
+            pendingNavigationPage = null;
+            RootNavigation.Navigate(GetPageType(requestedPage));
+        }
+        else
+        {
+            RootNavigation.Navigate(typeof(OrbitPage));
+        }
     }
 
     private void SomniaWindow_Closed(object? sender, EventArgs e)
@@ -432,6 +483,7 @@ public partial class SomniaWindow : FluentWindow
         NavCalendarItem.Visibility = installed.Contains("calendar") ? Visibility.Visible : Visibility.Collapsed;
         NavFinanceItem.Visibility = installed.Contains("finance") ? Visibility.Visible : Visibility.Collapsed;
         NavWaterItem.Visibility = installed.Contains("water") ? Visibility.Visible : Visibility.Collapsed;
+        NavPrayerItem.Visibility = installed.Contains("prayer") ? Visibility.Visible : Visibility.Collapsed;
         NavFocusItem.Visibility = installed.Contains("focus") ? Visibility.Visible : Visibility.Collapsed;
         NavHabitsItem.Visibility = installed.Contains("habits") ? Visibility.Visible : Visibility.Collapsed;
         NavQuickLinksItem.Visibility = installed.Contains("quicklinks") ? Visibility.Visible : Visibility.Collapsed;
@@ -450,6 +502,7 @@ public partial class SomniaWindow : FluentWindow
             SomniaPageKey.Focus => typeof(FocusPage),
             SomniaPageKey.Habits => typeof(HabitsPage),
             SomniaPageKey.QuickLinks => typeof(QuickLinksPage),
+            SomniaPageKey.PrayerTimes => typeof(PrayerTimesPage),
             SomniaPageKey.LocalData => typeof(LocalDataPage),
             _ => throw new ArgumentOutOfRangeException(nameof(pageKey), pageKey, null)
         };

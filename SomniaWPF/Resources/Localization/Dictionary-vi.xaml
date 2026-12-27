@@ -394,4 +394,5 @@ Lưu ý: Vì đây là một dự án mã nguồn mở, các tính năng này c�
 <system:String x:Key="SomniaOrbitCalendarNavigation">Mở lịch</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">Liên kết nhanh</system:String>
+    <system:String x:Key="SomniaModulePrayer">Giờ cầu nguyện</system:String>
 </ResourceDictionary>

@@ -22,15 +22,15 @@ public sealed class ModuleCatalogViewModelTests
         ModuleCatalogViewModel viewModel = new(service);
 
         await viewModel.LoadAsync();
-        Assert.Equal(8, viewModel.TotalCount);
-        Assert.Equal(5, viewModel.InstalledCount);
+        Assert.Equal(9, viewModel.TotalCount);
+        Assert.Equal(6, viewModel.InstalledCount);
         Assert.All(viewModel.Modules, module => Assert.True(module.IsAvailable));
 
         // Yeni bir yerli modül (focus) kur. // Install a new native module (focus).
         Assert.True(viewModel.InstallModuleCommand.CanExecute("focus"));
         await viewModel.InstallModuleCommand.ExecuteAsync("focus");
 
-        Assert.Equal(6, viewModel.InstalledCount);
+        Assert.Equal(7, viewModel.InstalledCount);
         Assert.True(viewModel.UninstallModuleCommand.CanExecute("focus"));
         Assert.True(viewModel.OpenModuleCommand.CanExecute("focus"));
 
@@ -42,7 +42,7 @@ public sealed class ModuleCatalogViewModelTests
 
         // Kaldır butonuna basıldığında SQLite'tan devre dışı bırak. // Verify Uninstall persists in SQLite.
         await viewModel.UninstallModuleCommand.ExecuteAsync("notes");
-        Assert.Equal(5, viewModel.InstalledCount);
+        Assert.Equal(6, viewModel.InstalledCount);
 
         using SomniaDbContext reopened = SomniaDatabase.CreateFactory(workspace.DatabasePath).CreateDbContext();
         var notesEntity = await reopened.OrbitModules.SingleAsync(module => module.Id == "notes");

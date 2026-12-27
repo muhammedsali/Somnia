@@ -33,6 +33,12 @@ internal static class Notifications
                         // Opening settings automatically opens the changelog for new versions.
                         Application.Current.Dispatcher.Invoke(() => SomniaWPF.SettingsWindow.ShowInstance());
                         break;
+                    case "openPrayerTimes":
+                        // Ezan vakti bildirimine tıklandığında Somnia'yı doğrudan Ezan Vakitleri sayfasında açar.
+                        // Opens Somnia directly to the Prayer Times page when clicking a prayer notification.
+                        Application.Current.Dispatcher.Invoke(() =>
+                            SomniaWPF.Somnia.Views.SomniaWindow.ShowAndNavigate(SomniaWPF.Somnia.Contracts.SomniaPageKey.PrayerTimes));
+                        break;
                 }
             }
         }

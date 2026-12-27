@@ -401,4 +401,5 @@ Nota: Como um projeto de código aberto, esses recursos também estão disponív
 <system:String x:Key="SomniaOrbitCalendarNavigation">Abrir calendário</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">Atalhos Rápidos</system:String>
+    <system:String x:Key="SomniaModulePrayer">Horários de Oração</system:String>
 </ResourceDictionary>

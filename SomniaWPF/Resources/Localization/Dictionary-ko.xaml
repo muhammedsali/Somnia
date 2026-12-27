@@ -394,4 +394,5 @@
 <system:String x:Key="SomniaOrbitCalendarNavigation">캘린더 열기</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
     <system:String x:Key="SomniaModuleQuickLinks">빠른 링크</system:String>
+    <system:String x:Key="SomniaModulePrayer">기도 시간</system:String>
 </ResourceDictionary>
