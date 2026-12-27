@@ -1,4 +1,4 @@
-# Somnia Windows Kurulum Betiği (Kullanıcı Kapsamlı Standart Kurulum)
+﻿# Somnia Windows Kurulum Betiği (Kullanıcı Kapsamlı Standart Kurulum)
 # Somnia Windows Installer Script (Standard Per-User Desktop Installation)
 
 param(
@@ -60,9 +60,16 @@ if ($running) {
 # 3. Uygulama dosyalarını %LOCALAPPDATA%\Programs\Somnia içine kopyala. // Copy binaries to standard user Programs directory.
 Write-Host "[3/5] Program dosyaları kuruluyor: $installDir" -ForegroundColor Yellow
 New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+# Eski sürümden kalan eski tepsi ikonu klasörlerini ve eski .ico önbellek kopyalarını temizle.
+# Remove legacy tray icon folders and stale icon copies from previous builds.
+Remove-Item -Path (Join-Path $installDir "Resources\TrayIcons") -Recurse -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path $installDir -Filter "SomniaLogo*.ico" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 Copy-Item -Path (Join-Path $publishDir "*") -Destination $installDir -Recurse -Force
+$iconVersionSuffix = (Get-FileHash -Path $iconSource -Algorithm SHA256).Hash.Substring(0, 8).ToLowerInvariant()
+$versionedInstalledIcon = Join-Path $installDir "SomniaLogo-$iconVersionSuffix.ico"
 if (Test-Path $iconSource) {
     Copy-Item -Path $iconSource -Destination $installedIcon -Force
+    Copy-Item -Path $iconSource -Destination $versionedInstalledIcon -Force
 }
 if (Test-Path $uninstallScriptSource) {
     Copy-Item -Path $uninstallScriptSource -Destination $installedUninstallScript -Force
@@ -73,11 +80,19 @@ Write-Host "[4/5] Başlat Menüsü ve Masaüstü kısayolları oluşturuluyor...
 $wshShell = New-Object -ComObject WScript.Shell
 
 function New-SomniaShortcut([string]$shortcutPath) {
+    if (Test-Path $shortcutPath) {
+        Remove-Item -Path $shortcutPath -Force -ErrorAction SilentlyContinue
+    }
     $shortcut = $wshShell.CreateShortcut($shortcutPath)
     $shortcut.TargetPath = $installedExe
     $shortcut.WorkingDirectory = $installDir
-    $shortcut.Description = "Somnia Kişisel Komuta Merkezi"
-    if (Test-Path $installedIcon) {
+    $shortcut.Description = "Somnia"
+    # İçerik hash'li ikon yolu kullanarak Windows Explorer simge önbelleğinin eski ikonu göstermesini engelle.
+    # Use a content-hashed icon filename so Windows Explorer immediately displays the new icon without stale cache.
+    if (Test-Path $versionedInstalledIcon) {
+        $shortcut.IconLocation = "$versionedInstalledIcon,0"
+    }
+    elseif (Test-Path $installedIcon) {
         $shortcut.IconLocation = "$installedIcon,0"
     }
     $shortcut.Save()
@@ -98,7 +113,7 @@ Set-ItemProperty -Path $uninstallRegPath -Name "DisplayName" -Value "Somnia"
 Set-ItemProperty -Path $uninstallRegPath -Name "DisplayVersion" -Value "2.0.0"
 Set-ItemProperty -Path $uninstallRegPath -Name "Publisher" -Value "Muhammed Sali"
 Set-ItemProperty -Path $uninstallRegPath -Name "InstallLocation" -Value $installDir
-Set-ItemProperty -Path $uninstallRegPath -Name "DisplayIcon" -Value $installedIcon
+Set-ItemProperty -Path $uninstallRegPath -Name "DisplayIcon" -Value $(if (Test-Path $versionedInstalledIcon) { $versionedInstalledIcon } else { $installedIcon })
 Set-ItemProperty -Path $uninstallRegPath -Name "InstallDate" -Value (Get-Date -Format "yyyyMMdd")
 Set-ItemProperty -Path $uninstallRegPath -Name "EstimatedSize" -Value $installSizeKb -Type DWord
 Set-ItemProperty -Path $uninstallRegPath -Name "NoModify" -Value 1 -Type DWord
@@ -127,6 +142,27 @@ if (-not $DisableAutoStart) {
 }
 else {
     Remove-ItemProperty -Path $runRegPath -Name "Somnia" -ErrorAction SilentlyContinue
+}
+
+# Windows Kabuğu simge önbelleğini yenile (Masaüstü ve Başlat Menüsü ikonunu anında günceller).
+# Notify Windows Shell to refresh desktop and Start Menu icon caches immediately.
+try {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class ShellIconRefresh {
+    [DllImport("shell32.dll")]
+    public static extern void SHChangeNotify(int wEventId, int uFlags, IntPtr dwItem1, IntPtr dwItem2);
+}
+"@ -ErrorAction SilentlyContinue
+    [ShellIconRefresh]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
+    $ie4uinit = Join-Path $env:SystemRoot "System32\ie4uinit.exe"
+    if (Test-Path $ie4uinit) {
+        Start-Process -FilePath $ie4uinit -ArgumentList "-show" -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue
+    }
+}
+catch {
+    # Önbellek yenileme isteğe bağlıdır; kurulumu engellemesin. // Icon cache refresh is best-effort.
 }
 
 Write-Host ""

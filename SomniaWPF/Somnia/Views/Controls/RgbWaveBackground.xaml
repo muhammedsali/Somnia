@@ -1,0 +1,65 @@
+<UserControl
+    x:Class="SomniaWPF.Somnia.Views.Controls.RgbWaveBackground"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsHitTestVisible="False"
+    SnapsToDevicePixels="True"
+    Loaded="RgbWaveBackground_Loaded"
+    Unloaded="RgbWaveBackground_Unloaded">
+    <!-- Tüm pencereyi kaplayan tema arka planı: Siyah, Beyaz veya Hareketli RGB Dalga. -->
+    <!-- Full-window theme backdrop supporting Dark (Black), Light (White), and Animated RGB Wave modes. -->
+    <Grid x:Name="RootBackdropGrid">
+        <!-- 1. Temel zemin rengi (RGB Dalga ve Siyah için derin siyah, Beyaz için açık beyaz). -->
+        <!-- 1. Base surface fill (deep black for RGB Wave/Dark, clean white for Light). -->
+        <Border x:Name="BaseLayer">
+            <Border.Background>
+                <LinearGradientBrush x:Name="BaseGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop x:Name="BaseStop0" Color="#080B12" Offset="0.0" />
+                    <GradientStop x:Name="BaseStop1" Color="#0D111C" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- 2. RGB Klavye Dalga Katmanı (Sürekli akan 5 duraklı çapraz spektrum). -->
+        <!-- 2. RGB Keyboard Wave Layer (continuously flowing 5-stop diagonal spectrum). -->
+        <Border x:Name="WaveLayer" Visibility="Visible">
+            <Border.Background>
+                <LinearGradientBrush x:Name="WaveGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop x:Name="WaveStop0" Color="#5438BDF8" Offset="0.0" />
+                    <GradientStop x:Name="WaveStop1" Color="#426366F1" Offset="0.25" />
+                    <GradientStop x:Name="WaveStop2" Color="#3AA855F7" Offset="0.50" />
+                    <GradientStop x:Name="WaveStop3" Color="#42EC4899" Offset="0.75" />
+                    <GradientStop x:Name="WaveStop4" Color="#5014B8A6" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- 3. Birincil hareketli aurora ışık dalgası (sol-üstten akan canlı parıltı). -->
+        <!-- 3. Primary animated aurora wave glow flowing across the top-left region. -->
+        <Border x:Name="PrimaryGlowLayer" Visibility="Visible">
+            <Border.Background>
+                <RadialGradientBrush x:Name="PrimaryGlowBrush" Center="0.28,0.24" GradientOrigin="0.28,0.24" RadiusX="0.68" RadiusY="0.64">
+                    <GradientStop x:Name="PrimaryGlowStop0" Color="#6C38BDF8" Offset="0.0" />
+                    <GradientStop x:Name="PrimaryGlowStop1" Color="#246366F1" Offset="0.48" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- 4. İkincil hareketli aurora ışık dalgası (sağ-alttan ters fazlı akan parıltı). -->
+        <!-- 4. Secondary counter-phase aurora wave glow flowing across the bottom-right region. -->
+        <Border x:Name="SecondaryGlowLayer" Visibility="Visible">
+            <Border.Background>
+                <RadialGradientBrush x:Name="SecondaryGlowBrush" Center="0.72,0.74" GradientOrigin="0.72,0.74" RadiusX="0.66" RadiusY="0.62">
+                    <GradientStop x:Name="SecondaryGlowStop0" Color="#60EC4899" Offset="0.0" />
+                    <GradientStop x:Name="SecondaryGlowStop1" Color="#1F14B8A6" Offset="0.50" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </RadialGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- 5. Okunabilirlik dengeleyici çok hafif koyu cam tülü (yalnızca RGB Dalga modunda aktif). -->
+        <!-- 5. Subtle contrast-balancing dark veil (active only in RGB Wave mode for crisp text legibility). -->
+        <Border x:Name="ContrastVeilLayer" Background="#4D070A12" Visibility="Visible" />
+    </Grid>
+</UserControl>

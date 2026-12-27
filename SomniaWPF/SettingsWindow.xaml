@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:SomniaWPF"
     xmlns:pages="clr-namespace:SomniaWPF.Pages"
+    xmlns:somniaControls="clr-namespace:SomniaWPF.Somnia.Views.Controls"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     mc:Ignorable="d"
     Height="700" MinHeight="300" MinWidth="750" Width="900"
@@ -19,7 +20,8 @@
     ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
     ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     ExtendsContentIntoTitleBar="True"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
+    Background="Transparent"
     Loaded="SettingsWindow_Loaded"
     PreviewMouseDown="FluentWindow_PreviewMouseDown">
 
@@ -28,12 +30,13 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <somniaControls:RgbWaveBackground Grid.RowSpan="2" Panel.ZIndex="0" />
 
 		<ui:TitleBar
             x:Name="TitleBar"
             Title="Somnia"
             Grid.Row="0"
-            Panel.ZIndex="1"
+            Panel.ZIndex="2"
 			HorizontalContentAlignment="Center"
 			VerticalContentAlignment="Center">
 			<ui:TitleBar.Icon>
@@ -69,6 +72,8 @@
 
 		<ui:NavigationView x:Name="RootNavigation"
                            Grid.Row="1"
+                           Panel.ZIndex="1"
+                           Background="Transparent"
                            PaneDisplayMode="Left"
                            TransitionDuration="300"
                            IsPaneToggleVisible="true"

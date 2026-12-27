@@ -19,7 +19,7 @@ public static class LocalizationManager
     // check https://simplelocalize.io/data/locales/ for additional language info
     private static readonly Dictionary<string, string> _supportedLanguages = new()
     {
-        { "System", "system" },
+        { "Sistem (Otomatik)", "system" },
         { "English", "en-US" },
         { "العربية", "ar" },                // Arabic
         { "català", "ca" },                 // Catalan

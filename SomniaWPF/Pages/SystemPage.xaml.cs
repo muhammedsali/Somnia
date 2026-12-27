@@ -3,6 +3,7 @@
 
 using SomniaWPF.Classes.Settings;
 using SomniaWPF.Classes.Utils;
+using SomniaWPF.Somnia.Views;
 using Microsoft.Win32;
 using NLog;
 using System.Diagnostics;
@@ -13,9 +14,12 @@ using MessageBox = Wpf.Ui.Controls.MessageBox;
 
 namespace SomniaWPF.Pages;
 
+// Sistem ayarları sayfasının etkileşim ve yedekleme mantığı.
+// Code-behind for System settings page interactions, startup registration, and backup/restore.
 public partial class SystemPage : Page
 {
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
     public SystemPage()
     {
         InitializeComponent();
@@ -32,10 +36,14 @@ public partial class SystemPage : Page
     {
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
-            if (key == null) return;
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+            if (key == null)
+            {
+                return;
+            }
+
             const string appName = "Somnia";
-            var executablePath = Environment.ProcessPath;
+            string? executablePath = Environment.ProcessPath;
 
             if (enable)
             {
@@ -47,24 +55,21 @@ public partial class SystemPage : Page
                 }
                 else
                 {
-                    throw new FileNotFoundException("Application executable not found");
+                    throw new FileNotFoundException("Uygulama çalıştırılabilir dosyası bulunamadı.");
                 }
             }
-            else
+            else if (key.GetValue(appName) != null)
             {
-                if (key.GetValue(appName) != null)
-                {
-                    key.DeleteValue(appName, false);
-                }
+                key.DeleteValue(appName, false);
             }
         }
         catch (Exception ex)
         {
             MessageBox messageBox = new()
             {
-                Title = "Error",
-                Content = $"Failed to set startup: {ex.Message}",
-                CloseButtonText = "OK",
+                Title = FindText("DialogErrorTitle", "Hata"),
+                Content = $"{FindText("StartupSetFailedPrefix", "Başlangıç ayarı yapılamadı:")} {ex.Message}",
+                CloseButtonText = FindText("DialogOkButton", "Tamam"),
             };
 
             _ = messageBox.ShowDialogAsync();
@@ -79,17 +84,22 @@ public partial class SystemPage : Page
 
     private void ToggleSwitch_Click(object sender, RoutedEventArgs e)
     {
-        bool isChecked = (bool)NIconHideSwitch.IsChecked;
+        bool isHidden = NIconHideSwitch.IsChecked ?? false;
 
-        MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
-
-        if (!isChecked)
+        if (Application.Current.MainWindow is not MainWindow mainWindow)
         {
+            return;
+        }
+
+        if (!isHidden)
+        {
+            mainWindow.nIcon.Visibility = Visibility.Visible;
             mainWindow.nIcon.Register();
         }
         else
         {
             mainWindow.nIcon.Unregister();
+            mainWindow.nIcon.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -101,111 +111,123 @@ public partial class SystemPage : Page
             value => SettingsManager.Current.FlyoutSelectedMonitor = value);
     }
 
-
-    private async void ExportButton_Click(object sender, System.Windows.RoutedEventArgs e)
+    private void ExportButton_Click(object sender, RoutedEventArgs e)
     {
-        var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+        SaveFileDialog saveFileDialog = new()
         {
-            FileName = $"Somnia_Settings_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}",
+            FileName = $"Somnia_Ayarlar_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}",
             DefaultExt = ".xml",
-            Filter = "XML Files (*.xml)|*.xml|All Files (*.*)|*.*"
+            Filter = FindText("XmlFileFilter", "XML Dosyaları (*.xml)|*.xml|Tüm Dosyalar (*.*)|*.*")
         };
 
-        if (saveFileDialog.ShowDialog() == true)
+        if (saveFileDialog.ShowDialog() != true)
         {
-            try
-            {
-                SettingsManager.SaveSettings(saveFileDialog.FileName);
-
-                Wpf.Ui.Controls.MessageBox messageBox = new()
-                {
-                    Title = Application.Current.FindResource("ExportSuccessful").ToString(),
-                    Content = Application.Current.FindResource("SettingsExportedSuccessfully").ToString(),
-                    CloseButtonText = "OK",
-                };
-
-                _ = messageBox.ShowDialogAsync();
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex, "Error exporting settings");
-
-                Wpf.Ui.Controls.MessageBox messageBox = new()
-                {
-                    Title = Application.Current.FindResource("ExportFailed").ToString(),
-                    Content = Application.Current.FindResource("FailedToExportSettings").ToString(),
-                    CloseButtonText = "OK",
-                };
-
-                _ = messageBox.ShowDialogAsync();
-            }
+            return;
         }
-    }
 
-    private async void ImportButton_Click(object sender, System.Windows.RoutedEventArgs e)
-    {
-        var openFileDialog = new Microsoft.Win32.OpenFileDialog
+        try
         {
-            DefaultExt = ".xml",
-            Filter = "XML Files (*.xml)|*.xml|All Files (*.*)|*.*"
-        };
+            SettingsManager.SaveSettings(saveFileDialog.FileName);
 
-        if (openFileDialog.ShowDialog() == true)
-        {
-            Wpf.Ui.Controls.MessageBox confirmBox = new()
+            MessageBox messageBox = new()
             {
-                Title = Application.Current.FindResource("ImportSettings").ToString(),
-                Content = Application.Current.FindResource("ImportSettingsWarning").ToString(),
-                CloseButtonText = "No",
-                SecondaryButtonText = "Yes",
+                Title = FindText("ExportSuccessful", "Dışa Aktarma Başarılı"),
+                Content = FindText("SettingsExportedSuccessfully", "Ayarlar başarıyla dışa aktarıldı!"),
+                CloseButtonText = FindText("DialogOkButton", "Tamam"),
             };
 
-            var result = await confirmBox.ShowDialogAsync();
+            _ = messageBox.ShowDialogAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error exporting settings");
 
-            if (result == Wpf.Ui.Controls.MessageBoxResult.Secondary)
+            MessageBox messageBox = new()
             {
-                try
-                {
-                    SettingsManager.RestoreSettings(openFileDialog.FileName);
-                    SettingsManager.SaveSettings();
+                Title = FindText("ExportFailed", "Dışa Aktarma Başarısız"),
+                Content = FindText("FailedToExportSettings", "Ayarlar dışa aktarılamadı."),
+                CloseButtonText = FindText("DialogOkButton", "Tamam"),
+            };
 
-                    Wpf.Ui.Controls.MessageBox messageBox = new()
-                    {
-                        Title = Application.Current.FindResource("ImportSuccessful").ToString(),
-                        Content = Application.Current.FindResource("SettingsImportedSuccessfully").ToString(),
-                        CloseButtonText = "OK",
-                    };
-
-                    _ = messageBox.ShowDialogAsync();
-
-                    // Restart the application
-                    Application.Current.Shutdown();
-                    System.Diagnostics.Process.Start(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex, "Error importing settings");
-
-                    Wpf.Ui.Controls.MessageBox messageBox = new()
-                    {
-                        Title = Application.Current.FindResource("ImportFailed").ToString(),
-                        Content = Application.Current.FindResource("FailedToImportSettings").ToString(),
-                        CloseButtonText = "OK",
-                    };
-
-                    _ = messageBox.ShowDialogAsync();
-                }
-            }
+            _ = messageBox.ShowDialogAsync();
         }
     }
 
-    private void AppFiltering_Click(object sender, System.Windows.RoutedEventArgs e)
+    private async void ImportButton_Click(object sender, RoutedEventArgs e)
     {
-        SettingsWindow.NavigateToPage(typeof(AppFilteringPage));
+        OpenFileDialog openFileDialog = new()
+        {
+            DefaultExt = ".xml",
+            Filter = FindText("XmlFileFilter", "XML Dosyaları (*.xml)|*.xml|Tüm Dosyalar (*.*)|*.*")
+        };
+
+        if (openFileDialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        MessageBox confirmBox = new()
+        {
+            Title = FindText("ImportSettings", "Ayarları İçe Aktar"),
+            Content = FindText("ImportSettingsWarning", "Bu işlem mevcut tüm ayarlarınızı değiştirecektir. Devam etmek istiyor musunuz?"),
+            CloseButtonText = FindText("DialogNoButton", "Hayır"),
+            SecondaryButtonText = FindText("DialogYesButton", "Evet"),
+        };
+
+        Wpf.Ui.Controls.MessageBoxResult result = await confirmBox.ShowDialogAsync();
+        if (result != Wpf.Ui.Controls.MessageBoxResult.Secondary)
+        {
+            return;
+        }
+
+        try
+        {
+            SettingsManager.RestoreSettings(openFileDialog.FileName);
+            SettingsManager.SaveSettings();
+
+            MessageBox messageBox = new()
+            {
+                Title = FindText("ImportSuccessful", "İçe Aktarma Başarılı"),
+                Content = FindText("SettingsImportedSuccessfully", "Ayarlar başarıyla içe aktarıldı!"),
+                CloseButtonText = FindText("DialogOkButton", "Tamam"),
+            };
+
+            _ = messageBox.ShowDialogAsync();
+
+            // Değişiklikleri uygulamak için uygulamayı yeniden başlat.
+            // Restart the application to apply imported settings cleanly.
+            string? processPath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+            Application.Current.Shutdown();
+            if (!string.IsNullOrWhiteSpace(processPath))
+            {
+                Process.Start(processPath);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex, "Error importing settings");
+
+            MessageBox messageBox = new()
+            {
+                Title = FindText("ImportFailed", "İçe Aktarma Başarısız"),
+                Content = FindText("FailedToImportSettings", "Ayarlar içe aktarılamadı."),
+                CloseButtonText = FindText("DialogOkButton", "Tamam"),
+            };
+
+            _ = messageBox.ShowDialogAsync();
+        }
     }
 
-    private void Advanced_Click(object sender, System.Windows.RoutedEventArgs e)
+    private void Advanced_Click(object sender, RoutedEventArgs e)
     {
-        SettingsWindow.NavigateToPage(typeof(AdvancedPage));
+        // Somnia ana penceresi açıksa doğrudan orada aç; değilse SettingsWindow içinde aç.
+        // Navigate inside the active Somnia window when open, otherwise fall back to SettingsWindow.
+        if (!SomniaWindow.TryNavigateToSubPage(typeof(AdvancedPage)))
+        {
+            SettingsWindow.NavigateToPage(typeof(AdvancedPage));
+        }
     }
+
+    private static string FindText(string resourceKey, string fallback) =>
+        Application.Current.TryFindResource(resourceKey)?.ToString() ?? fallback;
 }

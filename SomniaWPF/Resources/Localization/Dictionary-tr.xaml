@@ -21,22 +21,23 @@
     <system:String x:Key="TextBlockText1">Medya Penceresini Etkinleştir</system:String>
     <system:String x:Key="TextBlockText3">Bir medya tuşuna bastığınızda açılır pencereyi görüntüleyin</system:String>
     <system:String x:Key="TextBlockText2">Önceden ayarlanmış modern arka plan bulanıklığı stilleri arasından seçim yapın</system:String>
-    <system:String x:Key="BackgroundBlurOption2" xml:space="preserve"> Stil 1 (Kapak Parıltısı)</system:String>
-    <system:String x:Key="BackgroundBlurOption3" xml:space="preserve"> Stil 2 (Yükselen Parıltı)</system:String>
-    <system:String x:Key="BackgroundBlurOption4" xml:space="preserve"> Stil 3 (Bulanıklık)</system:String>
+    <system:String x:Key="BackgroundBlurOption2">Stil 1 (Kapak Parıltısı)</system:String>
+    <system:String x:Key="BackgroundBlurOption3">Stil 2 (Yükselen Parıltı)</system:String>
+    <system:String x:Key="BackgroundBlurOption4">Stil 3 (Bulanıklık)</system:String>
     <system:String x:Key="BackgroundBlurTitle">Arka Plan Bulanıklığı</system:String>
-    <system:String x:Key="AcrylicWindowTitle">Akrilik pencereler</system:String>
+    <system:String x:Key="AcrylicWindowTitle">Akrilik Açılır Pencereler</system:String>
     <system:String x:Key="AcrylicWindowDescription">Açılır pencerelere şeffaf akrilik bulanıklık efekti uygulayın</system:String>
     <system:String x:Key="CompactLayoutTitle">Kompakt Düzen</system:String>
     <system:String x:Key="CompactLayoutDescription" xml:space="preserve">Daha ince ve daha az göze çarpan düzen
 tekrar, karıştırma ve oynatıcı bilgilerini gizler</system:String>
-    <system:String x:Key="FlyoutPositionTitle">Açılır Pencere Pozisyonu</system:String>
-    <system:String x:Key="PositionBottomLeft" xml:space="preserve"> Sol Alt</system:String>
-    <system:String x:Key="PositionBottomCenter" xml:space="preserve"> Alt Orta</system:String>
-    <system:String x:Key="PositionBottomRight" xml:space="preserve"> Sağ Alt</system:String>
-    <system:String x:Key="PositionTopLeft" xml:space="preserve"> Sol Üst</system:String>
-    <system:String x:Key="PositionTopCenter" xml:space="preserve"> Üst Orta</system:String>
-    <system:String x:Key="PositionTopRight" xml:space="preserve"> Sağ Üst</system:String>
+    <system:String x:Key="FlyoutPositionTitle">Açılır Pencere Konumu</system:String>
+    <system:String x:Key="PositionDefault">Varsayılan</system:String>
+    <system:String x:Key="PositionBottomLeft">Sol Alt</system:String>
+    <system:String x:Key="PositionBottomCenter">Alt Orta</system:String>
+    <system:String x:Key="PositionBottomRight">Sağ Alt</system:String>
+    <system:String x:Key="PositionTopLeft">Sol Üst</system:String>
+    <system:String x:Key="PositionTopCenter">Üst Orta</system:String>
+    <system:String x:Key="PositionTopRight">Sağ Üst</system:String>
     <system:String x:Key="FlyoutStayDurationTitle">Açılır Pencere Kalış Süresi</system:String>
     <system:String x:Key="FlyoutStayDurationDescription">(varsayılan: 3000 ms)</system:String>
     <system:String x:Key="MillisecondsUnit">ms</system:String>
@@ -54,13 +55,13 @@ tekrar, karıştırma ve oynatıcı bilgilerini gizler</system:String>
     <system:String x:Key="PauseOtherMediaTitle">Diğer Medyaları Otomatik Olarak Duraklat</system:String>
     <system:String x:Key="PauseOtherMediaDescription">Yeni medyayı oynatırken veya ona odaklanırken, diğer aktif oturumlar otomatik olarak duraklatılır</system:String>
     <system:String x:Key="SystemSettingsTitle">Sistem</system:String>
-    <system:String x:Key="LaunchOnStartupDescription">Windows'a giriş yaptığınızda tepsiye simge durumuna küçültülmüş olarak başlat</system:String>
+    <system:String x:Key="LaunchOnStartupDescription">Windows açıldığında sistem tepsisinde arka planda sessizce başlat</system:String>
     <system:String x:Key="StartupAppsHyperlinkText">Başlangıç Uygulamaları</system:String>
-    <system:String x:Key="StartupAppsSettingsInfo">Bu ayar beklendiği gibi çalışmazsa, kontrol edin</system:String>
+    <system:String x:Key="StartupAppsSettingsInfo">Bu ayar beklendiği gibi çalışmazsa kontrol edin:</system:String>
     <system:String x:Key="TrayIconLeftClickBehaviorTitle">Tepsi Simgesi Sol Tıklama Davranışı</system:String>
     <system:String x:Key="TrayIconLeftClickBehaviorDescription">Tepsi simgesine sol tıkladığınızda gerçekleşecek eylemi seçin</system:String>
-    <system:String x:Key="TrayIconLeftClickOption2"> Medya Açılır Penceresini Göster</system:String>
-    <system:String x:Key="Win11TrayIconTitle">Windows 11 benzeri Tepsi Simgesi</system:String>
+    <system:String x:Key="TrayIconLeftClickOption2">Medya Penceresini Göster</system:String>
+    <system:String x:Key="Win11TrayIconTitle">Windows 11 Tarzı Tepsi Simgesi</system:String>
     <system:String x:Key="Win11TrayIconDescription">Windows 11 ile uyumlu bir tepsi simgesi kullanın (temayı yenilemek için değiştirin)</system:String>
     <system:String x:Key="AnimationSettingsTitle">Animasyon Ayarları</system:String>
     <system:String x:Key="AnimationSettingsDescription">Animasyonları istediğiniz gibi ayarlayın</system:String>
@@ -69,44 +70,44 @@ tekrar, karıştırma ve oynatıcı bilgilerini gizler</system:String>
     <system:String x:Key="AnimationEasingStyleTitle">Animasyon Yumuşatma Stili</system:String>
     <system:String x:Key="AnimationEasingStyleDescription">(varsayılan: Karesel)</system:String>
     <system:String x:Key="NativeExperienceInfo">Yerel Windows 11 deneyimi için ayarlar varsayılan olarak tutulmalıdır.</system:String>
-    <system:String x:Key="DisableOnFullscreenTitle">DirectX tam ekran programı algılandığında açılır pencereleri devre dışı bırak</system:String>
-    <system:String x:Key="DisableOnFullscreenDescription">Açılır pencere açıldığında, özel tam ekran modundaki DirectX oyunlarının simge durumuna küçülmesini engeller</system:String>
+    <system:String x:Key="DisableOnFullscreenTitle">DirectX tam ekran oyunu algılandığında açılır pencereleri devre dışı bırak</system:String>
+    <system:String x:Key="DisableOnFullscreenDescription">Açılır pencere açıldığında özel tam ekran modundaki DirectX oyunlarının simge durumuna küçülmesini engeller</system:String>
     <system:String x:Key="EnjoyingAppText" xml:space="preserve">Uygulamayı beğendiniz mi? GitHub'da yıldızlayın
-veya Microsoft Store'da yorum bırakın!</system:String>
-    <system:String x:Key="AppLanguageDescription" xml:space="preserve">Diliniz listede yoksa veya eksikse, varsayılan olarak İngilizce kullanılır.
-Çevirilere katkıda bulunabilirsiniz</system:String>
-    <system:String x:Key="LaunchOnStartupTitle">Başlangıçta çalıştır</system:String>
+veya geri bildirim paylaşın!</system:String>
+    <system:String x:Key="AppLanguageDescription">Uygulama arayüzünde kullanılacak dili seçin.</system:String>
+    <system:String x:Key="LaunchOnStartupTitle">Başlangıçta Çalıştır</system:String>
     <system:String x:Key="AppThemeTitle">Uygulama Teması</system:String>
-    <system:String x:Key="AppThemeDefault"> Windows Varsayılanı</system:String>
-    <system:String x:Key="AppThemeLight"> Açık</system:String>
-    <system:String x:Key="AppThemeDark"> Koyu</system:String>
-    <system:String x:Key="TrayIconLeftClickOption1"> Ayarları Aç</system:String>
+    <system:String x:Key="AppThemeDefault">RGB Dalga</system:String>
+    <system:String x:Key="AppThemeRgbWave">RGB Dalga</system:String>
+    <system:String x:Key="AppThemeLight">Beyaz</system:String>
+    <system:String x:Key="AppThemeDark">Siyah</system:String>
+    <system:String x:Key="TrayIconLeftClickOption1">Ayarları Aç</system:String>
     <system:String x:Key="AnimationSpeedOff">Kapalı</system:String>
-    <system:String x:Key="EasingLinear" xml:space="preserve"> Doğrusal</system:String>
-    <system:String x:Key="EasingSine" xml:space="preserve"> Sinüs</system:String>
-    <system:String x:Key="EasingQuadratic" xml:space="preserve"> Karesel</system:String>
-    <system:String x:Key="EasingCubic" xml:space="preserve"> Kübik</system:String>
+    <system:String x:Key="EasingLinear">Doğrusal</system:String>
+    <system:String x:Key="EasingSine">Sinüs</system:String>
+    <system:String x:Key="EasingQuadratic">Karesel</system:String>
+    <system:String x:Key="EasingCubic">Kübik</system:String>
     <system:String x:Key="GitHubRepoLink">GitHub Deposu</system:String>
     <system:String x:Key="CloseButton">Kapat</system:String>
-    <system:String x:Key="AppLanguageTitle">Uygulama dili</system:String>
+    <system:String x:Key="AppLanguageTitle">Uygulama Dili</system:String>
     <system:String x:Key="AppLanguageDescriptionLink">Weblate</system:String>
-    <system:String x:Key="BackgroundBlurOption1" xml:space="preserve"> Hiçbiri</system:String>
+    <system:String x:Key="BackgroundBlurOption1">Hiçbiri</system:String>
     <system:String x:Key="TrayIcon_SettingsOption">Ayarlar</system:String>
-    <system:String x:Key="TrayIcon_QuitOption">Somnia'tan çık</system:String>
+    <system:String x:Key="TrayIcon_QuitOption">Somnia'dan Çık</system:String>
     <system:String x:Key="TrayIcon_GitHubRepositoryOption">Depo</system:String>
     <system:String x:Key="TrayIcon_ReportBugOption">Hata bildir</system:String>
-    <system:String x:Key="TaskbarWidgetCustomizationTitle">Görev Çubuğu Widget</system:String>
-    <system:String x:Key="TaskbarWidgetDescription">Medyanıza anında erişim için Windows Görev Çubuğunuzda bulunan kompakt ve yerleşik bir widget/(pencere öğesi) . Etkin olduğunda, Medya Açılır Penceresini genişletmek için widget'a tıklayın.</system:String>
-    <system:String x:Key="TaskbarWidgetEnabledTitle">Görev Çubuğu Widget'ını Etkinleştir</system:String>
-    <system:String x:Key="TaskbarWidgetEnabledDescription">Görev çubuğunda kompakt bir medya bileşeni göster</system:String>
+    <system:String x:Key="TaskbarWidgetCustomizationTitle">Görev Çubuğu Aracı</system:String>
+    <system:String x:Key="TaskbarWidgetDescription">Medyanıza anında erişim için Windows Görev Çubuğunuzda yer alan kompakt ve yerleşik medya aracı. Etkin olduğunda Medya Penceresini genişletmek için araca tıklayın.</system:String>
+    <system:String x:Key="TaskbarWidgetEnabledTitle">Görev Çubuğu Aracını Etkinleştir</system:String>
+    <system:String x:Key="TaskbarWidgetEnabledDescription">Görev çubuğunda kompakt bir medya aracı göster</system:String>
     <system:String x:Key="TaskbarWidgetVisualIssuesWarning">Görsel sorunlar yaşıyorsanız aşağıdaki seçenekleri yapılandırın.</system:String>
-    <system:String x:Key="TaskbarWidgetPaddingTitle">Windows Widget Butonu için Otomatik Boşluk</system:String>
-    <system:String x:Key="TaskbarWidgetPaddingDescription">Windows Widget'ları etkinse bu özelliği açın</system:String>
-    <system:String x:Key="TaskbarWidgetClickableTitle">Medya Mevcut olduğunda Medya Açılır Penceresini açmak için tıklayın</system:String>
-    <system:String x:Key="TaskbarWidgetClickableDescription">Medya açılır penceresi etkinse, görev çubuğu widget'ına tıkladığınızda göster</system:String>
-    <system:String x:Key="TaskbarWidgetBackgroundBlurDescription">Görev çubuğu widgetine arka plan bulanıklaştırma efekti ekleyin</system:String>
+    <system:String x:Key="TaskbarWidgetPaddingTitle">Windows Araçlar Düğmesi için Otomatik Boşluk</system:String>
+    <system:String x:Key="TaskbarWidgetPaddingDescription">Windows Araçları etkinse bu özelliği açın</system:String>
+    <system:String x:Key="TaskbarWidgetClickableTitle">Medya mevcut olduğunda Medya Penceresini açmak için tıklayın</system:String>
+    <system:String x:Key="TaskbarWidgetClickableDescription">Medya penceresi etkinse görev çubuğu aracına tıkladığınızda göster</system:String>
+    <system:String x:Key="TaskbarWidgetBackgroundBlurDescription">Görev çubuğu aracına arka plan bulanıklaştırma efekti ekleyin</system:String>
     <system:String x:Key="TaskbarWidgetHideCompletelyTitle">Hiçbir Medya Mevcut Değilken Tamamen Gizle</system:String>
-    <system:String x:Key="TaskbarWidgetHideCompletelyDescription">Hiçbir medya mevcut olmadığında, bir medya simgesi görüntülemek yerine tüm widget'ı gizler</system:String>
+    <system:String x:Key="TaskbarWidgetHideCompletelyDescription">Hiçbir medya mevcut olmadığında medya simgesi görüntülemek yerine tüm aracı gizler</system:String>
     <system:String x:Key="PremiumFeatureDescription" xml:space="preserve">SomniaTek seferlik katkınız, Somnia'u canlı tutmam ve güncel tutmam için bana yardımcı olur. Tüm premium özelleştirme özelliklerini anında ve sonsuza kadar açar. 
 
 Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel yükleyici aracılığıyla da ücretsiz olarak kullanılabilir. Tek dezavantajı, güncellemelerin ve yüklemenin manuel olarak yapılması gerekmesidir.</system:String>
@@ -123,25 +124,25 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
     <system:String x:Key="AboutPremiumTitle">Premium Hakkında</system:String>
     <system:String x:Key="TaskbarWidgetBackgroundBlurTitle">Arka Plan Bulanıklığı</system:String>
     <system:String x:Key="PremiumFeatureTitle">Premium özellikler</system:String>
-    <system:String x:Key="TaskbarWidgetPosition">Widget Pozisyonu</system:String>
-    <system:String x:Key="SelectedMonitorTitle">Flyout Hedef Ekranı</system:String>
-    <system:String x:Key="TaskbarWidgetSelectedMonitorTitle">Widget Hedef Ekranı</system:String>
-    <system:String x:Key="TaskbarWidgetPaddingSettingsTitle">Widget Boşluk Ayarları</system:String>
-    <system:String x:Key="TaskbarWidgetPaddingSettingsDescription">Widget'ın etrafındaki boşluğu görev çubuğu stilinize uyacak şekilde ayarlayın</system:String>
+    <system:String x:Key="TaskbarWidgetPosition">Araç Konumu</system:String>
+    <system:String x:Key="SelectedMonitorTitle">Açılır Pencere Hedef Ekranı</system:String>
+    <system:String x:Key="TaskbarWidgetSelectedMonitorTitle">Araç Hedef Ekranı</system:String>
+    <system:String x:Key="TaskbarWidgetPaddingSettingsTitle">Araç Boşluk Ayarları</system:String>
+    <system:String x:Key="TaskbarWidgetPaddingSettingsDescription">Aracın etrafındaki boşluğu görev çubuğu düzeninize uyacak şekilde ayarlayın</system:String>
     <system:String x:Key="TaskbarWidgetManualPaddingTitle">Özel Boşluk</system:String>
     <system:String x:Key="TaskbarWidgetManualPaddingDescription">Ekstra boşluk ekle (varsayılan: 0px)</system:String>
-    <system:String x:Key="TaskbarWidgetControlsTitle">Widget Medya Denetimleri</system:String>
-    <system:String x:Key="TaskbarWidgetControlsDescription">Widget üzerinde medya kontrol düğmelerini göster</system:String>
-    <system:String x:Key="TaskbarWidgetAnimatedTitle">Widget Animasyonları</system:String>
-    <system:String x:Key="TaskbarWidgetAnimatedDescription">Widget için ince animasyonları etkinleştir</system:String>
-    <system:String x:Key="TrayIcon_ViewLogsOption">Logları görüntüle</system:String>
+    <system:String x:Key="TaskbarWidgetControlsTitle">Araç Medya Denetimleri</system:String>
+    <system:String x:Key="TaskbarWidgetControlsDescription">Araç üzerinde medya kontrol düğmelerini göster</system:String>
+    <system:String x:Key="TaskbarWidgetAnimatedTitle">Araç Animasyonları</system:String>
+    <system:String x:Key="TaskbarWidgetAnimatedDescription">Araç için yumuşak animasyonları etkinleştir</system:String>
+    <system:String x:Key="TrayIcon_ViewLogsOption">Kayıtları Görüntüle</system:String>
     <system:String x:Key="PixelsUnit">px</system:String>
     <system:String x:Key="HomeTitle">Ana Sayfa</system:String>
     <system:String x:Key="Enabled">Aktif</system:String>
     <system:String x:Key="Disabled">Devre Dışı</system:String>
     <system:String x:Key="MediaFlyoutAlwaysDisplayDescription">Kapat düğmesine tıklayana kadar açılır pencere açık kalır</system:String>
     <system:String x:Key="AcrylicBlurOpacityTitle">Akrilik Bulanıklık Opaklığı</system:String>
-    <system:String x:Key="AcrylicBlurOpacityDescription">Akrilik açılır pencerelerin şeffaflık efektini ayarlayın (varsayılan: 175)</system:String>
+    <system:String x:Key="AcrylicBlurOpacityDescription">Medya açılır penceresinin cam saydamlığını ayarlar (0: en şeffaf, 255: en koyu, varsayılan: 175)</system:String>
     <system:String x:Key="HomeUpdateDescription">Yenilikleri öğrenin</system:String>
     <system:String x:Key="SystemConfigure">Yapılandır</system:String>
     <system:String x:Key="AboutContributorsTitle">❤️ Katkıda Bulunanlarımızla Tanışın</system:String>
@@ -162,8 +163,8 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
     <system:String x:Key="UpdateAvailableNotificationButton">Güncellemeyi İndir</system:String>
     <system:String x:Key="MediaFlyoutExcludeVolumeTitle">Ses Tuşlarını Hariç Tut</system:String>
     <system:String x:Key="MediaFlyoutExcludeVolumeDescription">Ses açma/kısma/sessize alma tuşlarına basıldığında açılır menüyü göstermeyin.</system:String>
-    <system:String x:Key="TaskbarWidgetCloseableFlyoutTitle">İkinci Tıklamada Flyout’u Kapat</system:String>
-    <system:String x:Key="TaskbarWidgetCloseableFlyoutDescription">Görev çubuğu widget'ına tıkladığınızda zaten açıksa açılır pencereyi kapatın.</system:String>
+    <system:String x:Key="TaskbarWidgetCloseableFlyoutTitle">İkinci Tıklamada Açılır Pencereyi Kapat</system:String>
+    <system:String x:Key="TaskbarWidgetCloseableFlyoutDescription">Görev çubuğu aracına tıkladığınızda zaten açıksa açılır pencereyi kapat</system:String>
     <system:String x:Key="TaskbarWidgetControlsPositionDescription">Medya denetim düğmelerinin nerede görüntüleneceğini seçin</system:String>
     <system:String x:Key="PositionLeft">Sol</system:String>
     <system:String x:Key="PositionRight">Sağ</system:String>
@@ -173,35 +174,35 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
     <system:String x:Key="AdvancedSettingsTitle">Gelişmiş Ayarlar</system:String>
     <system:String x:Key="ImportFailed">İçe Aktarma Başarısız</system:String>
     <system:String x:Key="SettingsExportedSuccessfully">Ayarlar başarıyla dışa aktarıldı!</system:String>
-    <system:String x:Key="FailedToExportSettings">Ayarların dışarı aktarılması başarısız. Detaylar için logları kontrol edin.</system:String>
-    <system:String x:Key="SettingsImportedSuccessfully">Ayarlar başarıyla aktarıldı! Şimdi değişiklikleri uygulamak için uygulama kendini yeniden başlatacak.</system:String>
-    <system:String x:Key="ImportSettingsWarning">Bu bütün ayarlarınızı değiştirecek.Devam etmek istiyor musunuz?</system:String>
-    <system:String x:Key="FailedToImportSettings">Ayarların içe aktarılması başarısız.Detaylar için kayıtları kontrol edin.</system:String>
-    <system:String x:Key="AllFuturePremiumFeatures">Gelecekteki tüm Premium özellikler</system:String>
-    <system:String x:Key="TaskbarWidgetCustomizationPerk">Görev Çubuğu Panelini ve Görselleştiriciyi Aç</system:String>
+    <system:String x:Key="FailedToExportSettings">Ayarlar dışa aktarılamadı. Ayrıntılar için kayıt dosyalarını kontrol edin.</system:String>
+    <system:String x:Key="SettingsImportedSuccessfully">Ayarlar başarıyla içe aktarıldı! Değişiklikleri uygulamak için uygulama yeniden başlatılacak.</system:String>
+    <system:String x:Key="ImportSettingsWarning">Bu işlem mevcut tüm ayarlarınızı değiştirecektir. Devam etmek istiyor musunuz?</system:String>
+    <system:String x:Key="FailedToImportSettings">Ayarlar içe aktarılamadı. Ayrıntılar için kayıt dosyalarını kontrol edin.</system:String>
+    <system:String x:Key="AllFuturePremiumFeatures">Gelecekteki tüm özellikler</system:String>
+    <system:String x:Key="TaskbarWidgetCustomizationPerk">Görev Çubuğu Medya Aracını Etkinleştir</system:String>
     <system:String x:Key="HideTrayIconPerk">Sistem tepsisi simgesini gizle</system:String>
-    <system:String x:Key="TaskbarWidgetAutoHideTitle">Widget'ı otomatik gizle</system:String>
-    <system:String x:Key="TaskbarWidgetAutoHideDescription">Medya duraklatıldığında widget'ı otomatik gizler</system:String>
-    <system:String x:Key="TaskbarWidgetShowPauseOverlayTitle">Duraklatma simgesini göster</system:String>
+    <system:String x:Key="TaskbarWidgetAutoHideTitle">Aracı Otomatik Gizle</system:String>
+    <system:String x:Key="TaskbarWidgetAutoHideDescription">Medya duraklatıldığında aracı otomatik gizler</system:String>
+    <system:String x:Key="TaskbarWidgetShowPauseOverlayTitle">Duraklatma Simgesini Göster</system:String>
     <system:String x:Key="TaskbarWidgetShowPauseOverlayDescription">Medya duraklatıldığında albüm kapağı üzerinde duraklat simgesini göster</system:String>
     <system:String x:Key="TaskbarWidgetControlsPositionTitle">Medya Denetimleri Konumu</system:String>
-    <system:String x:Key="UnlockFullExperienceText">Tüm Somnia deneyiminin kilidini açın:</system:String>
+    <system:String x:Key="UnlockFullExperienceText">Tüm Somnia özelliklerini keşfedin:</system:String>
     <system:String x:Key="AcrylicBlurOpacityPerk">Akrilik bulanıklık efektini ayarla</system:String>
-    <system:String x:Key="DefaultLockLayoutPosition">Varsayılan Flyout Hedef Ekranı</system:String>
+    <system:String x:Key="DefaultLockLayoutPosition">Varsayılan Açılır Pencere Hedef Ekranı</system:String>
     <system:String x:Key="MonitorWithFocusedWindow">Odaklanılan pencerenin bulunduğu monitör</system:String>
     <system:String x:Key="MonitorWithCursor">İmlecin bulunduğu monitör</system:String>
     <system:String x:Key="UseAlbumArtAccentColorTitle">Albüm Kapağını Vurgu Rengi Olarak Kullan</system:String>
-    <system:String x:Key="UseAlbumArtAccentColorDescription">Bazı kullanıcı arayüzü öğeleri, sistem teması yerine albüm kapağı rengini kullanır</system:String>
-    <system:String x:Key="AppearanceBehaviorSectionTitle">Görünüş &amp; Davranış</system:String>
+    <system:String x:Key="UseAlbumArtAccentColorDescription">Bazı kullanıcı arayüzü öğeleri sistem teması yerine albüm kapağı rengini kullanır</system:String>
+    <system:String x:Key="AppearanceBehaviorSectionTitle">Görünüm ve Davranış</system:String>
     <system:String x:Key="UpdatesSectionTitle">Güncellemeler</system:String>
     <system:String x:Key="DevelopersTitle">Geliştiriciler</system:String>
     <system:String x:Key="SponsorMeLink">Katkıda Bulunanlar</system:String>
     <system:String x:Key="BuyMeCoffeeLink">Bana bir kahve ısmarla</system:String>
     <system:String x:Key="ShowUpdateNotificationsTitle">Yeni güncellemeler için bildirimleri göster</system:String>
-    <system:String x:Key="BackupRestoreSectionTitle">Yedekleme &amp; geri yükleme</system:String>
-    <system:String x:Key="BackupRestoreCardTitle">Ayarları Yedekle ve geri yükle</system:String>
-    <system:String x:Key="ExportSettings">Ayarları Dışarı Aktar</system:String>
-    <system:String x:Key="ImportSettings">Ayarları İçeri Aktar</system:String>
+    <system:String x:Key="BackupRestoreSectionTitle">Yedekleme ve Geri Yükleme</system:String>
+    <system:String x:Key="BackupRestoreCardTitle">Ayarlarınızı yedekleyin ve geri yükleyin</system:String>
+    <system:String x:Key="ExportSettings">Ayarları Dışa Aktar</system:String>
+    <system:String x:Key="ImportSettings">Ayarları İçe Aktar</system:String>
     <system:String x:Key="ExportSuccessful">Dışa Aktarma Başarılı</system:String>
     <system:String x:Key="ExportFailed">Dışa Aktarma Başarısız</system:String>
     <system:String x:Key="ImportSuccessful">İçe Aktarma Başarılı</system:String>
@@ -213,8 +214,8 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
     <system:String x:Key="Next">İleri</system:String>
     <system:String x:Key="Finish">Bitir</system:String>
     <system:String x:Key="OnboardingStepsCounter">{1} adımdan {0}'ıncı adım</system:String>
-    <system:String x:Key="TaskbarWidgetFixedWidthTitle">Sabit widget genişliği</system:String>
-    <system:String x:Key="TaskbarWidgetFixedWidthDescription">Şarkı ve sanatçı adına göre yeniden boyutlandırmak yerine widget'ı sabit bir genişlikte tut</system:String>
+    <system:String x:Key="TaskbarWidgetFixedWidthTitle">Sabit Araç Genişliği</system:String>
+    <system:String x:Key="TaskbarWidgetFixedWidthDescription">Şarkı ve sanatçı adına göre yeniden boyutlandırmak yerine aracı sabit bir genişlikte tut</system:String>
     <system:String x:Key="EnableCapsTitle">Caps Lock göstergesini etkinleştir</system:String>
     <system:String x:Key="EnableCapsDescription">Caps Lock tuşuna basıldığında gösterir</system:String>
     <system:String x:Key="EnableNumTitle">Num Lock göstergesini etkinleştir</system:String>
@@ -242,9 +243,9 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
     <system:String x:Key="RemoveButton">Kaldır</system:String>
     <system:String x:Key="SearchSettings">Ayarlarda ara</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextTitle">Kayan Metin</system:String>
-    <system:String x:Key="TaskbarWidgetScrollingTitle">Scrobbling'i etkinleştir</system:String>
-    <system:String x:Key="TaskbarWidgetScrollingTextDescription">Sığmayan uzun bir yazıyı otomatik kaydır</system:String>
-    <system:String x:Key="TaskbarWidgetScrollingTextLoopForeverTitle">Devamlı kaydırma</system:String>
+    <system:String x:Key="TaskbarWidgetScrollingTitle">Kaydırmayı Etkinleştir</system:String>
+    <system:String x:Key="TaskbarWidgetScrollingTextDescription">Sığmayan uzun yazıları otomatik kaydır</system:String>
+    <system:String x:Key="TaskbarWidgetScrollingTextLoopForeverTitle">Devamlı Kaydırma</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextLoopForeverDescription">Metni ileri geri kaydırmak yerine tek yönde sonsuz döngüye al.</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedTitle">Kaydırma Hızı</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedDescription">Metnin kayma hızı (piksel/saniye). Varsayılan: 20.</system:String>
@@ -253,10 +254,33 @@ Not: Açık kaynaklı bir proje olduğundan, bu özellikler GitHub'daki manuel y
     <system:String x:Key="SessionSwitcherAuto">Otomatik</system:String>
     <system:String x:Key="SupporterTitle">Destekçi</system:String>
     <system:String x:Key="SupporterDescription">Teşekkürler!</system:String>
-    <system:String x:Key="TaskbarWidgetScrollVolumeTitle">Sesi arttırmak için kaydırın</system:String>
-    <system:String x:Key="TaskbarWidgetScrollVolumeDescription">Sesi arttırmak için görev çubuğu üzerinde fare tekerleğini kaydırın</system:String>
-    <system:String x:Key="TaskbarWidgetScrollVolumeMaster">Açık (ana ses)</system:String>
-    <system:String x:Key="TaskbarWidgetScrollVolumePlayer">Açık (oynatıcı sesi)</system:String>
+    <system:String x:Key="TaskbarWidgetScrollVolumeTitle">Sesi Ayarlamak için Kaydırın</system:String>
+    <system:String x:Key="TaskbarWidgetScrollVolumeDescription">Sesi ayarlamak için görev çubuğu aracı üzerinde fare tekerleğini kaydırın</system:String>
+    <system:String x:Key="TaskbarWidgetScrollVolumeMaster">Açık (Ana Ses)</system:String>
+    <system:String x:Key="TaskbarWidgetScrollVolumePlayer">Açık (Oynatıcı Sesi)</system:String>
+    <system:String x:Key="TaskbarWidgetSeekbarModeTitle">İlerleme Çubuğu Görünüm Modu</system:String>
+    <system:String x:Key="TaskbarWidgetSeekbarModeDescription">Oynatma ilerlemesinin görev çubuğu aracında nerede görüneceğini seçin</system:String>
+    <system:String x:Key="TaskbarWidgetSeekbarModeNone">Yok</system:String>
+    <system:String x:Key="TaskbarWidgetSeekbarModeBottomLine">Alt Çizgi</system:String>
+    <system:String x:Key="TaskbarWidgetSeekbarModeCoverProgress">Kapak İlerlemesi</system:String>
+    <system:String x:Key="TaskbarWidgetShowMediaPlayerIconTitle">Medya Oynatıcı Simgesini Göster</system:String>
+    <system:String x:Key="TaskbarWidgetShowMediaPlayerIconDescription">Albüm kapağının sağ alt köşesinde medya oynatıcı simgesini göster</system:String>
+    <system:String x:Key="NewBadgeText"> YENİ </system:String>
+    <system:String x:Key="DialogErrorTitle">Hata</system:String>
+    <system:String x:Key="DialogOkButton">Tamam</system:String>
+    <system:String x:Key="DialogYesButton">Evet</system:String>
+    <system:String x:Key="DialogNoButton">Hayır</system:String>
+    <system:String x:Key="StartupSetFailedPrefix">Başlangıç ayarı yapılamadı:</system:String>
+    <system:String x:Key="XmlFileFilter">XML Dosyaları (*.xml)|*.xml|Tüm Dosyalar (*.*)|*.*</system:String>
+    <system:String x:Key="ChangelogWindowTitle">Yenilikler</system:String>
+    <system:String x:Key="ChangelogAllUpdatesTitle">Tüm güncellemeler</system:String>
+    <system:String x:Key="ChangelogLoadFailedText">Değişiklik günlüğü yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</system:String>
+    <system:String x:Key="ChangelogOpenOnlineButton">Değişiklik günlüğünü çevrim içi aç</system:String>
+    <system:String x:Key="ChangelogViewAllUpdatesButton">Tüm güncellemeleri görüntüle</system:String>
+    <system:String x:Key="ReviewPromptTitle">Somnia'yı beğendiniz mi?</system:String>
+    <system:String x:Key="ReviewPromptMessage">Somnia'yı kullandığınız için teşekkür ederiz!</system:String>
+    <system:String x:Key="ReviewPromptRate">Değerlendirme bırak</system:String>
+    <system:String x:Key="ReviewPromptLater">Şimdi değil</system:String>
     <system:String x:Key="OpenMediaPlayerText">Medya oynatıcıyı aç</system:String>
     <system:String x:Key="RelatedSettingsTitle">İlgili ayarlar</system:String>
     <system:String x:Key="SomniaOrbitTitle">Ana Sayfa</system:String>

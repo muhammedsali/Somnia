@@ -26,6 +26,7 @@ public sealed class SomniaRuntime
         PreferencesService = new PreferencesService(dbContextFactory);
         OrbitService = new OrbitService(dbContextFactory);
         NotesService = new NotesService(dbContextFactory);
+        GoogleKeepImportService = new GoogleKeepImportService(dbContextFactory);
         TasksService = new TasksService(dbContextFactory);
         CalendarService = new CalendarService(dbContextFactory);
         FinanceService = new FinanceService(dbContextFactory);
@@ -48,6 +49,8 @@ public sealed class SomniaRuntime
     public OrbitService OrbitService { get; }
 
     public NotesService NotesService { get; }
+
+    public IGoogleKeepImportService GoogleKeepImportService { get; }
 
     public TasksService TasksService { get; }
 

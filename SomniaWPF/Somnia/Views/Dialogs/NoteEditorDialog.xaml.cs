@@ -1,12 +1,18 @@
+// Copyright (c) 2024-2026 The Somnia Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Markup;
 using SomniaWPF.Somnia.Contracts;
 using Wpf.Ui.Controls;
 
 namespace SomniaWPF.Somnia.Views.Dialogs;
 
+// Not ve kontrol listesi oluşturma / düzenleme diyalogu (renk paleti ve hızlı madde girişli).
+// Dialog for creating and editing notes and checklists with quick color swatches and inline item entry.
 public partial class NoteEditorDialog : FluentWindow
 {
     private readonly ObservableCollection<ChecklistItemEditor> checklistItems = [];
@@ -27,13 +33,14 @@ public partial class NoteEditorDialog : FluentWindow
         if (note is null)
         {
             FolderComboBox.SelectedValue = folders.FirstOrDefault()?.Id;
+            ColorTextBox.Text = "#F59E0B";
             return;
         }
 
         TitleTextBox.Text = note.Title;
         ContentTextBox.Text = note.Content;
         TagTextBox.Text = note.Tag;
-        ColorTextBox.Text = note.Color;
+        ColorTextBox.Text = string.IsNullOrWhiteSpace(note.Color) ? "#F59E0B" : note.Color;
         FolderComboBox.SelectedValue = note.FolderId;
         foreach (NoteChecklistItemSummary item in note.ChecklistItems.OrderBy(item => item.DisplayOrder))
         {
@@ -56,6 +63,7 @@ public partial class NoteEditorDialog : FluentWindow
                 Color = ColorTextBox.Text,
                 IsChecklist = isChecklist,
                 ChecklistItems = checklistItems
+                    .Where(item => !string.IsNullOrWhiteSpace(item.Text))
                     .Select((item, index) => new NoteChecklistItemDraft
                     {
                         Text = item.Text,
@@ -67,8 +75,39 @@ public partial class NoteEditorDialog : FluentWindow
         }
     }
 
+    private void ColorSwatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string hex })
+        {
+            ColorTextBox.Text = hex;
+        }
+    }
+
+    private void NewChecklistItemTextBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            AppendChecklistItem();
+        }
+    }
+
     private void AddChecklistItem_Click(object sender, RoutedEventArgs e)
     {
+        AppendChecklistItem();
+    }
+
+    private void AppendChecklistItem()
+    {
+        string text = NewChecklistItemTextBox.Text.Trim();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            checklistItems.Add(new ChecklistItemEditor(text, false));
+            NewChecklistItemTextBox.Clear();
+            NewChecklistItemTextBox.Focus();
+            return;
+        }
+
         checklistItems.Add(new ChecklistItemEditor(string.Empty, false));
         ChecklistItemsGrid.SelectedIndex = checklistItems.Count - 1;
         ChecklistItemsGrid.ScrollIntoView(ChecklistItemsGrid.SelectedItem);
@@ -77,6 +116,14 @@ public partial class NoteEditorDialog : FluentWindow
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        // Henüz Enter'a basılmamış madde kutusunda metin varsa kaydetmeden önce ekle.
+        // Commit pending checklist input text if user clicks Save without pressing Enter first.
+        if (isChecklist && !string.IsNullOrWhiteSpace(NewChecklistItemTextBox.Text))
+        {
+            checklistItems.Add(new ChecklistItemEditor(NewChecklistItemTextBox.Text.Trim(), false));
+            NewChecklistItemTextBox.Clear();
+        }
+
         DialogResult = true;
     }
 

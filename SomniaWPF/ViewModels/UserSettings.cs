@@ -537,6 +537,7 @@ public partial class UserSettings : ObservableObject
         TaskbarWidgetScrollingTextLoopForever = false;
         AppFilteringEnabled = false;
         AppFilteringMode = 0;
+        IsPremiumUnlocked = true;
         AcrylicBlurOpacity = 175;
         UseAlbumArtAsAccentColor = false;
         LegacyTaskbarWidthEnabled = false;
@@ -635,6 +636,17 @@ public partial class UserSettings : ObservableObject
     {
         if (oldValue == newValue || _initializing) return;
         WindowBlurHelper.AdjustBlurOpacityForAllWindows(newValue);
+    }
+
+    // Medya açılır penceresi akrilik bulanıklık ayarı değiştiğinde anında uygular.
+    // Applies or disables Acrylic blur immediately when the media flyout acrylic toggle changes.
+    partial void OnMediaFlyoutAcrylicWindowEnabledChanged(bool oldValue, bool newValue)
+    {
+        if (oldValue == newValue || _initializing) return;
+        if (Application.Current?.MainWindow is MainWindow mainWindow)
+        {
+            mainWindow.Dispatcher.Invoke(mainWindow.ToggleBlur);
+        }
     }
 
     partial void OnTaskbarWidgetEnabledChanged(bool oldValue, bool newValue)

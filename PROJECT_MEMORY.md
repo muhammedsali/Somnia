@@ -3,7 +3,7 @@
 ## Proje Amacı ve Durumu
 - **Proje:** Somnia — Windows 11 için Local-First kişisel Jarvis komuta merkezi ve verimlilik masaüstü uygulaması. Mevcut Somnia medya/görev çubuğu/sistem tepsisi altyapısı korunarak geliştirilmiştir.
 - **GitHub Deposu:** `https://github.com/muhammedsali/Somnia.git` (`main` dalı)
-- **Son Durum:** Jarvis Komuta Merkezi (Ana Sayfa), 8 gerçek yerli modüllü canlı Modül Kataloğu, tam `tr-TR` (`₺` ve Türkçe tarihler) biçimlendirme ve Local-First + Çift Yönlü Google Entegrasyonu (OAuth 2.0 Loopback + DPAPI + Calendar v3 / Tasks v1 / Drive v3) tamamlandı, 125/125 test ve canlı UI doğrulaması geçti.
+- **Son Durum:** Modern aurora squircle Somnia logosu (karma BMP-DIB + PNG `.ico` ve hash'li önbellek kırmalı kurulum), 3 tema sistemi (**RGB Dalga** [hareketli RGB klavye dalga arka planı], **Beyaz**, **Siyah**), tüm premium kilitlerinin ve `PREMIUM` rozetlerinin kaldırılması, **Akrilik Bulanıklık Opaklığı** aktivasyonu, **Uygulama Filtreleme** kaldırılması, ayar sayfalarının tam Türkçe yerelleştirmesi, **Google Keep Takeout (`.zip`/`.json`) içe aktarma + kontrol listesi kart önizlemesi + renk paleti** ve sıfır kaymalı başlık çubuğu geri tuşu + küçültülebilir sol menü tamamlandı; 135/135 test ve canlı ekran görüntüsü doğrulaması geçti, `%LOCALAPPDATA%\Programs\Somnia` Release kurulumu güncellendi.
 
 ## Teknoloji Yığını
 - **.NET 10** (`net10.0-windows10.0.22000.0`, C# preview)
@@ -14,7 +14,8 @@
 - **Test:** xUnit (`Somnia.Tests` — 125 test)
 
 ## Önemli Mimari Kararlar (Doğrulanmış)
-- **Tasarım Sistemi:** `Somnia/Resources/SomniaTheme.xaml` semantik modül vurgu tokenları + `Somnia/Views/Converters/SomniaConverters.cs` + `SomniaWindow` `XmlLanguage("tr-TR")`.
+- **Tasarım Sistemi & 3 Tema:** `Somnia/Theming/SomniaThemeMode.cs`, `IRgbWavePaletteCalculator` / `RgbWavePaletteCalculator` ve `Somnia/Views/Controls/RgbWaveBackground.xaml` ile tüm pencerelere yayılan **RGB Dalga** (varsayılan, `0`), **Beyaz** (`1`) ve **Siyah** (`2`) tema mimarisi + üst çubuk hızlı tema geçişi (`QuickThemeToggleButton`) + `Somnia/Resources/SomniaTheme.xaml`.
+- **Premium Kilitleri & Akrilik Opaklık:** `LicenseManager.IsPremiumUnlocked` tüm derlemelerde koşulsuz `true`; `WindowBlurHelper` ve `MainWindow` üzerinden `AcrylicBlurOpacity` (0–255) doğrudan DWM akrilik efektine uygulanır. `AppFiltering` UI girişleri ayar sayfalarından kaldırıldı.
 - **8 Gerçek Yerli Modül:** `notes`, `tasks`, `calendar`, `finance`, `water`, `focus` (Pomodoro), `habits` (Alışkanlık Takibi), `quicklinks` (Hızlı Komutlar). `OrbitService.ModulesChanged` olayı ile sol menü ve Ana Sayfa anlık senkronize edilir.
 - **Google Senkronizasyonu (SOLID & Güvenli):** Tokenlar ve OAuth istemci bilgileri `DpapiDataProtectionService` ile `%LOCALAPPDATA%\Somnia\google-auth\` altında şifrelenir. Calendar (`RRULE`), Tasks (`@default`) ve Drive (`Somnia/Notlar/*.md` YAML frontmatter + checklist) servisleri ağ geçidi arayüzleri (`IGoogleCalendarGateway`, `IGoogleTasksGateway`, `IGoogleDriveGateway`) üzerinden Last-Write-Wins ile çalışır.
 - **XAML İkon Güvenliği:** `SomniaLocalizationTests.AllSomniaXamlSymbolIconsAreValid` tüm XAML dosyalarındaki `SymbolRegular` değerlerini çalışma zamanından önce test eder.

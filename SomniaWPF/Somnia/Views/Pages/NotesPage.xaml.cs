@@ -1,11 +1,19 @@
+// Copyright (c) 2024-2026 The Somnia Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Microsoft.Win32;
 using SomniaWPF.Somnia.Contracts;
 using SomniaWPF.Somnia.ViewModels;
 using SomniaWPF.Somnia.Views.Dialogs;
 
 namespace SomniaWPF.Somnia.Views.Pages;
 
+// Notlar sayfasının etkileşim, Google Keep içe aktarma ve Drive eşitleme olay yöneticisi.
+// Code-behind for NotesPage interactions, Google Keep Takeout import, and Drive sync triggers.
 public partial class NotesPage : Page
 {
     public NotesPage()
@@ -13,7 +21,7 @@ public partial class NotesPage : Page
         InitializeComponent();
     }
 
-    private NotesViewModel ViewModel => (NotesViewModel)DataContext;
+    private NotesViewModel? ViewModel => DataContext as NotesViewModel;
 
     private async void CreateNote_Click(object sender, RoutedEventArgs e) =>
         await ShowEditorAsync(null, isChecklist: false);
@@ -21,8 +29,45 @@ public partial class NotesPage : Page
     private async void CreateChecklist_Click(object sender, RoutedEventArgs e) =>
         await ShowEditorAsync(null, isChecklist: true);
 
+    private async void ImportKeep_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        OpenFileDialog dialog = new()
+        {
+            Title = "Google Keep (Takeout) Arşivi veya JSON Notları Seçin",
+            Filter = "Google Keep Dışa Aktarımı (*.zip;*.json)|*.zip;*.json|Takeout ZIP Arşivi (*.zip)|*.zip|Keep JSON Dosyaları (*.json)|*.json|Tüm Dosyalar (*.*)|*.*",
+            Multiselect = true
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true || dialog.FileNames.Length == 0)
+        {
+            return;
+        }
+
+        await ViewModel.ImportGoogleKeepAsync(dialog.FileNames);
+    }
+
+    private async void SyncDrive_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        await ViewModel.SyncWithGoogleDriveAsync();
+    }
+
     private async void CreateFolder_Click(object sender, RoutedEventArgs e)
     {
+        if (ViewModel is null || string.IsNullOrWhiteSpace(FolderNameTextBox.Text))
+        {
+            return;
+        }
+
         try
         {
             await ViewModel.CreateFolderAsync(FolderNameTextBox.Text);
@@ -36,28 +81,51 @@ public partial class NotesPage : Page
 
     private void ShowAll_Click(object sender, RoutedEventArgs e)
     {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
         ViewModel.SelectedFolderId = null;
         ViewModel.Filter = NotesFilter.All;
     }
 
     private void ShowPinned_Click(object sender, RoutedEventArgs e)
     {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
         ViewModel.SelectedFolderId = null;
         ViewModel.Filter = NotesFilter.Pinned;
     }
 
     private void ShowArchived_Click(object sender, RoutedEventArgs e)
     {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
         ViewModel.SelectedFolderId = null;
         ViewModel.Filter = NotesFilter.Archived;
     }
 
     private void SelectFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { DataContext: NoteFolderSummary folder })
+        if (ViewModel is not null && sender is FrameworkElement { DataContext: NoteFolderSummary folder })
         {
             ViewModel.SelectedFolderId = folder.Id;
             ViewModel.Filter = NotesFilter.All;
+        }
+    }
+
+    private async void NoteCard_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: NoteSummary note })
+        {
+            await ShowEditorAsync(note, note.ChecklistItems.Count > 0);
         }
     }
 
@@ -69,11 +137,34 @@ public partial class NotesPage : Page
         }
     }
 
-    private async void EditSelectedNote(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private async void EditSelectedNote(object sender, MouseButtonEventArgs e)
     {
         if (sender is DataGrid { SelectedItem: NoteSummary note })
         {
             await ShowEditorAsync(note, note.ChecklistItems.Count > 0);
+        }
+    }
+
+    private async void ChecklistItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null || sender is not CheckBox { Tag: NoteChecklistItemSummary item } checkBox)
+        {
+            return;
+        }
+
+        NoteSummary? parentNote = FindParentNote(checkBox);
+        if (parentNote is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.ToggleChecklistItemAsync(parentNote, item.DisplayOrder, checkBox.IsChecked == true);
+        }
+        catch (Exception exception)
+        {
+            ShowOperationError(exception);
         }
     }
 
@@ -95,7 +186,7 @@ public partial class NotesPage : Page
 
     private async void DeleteNote_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: NoteSummary note })
+        if (ViewModel is null || sender is not FrameworkElement { Tag: NoteSummary note })
         {
             return;
         }
@@ -124,6 +215,11 @@ public partial class NotesPage : Page
 
     private async Task ShowEditorAsync(NoteSummary? note, bool isChecklist)
     {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
         NoteEditorDialog dialog = new(ViewModel.Folders, note, isChecklist)
         {
             Owner = Window.GetWindow(this)
@@ -152,6 +248,11 @@ public partial class NotesPage : Page
 
     private async Task UpdateMetadataAsync(NoteSummary note, NoteMetadataUpdate update)
     {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
         try
         {
             await ViewModel.UpdateMetadataAsync(note.Id, update);
@@ -171,5 +272,21 @@ public partial class NotesPage : Page
             FindResource("SomniaNotesTitle").ToString(),
             MessageBoxButton.OK,
             MessageBoxImage.Error);
+    }
+
+    private static NoteSummary? FindParentNote(DependencyObject start)
+    {
+        DependencyObject? current = start;
+        while (current is not null)
+        {
+            if (current is FrameworkElement { Tag: NoteSummary note })
+            {
+                return note;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return null;
     }
 }

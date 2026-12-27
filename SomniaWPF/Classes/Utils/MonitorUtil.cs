@@ -135,7 +135,7 @@ public static class MonitorUtil
         {
             return displayDevice.DeviceString.Trim(); // "Eg: Dell U2720Q"
         }
-        return "Unknown Monitor";
+        return "Bilinmeyen Ekran";
     }
 
     public static void UpdateMonitorList(ComboBox comboBox, Func<int> getSelectedIndex, Action<int> setSelectedIndex)

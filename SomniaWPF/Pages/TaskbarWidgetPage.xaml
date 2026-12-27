@@ -44,18 +44,13 @@
                 </Border>
                 <TextBlock FontSize="14" FontWeight="Regular" HorizontalAlignment="Stretch" Opacity="0.75" Margin="12,0,0,0" MaxWidth="450" TextWrapping="WrapWithOverflow" Text="{DynamicResource TaskbarWidgetDescription}" />
             </StackPanel>
-
-            <ui:InfoBar Grid.Row="1" Title="{DynamicResource PremiumGitHubMessage}" IsOpen="True" Severity="Informational" IsClosable="False" Margin="0,0,0,3" />
         </Grid>
 
         <StackPanel>
-                <ui:CardControl x:Name="TaskbarWidgetEnabledTitleCard" Tag="Indexable" Grid.Row="2" Icon="{ui:SymbolIcon TextboxAlignBottom24}" Margin="0,0,0,24">
+            <ui:CardControl x:Name="TaskbarWidgetEnabledTitleCard" Tag="Indexable" Grid.Row="2" Icon="{ui:SymbolIcon TextboxAlignBottom24}" Margin="0,0,0,24">
                 <ui:CardControl.Header>
                     <StackPanel Orientation="Vertical">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource TaskbarWidgetEnabledTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
-                            <somniacontrols:AccentBadge Margin="6,0,0,0" />
-                        </StackPanel>
+                        <TextBlock Text="{DynamicResource TaskbarWidgetEnabledTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
                         <TextBlock Text="{DynamicResource TaskbarWidgetEnabledDescription}" FontSize="12" Opacity="0.5" />
                     </StackPanel>
                 </ui:CardControl.Header>
@@ -203,7 +198,7 @@
                     <StackPanel Orientation="Vertical">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{DynamicResource TaskbarWidgetScrollVolumeTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
-                            <ui:InfoBadge Value=" NEW " FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
+                            <ui:InfoBadge Value="{DynamicResource NewBadgeText}" FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
                         </StackPanel>
                         <TextBlock Text="{DynamicResource TaskbarWidgetScrollVolumeDescription}" FontSize="12" Opacity="0.5" />
                     </StackPanel>
@@ -221,7 +216,7 @@
                         <StackPanel Orientation="Vertical">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{DynamicResource TaskbarWidgetScrollingTextTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
-                                <ui:InfoBadge Value=" NEW " FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
+                                <ui:InfoBadge Value="{DynamicResource NewBadgeText}" FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
                             </StackPanel>
                             <TextBlock Text="{DynamicResource TaskbarWidgetScrollingTextDescription}" FontSize="12" Opacity="0.5" />
                         </StackPanel>
@@ -257,15 +252,15 @@
                     <StackPanel Orientation="Vertical">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{DynamicResource TaskbarWidgetSeekbarModeTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
-                            <ui:InfoBadge Value=" NEW " FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
+                            <ui:InfoBadge Value="{DynamicResource NewBadgeText}" FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
                         </StackPanel>
                         <TextBlock Text="{DynamicResource TaskbarWidgetSeekbarModeDescription}" FontSize="12" Opacity="0.5" />
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox SelectedValue="{Binding TaskbarWidgetSeekbarMode, Mode=TwoWay}" SelectedValuePath="Tag" Style="{StaticResource DefaultComboBoxStyle}">
-                    <ComboBoxItem Content="None" Tag="0" />
-                    <ComboBoxItem Content="Bottom Line" Tag="1" />
-                    <ComboBoxItem Content="Cover Progress" Tag="2" />
+                    <ComboBoxItem Content="{DynamicResource TaskbarWidgetSeekbarModeNone}" Tag="0" />
+                    <ComboBoxItem Content="{DynamicResource TaskbarWidgetSeekbarModeBottomLine}" Tag="1" />
+                    <ComboBoxItem Content="{DynamicResource TaskbarWidgetSeekbarModeCoverProgress}" Tag="2" />
                 </ComboBox>
             </ui:CardControl>
 
@@ -288,12 +283,12 @@
                 </ui:CardControl.Header>
                 <ui:ToggleSwitch IsChecked="{Binding TaskbarWidgetShowPauseOverlay, Mode=TwoWay}" />
             </ui:CardControl>
-            <ui:CardControl x:Name="TaskbarWidgetShowMediaPlayerIconTitleCard" Tag="Indexable" Grid.Row="17" Icon="{ui:SymbolIcon MusicNote220}" Margin="0,0,0,12">
+            <ui:CardControl x:Name="TaskbarWidgetShowMediaPlayerIconTitleCard" Tag="Indexable" Grid.Row="17" Icon="{ui:SymbolIcon MusicNote220}" Margin="0,0,0,48">
                 <ui:CardControl.Header>
                     <StackPanel Orientation="Vertical">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{DynamicResource TaskbarWidgetShowMediaPlayerIconTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
-                            <ui:InfoBadge Value=" NEW " FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
+                            <ui:InfoBadge Value="{DynamicResource NewBadgeText}" FontWeight="Medium" FontSize="10" Margin="6,-2,0,-2" Severity="Success" />
                         </StackPanel>
                         <TextBlock Text="{DynamicResource TaskbarWidgetShowMediaPlayerIconDescription}" FontSize="12" Opacity="0.5" />
                     </StackPanel>
@@ -301,9 +296,5 @@
                 <ui:ToggleSwitch IsChecked="{Binding TaskbarWidgetShowMediaPlayerIcon, Mode=TwoWay}" />
             </ui:CardControl>
         </StackPanel>
-        <TextBlock Text="{DynamicResource RelatedSettingsTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,12,0,6" />
-        <ui:CardAction x:Name="AppFilteringTitleCard" Tag="Indexable" Margin="0,0,0,76" Icon="{ui:SymbolIcon Filter24}" IsChevronVisible="True" Click="AppFiltering_Click">
-            <ui:TextBlock Text="{DynamicResource AppFilteringTitle}" />
-        </ui:CardAction>
     </StackPanel>
 </Page>

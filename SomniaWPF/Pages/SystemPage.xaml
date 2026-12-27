@@ -29,20 +29,17 @@
                 <ComboBox x:Name="FlyoutSelectedMonitorComboBox" SelectedIndex="{Binding FlyoutSelectedMonitor, Mode=TwoWay}" Style="{StaticResource DefaultComboBoxStyle}">
                 </ComboBox>
             </ui:CardControl>
-            <ui:CardControl x:Name="AcrylicBlurOpacityCard" Tag="Indexable" Icon="{ui:SymbolIcon PaintBucket24}" Margin="0,0,0,3" Opacity="{Binding IsPremiumUnlocked, Converter={StaticResource BoolToFullHalfOpacityConverter}}">
+            <ui:CardControl x:Name="AcrylicBlurOpacityCard" Tag="Indexable" Icon="{ui:SymbolIcon PaintBucket24}" Margin="0,0,0,3">
                 <ui:CardControl.Header>
                     <StackPanel Orientation="Vertical">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource AcrylicBlurOpacityTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
-                            <somniacontrols:AccentBadge Margin="6,0,0,0" />
-                        </StackPanel>
-                        <TextBlock Text="{DynamicResource AcrylicBlurOpacityDescription}" FontSize="12" Opacity="0.5" />
+                        <TextBlock Text="{DynamicResource AcrylicBlurOpacityTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource AcrylicBlurOpacityDescription}" FontSize="12" Opacity="0.5" TextWrapping="Wrap" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <StackPanel Orientation="Horizontal" >
-                    <Slider Minimum="0" Maximum="255" Value="{Binding AcrylicBlurOpacity, Mode=TwoWay}" IsEnabled="{Binding IsPremiumUnlocked}" TickFrequency="5" IsSnapToTickEnabled="True" Width="150"
+                <StackPanel Orientation="Horizontal">
+                    <Slider Minimum="0" Maximum="255" Value="{Binding AcrylicBlurOpacity, Mode=TwoWay}" TickFrequency="5" IsSnapToTickEnabled="True" Width="150"
                             IsMoveToPointEnabled="True" />
-                    <ui:TextBlock Text="{Binding AcrylicBlurOpacity}" Width="24" TextAlignment="Center" Margin="12,0,0,0" />
+                    <ui:TextBlock Text="{Binding AcrylicBlurOpacity}" Width="30" TextAlignment="Center" Margin="12,0,0,0" />
                 </StackPanel>
             </ui:CardControl>
             <ui:CardControl x:Name="UseAlbumArtAccentColorCard" Tag="Indexable" Icon="{ui:SymbolIcon EyeDropper24}" Margin="0,0,0,12">
@@ -78,7 +75,7 @@
                     </StackPanel>
                 </ui:CardControl.Header>
                 <ComboBox Name="AppThemeComboBox" SelectedIndex="{Binding AppTheme, Mode=TwoWay}" IsReadOnly="False" Style="{StaticResource DefaultComboBoxStyle}">
-                    <ComboBoxItem Content="{DynamicResource AppThemeDefault}" />
+                    <ComboBoxItem Content="{DynamicResource AppThemeRgbWave}" />
                     <ComboBoxItem Content="{DynamicResource AppThemeLight}" />
                     <ComboBoxItem Content="{DynamicResource AppThemeDark}" />
                 </ComboBox>
@@ -134,17 +131,14 @@
                 </ui:CardControl.Header>
                 <ui:ToggleSwitch IsChecked="{Binding NIconSymbol, Mode=TwoWay}" />
             </ui:CardControl>
-            <ui:CardControl x:Name="HideTrayIconCard" Tag="Indexable" Icon="{ui:SymbolIcon EyeOff24}" Margin="0,0,0,3" Opacity="{Binding IsPremiumUnlocked, Converter={StaticResource BoolToFullHalfOpacityConverter}}" >
+            <ui:CardControl x:Name="HideTrayIconCard" Tag="Indexable" Icon="{ui:SymbolIcon EyeOff24}" Margin="0,0,0,3">
                 <ui:CardControl.Header>
                     <StackPanel Orientation="Vertical">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource HideTrayIconTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
-                            <somniacontrols:AccentBadge Margin="6,0,0,0" />
-                        </StackPanel>
+                        <TextBlock Text="{DynamicResource HideTrayIconTitle}" FontSize="14" FontWeight="Regular" VerticalAlignment="Center" />
                         <TextBlock Text="{DynamicResource HideTrayIconDescription}" FontSize="12" Opacity="0.5" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ui:ToggleSwitch x:Name="NIconHideSwitch" IsChecked="{Binding NIconHide, Mode=TwoWay}" IsEnabled="{Binding IsPremiumUnlocked}" Click="ToggleSwitch_Click" />
+                <ui:ToggleSwitch x:Name="NIconHideSwitch" IsChecked="{Binding NIconHide, Mode=TwoWay}" Click="ToggleSwitch_Click" />
             </ui:CardControl>
 
             <!-- back up & restore section -->
@@ -160,15 +154,6 @@
                     <ui:Button Content="{DynamicResource ImportSettings}" Click="ImportButton_Click" />
                 </StackPanel>
             </ui:CardControl>
-
-            <!-- app filtering -->
-            <ui:CardAction x:Name="AppFilteringTitleCard" Tag="Indexable" Margin="0,0,0,4" Icon="{ui:SymbolIcon Filter24}" IsChevronVisible="True" Click="AppFiltering_Click">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <ui:TextBlock Text="{DynamicResource AppFilteringTitle}" />
-                    </StackPanel>
-                </StackPanel>
-            </ui:CardAction>
 
             <!-- advanced -->
             <ui:CardAction x:Name="AdvancedSettingsTitleCard" Tag="Indexable" Margin="0,0,0,76" IsChevronVisible="True" Click="Advanced_Click">

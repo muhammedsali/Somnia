@@ -7,6 +7,7 @@
     xmlns:localPages="clr-namespace:SomniaWPF.Pages"
     xmlns:contracts="clr-namespace:SomniaWPF.Somnia.Contracts"
     xmlns:pages="clr-namespace:SomniaWPF.Somnia.Views.Pages"
+    xmlns:somniaControls="clr-namespace:SomniaWPF.Somnia.Views.Controls"
     Title="{DynamicResource SomniaWindowTitle}"
     Icon="/Resources/SomniaLogo.ico"
     Width="1160"
@@ -16,7 +17,8 @@
     WindowStartupLocation="CenterScreen"
     ResizeMode="CanResize"
     ExtendsContentIntoTitleBar="True"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
+    Background="Transparent"
     ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
     ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     Loaded="SomniaWindow_Loaded"
@@ -26,23 +28,65 @@
             <RowDefinition Height="48" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <!-- Tüm uygulamayı kapsayan tema arka planı (Siyah / Beyaz / Hareketli RGB Dalga). -->
+        <!-- Full-window theme backdrop covering title bar, sidebar, and all pages (Dark / Light / Animated RGB Wave). -->
+        <somniaControls:RgbWaveBackground Grid.RowSpan="2" Panel.ZIndex="0" />
         <ui:TitleBar
             Grid.Row="0"
             Title="{DynamicResource SomniaWindowTitle}"
-            Panel.ZIndex="1"
+            Panel.ZIndex="2"
             HorizontalContentAlignment="Center">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="/Resources/SomniaLogo.png" />
             </ui:TitleBar.Icon>
         </ui:TitleBar>
+        <!-- Başlık çubuğu geri tuşu: Ana Sayfa'da gizli, diğer sayfalarda görünür (sol menüyü asla kaydırmaz). -->
+        <!-- Title-bar back button: hidden on Home, visible on other pages without shifting the left navigation pane. -->
+        <ui:Button
+            x:Name="TitleBarBackButton"
+            Grid.Row="0"
+            Panel.ZIndex="3"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center"
+            Margin="114,0,0,0"
+            Padding="8,6"
+            Appearance="Transparent"
+            BorderThickness="0"
+            Icon="{ui:SymbolIcon ArrowLeft24}"
+            ToolTip="{DynamicResource Back}"
+            Visibility="Collapsed"
+            Click="TitleBarBackButton_Click" />
+        <!-- Hızlı tema değiştirme düğmesi (Siyah / Beyaz / RGB Dalga). // Quick theme switcher button (Dark / Light / RGB Wave). -->
+        <ui:Button
+            x:Name="QuickThemeToggleButton"
+            Grid.Row="0"
+            Panel.ZIndex="3"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            Margin="0,0,152,0"
+            Padding="10,5"
+            Appearance="Secondary"
+            FontSize="12"
+            Click="QuickThemeToggleButton_Click"
+            ToolTip="{DynamicResource AppThemeTitle}">
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon x:Name="QuickThemeIcon" Symbol="Sparkle24" FontSize="14" Margin="0,0,6,0" />
+                <TextBlock x:Name="QuickThemeLabel" Text="{DynamicResource AppThemeRgbWave}" VerticalAlignment="Center" />
+            </StackPanel>
+        </ui:Button>
         <ui:NavigationView
             x:Name="RootNavigation"
             Grid.Row="1"
+            Panel.ZIndex="1"
+            Background="Transparent"
             PaneDisplayMode="Left"
             PreviewMouseLeftButtonUp="SomniaNavigationView_PreviewMouseLeftButtonUp"
-            PaneTitle="{DynamicResource SomniaWindowTitle}"
+            PaneOpened="RootNavigation_PaneStateChanged"
+            PaneClosed="RootNavigation_PaneStateChanged"
             OpenPaneLength="240"
-            IsPaneToggleVisible="False"
+            CompactPaneLength="56"
+            IsPaneToggleVisible="True"
+            IsBackButtonVisible="Collapsed"
             IsPaneOpen="True"
             IsTopSeparatorVisible="False"
             IsFooterSeparatorVisible="True"
@@ -53,6 +97,7 @@
                     Icon="{ui:SymbolIcon Home24}"
                     TargetPageType="{x:Type pages:OrbitPage}"
                     Tag="{x:Static contracts:SomniaPageKey.Orbit}" />
+                <ui:NavigationViewItemSeparator />
                 <ui:NavigationViewItem
                     Content="{DynamicResource SomniaCatalogTitle}"
                     Icon="{ui:SymbolIcon Apps24}"

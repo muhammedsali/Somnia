@@ -1073,7 +1073,16 @@ public partial class MainWindow : MicaWindow
         Dispatcher.Invoke(() =>
         {
             UpdateMediaFlyoutCloseButtonVisibility();
-            this.EnableBackdrop(); // ensures the backdrop is enabled as sometimes it gets disabled
+            // Akrilik efekt etkinse DWM opaklık ayarını koru; kapalıysa standart Mica backdrop'unu yenile.
+            // Preserve custom Acrylic opacity when enabled; otherwise restore default Mica backdrop.
+            if (SettingsManager.Current.MediaFlyoutAcrylicWindowEnabled)
+            {
+                WindowBlurHelper.EnableBlur(this);
+            }
+            else
+            {
+                this.EnableBackdrop();
+            }
 
             if (mediaSession == null)
             {
@@ -1974,6 +1983,7 @@ public partial class MainWindow : MicaWindow
 
             SettingsManager.Current.IsPremiumUnlocked = LicenseManager.Instance.IsPremiumUnlocked;
             SettingsManager.SaveSettings();
+            ToggleBlur();
 
             Logger.Info($"Offline license initialized - Premium: {SettingsManager.Current.IsPremiumUnlocked}");
         }
