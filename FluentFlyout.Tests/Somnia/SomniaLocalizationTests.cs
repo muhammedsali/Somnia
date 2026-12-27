@@ -130,7 +130,7 @@ public sealed class SomniaLocalizationTests
             .Where(element => element.Name.LocalName == "NavigationViewItem")
             .ToArray();
 
-        Assert.Equal(11, menuItems.Length);
+        Assert.Equal(14, menuItems.Length);
         foreach (XElement menuItem in menuItems)
         {
             Assert.False(
@@ -217,6 +217,9 @@ public sealed class SomniaLocalizationTests
             "CalendarPage.xaml",
             "FinancePage.xaml",
             "WaterPage.xaml",
+            "FocusPage.xaml",
+            "HabitsPage.xaml",
+            "QuickLinksPage.xaml",
             "LocalDataPage.xaml"
         ];
 
@@ -256,6 +259,45 @@ public sealed class SomniaLocalizationTests
             "TextFillColorPrimaryBrush",
             dialog.ToString(SaveOptions.DisableFormatting),
             StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AllSomniaXamlSymbolIconsAreValid()
+    {
+        string somniaViewsRoot = Path.Combine(
+            FindRepositoryRoot(),
+            "FluentFlyoutWPF",
+            "Somnia",
+            "Views");
+        HashSet<string> validSymbols = Enum.GetNames<Wpf.Ui.Controls.SymbolRegular>()
+            .ToHashSet(StringComparer.Ordinal);
+        List<string> invalid = [];
+
+        foreach (string xamlFile in Directory.GetFiles(somniaViewsRoot, "*.xaml", SearchOption.AllDirectories))
+        {
+            string content = File.ReadAllText(xamlFile);
+            foreach (System.Text.RegularExpressions.Match match in
+                     System.Text.RegularExpressions.Regex.Matches(content, @"\{ui:SymbolIcon\s+([A-Za-z0-9_]+)"))
+            {
+                string symbol = match.Groups[1].Value;
+                if (!validSymbols.Contains(symbol))
+                {
+                    invalid.Add($"{Path.GetFileName(xamlFile)}: {symbol}");
+                }
+            }
+
+            foreach (System.Text.RegularExpressions.Match match in
+                     System.Text.RegularExpressions.Regex.Matches(content, @"Symbol=""([A-Za-z0-9_]+)"""))
+            {
+                string symbol = match.Groups[1].Value;
+                if (!validSymbols.Contains(symbol))
+                {
+                    invalid.Add($"{Path.GetFileName(xamlFile)}: {symbol}");
+                }
+            }
+        }
+
+        Assert.True(invalid.Count == 0, "Invalid SymbolRegular icons found:" + Environment.NewLine + string.Join(Environment.NewLine, invalid));
     }
 
     [Fact]

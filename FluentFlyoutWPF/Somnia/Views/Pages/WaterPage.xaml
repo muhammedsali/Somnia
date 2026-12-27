@@ -6,35 +6,128 @@
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     Background="Transparent">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1000" Margin="16">
-            <TextBlock Text="{DynamicResource SomniaWaterTitle}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,18" />
-            <Grid ColumnDefinitions="*,16,340">
-                <StackPanel>
+        <StackPanel MaxWidth="1000" Margin="20,16,20,32">
+            <!-- Başlık. // Header. -->
+            <StackPanel Margin="0,0,0,18">
+                <TextBlock Text="{DynamicResource SomniaWaterTitle}" FontSize="26" FontWeight="SemiBold" />
+                <ui:TextBlock Appearance="Secondary" Margin="0,4,0,0"
+                              Text="Günlük hidrasyon hedefinizi dairesel gösterge ile takip edin ve seri rekorunuzu koruyun." />
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="360" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Sol: Dairesel ProgressRing Özeti ve 7 Günlük Geçmiş. // Left: Circular ProgressRing Summary and 7-Day History. -->
+                <StackPanel Grid.Column="0">
                     <ui:Card Padding="24">
-                        <StackPanel>
-                            <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaWaterProgress}" FontWeight="Medium" />
-                            <TextBlock Margin="0,8,0,0" FontSize="32" FontWeight="SemiBold"><Run Text="{Binding Overview.TotalMl}" /><Run Text=" / " /><Run Text="{Binding Overview.TargetMl}" /><Run Text=" ml" /></TextBlock>
-                            <ProgressBar Value="{Binding Overview.TotalMl}" Maximum="{Binding Overview.TargetMl}" Height="12" Margin="0,12,0,0" />
-                            <TextBlock Margin="0,8,0,0"><Run Text="{DynamicResource SomniaWaterRemaining}" /><Run Text=" " /><Run Text="{Binding Overview.RemainingMl}" /><Run Text=" ml" /></TextBlock>
-                            <TextBlock Margin="0,8,0,0"><Run Text="{DynamicResource SomniaWaterStreak}" /><Run Text=" " /><Run Text="{Binding Overview.StreakDays}" /></TextBlock>
-                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0" Width="136" Height="136" Margin="0,0,24,0">
+                                <Ellipse Width="132" Height="132" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" StrokeThickness="8" />
+                                <ui:ProgressRing Width="132" Height="132" IsIndeterminate="False"
+                                                 Progress="{Binding ProgressPercent}"
+                                                 Foreground="{DynamicResource SomniaAccentWaterBrush}" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding ProgressPercentLabel}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    <ui:TextBlock Appearance="Secondary" Text="tamamlandı" FontSize="11" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaWaterProgress}" FontWeight="Medium" />
+                                <TextBlock Margin="0,6,0,0" FontSize="30" FontWeight="Bold">
+                                    <Run Text="{Binding Overview.TotalMl, FallbackValue=0, Mode=OneWay}" />
+                                    <Run Text=" / " FontSize="20" FontWeight="Normal" />
+                                    <Run Text="{Binding Overview.TargetMl, FallbackValue=2500, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" />
+                                    <Run Text=" ml" FontSize="16" FontWeight="Normal" />
+                                </TextBlock>
+                                <ProgressBar Value="{Binding Overview.TotalMl}" Maximum="{Binding Overview.TargetMl}" Height="8" Margin="0,12,0,12"
+                                             Foreground="{DynamicResource SomniaAccentWaterBrush}" />
+                                <WrapPanel>
+                                    <Border CornerRadius="8" Padding="10,5" Margin="0,0,8,6" Background="{DynamicResource SomniaAccentWaterTintBrush}">
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SomniaAccentWaterBrush}"><Run Text="{DynamicResource SomniaWaterRemaining}" /><Run Text=": " /><Run Text="{Binding Overview.RemainingMl, FallbackValue=0, Mode=OneWay}" /><Run Text=" ml" /></TextBlock>
+                                    </Border>
+                                    <Border CornerRadius="8" Padding="10,5" Margin="0,0,0,6" Background="{DynamicResource SomniaBadgeSuccessTintBrush}">
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SomniaAccentTasksBrush}"><Run Text="{DynamicResource SomniaWaterStreak}" /><Run Text=": " /><Run Text="{Binding Overview.StreakDays, FallbackValue=0, Mode=OneWay}" /><Run Text=" gün" /></TextBlock>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Grid>
                     </ui:Card>
-                    <TextBlock Text="{DynamicResource SomniaWaterHistory}" FontSize="18" FontWeight="SemiBold" Margin="0,18,0,8" />
+
+                    <TextBlock Text="{DynamicResource SomniaWaterHistory}" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,10" />
                     <ItemsControl ItemsSource="{Binding Overview.History}">
-                        <ItemsControl.ItemTemplate><DataTemplate><ui:CardControl Margin="0,0,0,8" Icon="{ui:SymbolIcon Drop24}"><ui:CardControl.Header><TextBlock Text="{Binding Date, StringFormat={}{0:d}}" /></ui:CardControl.Header><TextBlock Text="{Binding TotalMl, StringFormat={}{0} ml}" FontWeight="SemiBold" /></ui:CardControl></DataTemplate></ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ui:CardControl Margin="0,0,0,8" Padding="12" Icon="{ui:SymbolIcon Drop24}">
+                                    <ui:CardControl.Header>
+                                        <TextBlock Text="{Binding Date, Converter={StaticResource SomniaDateConverter}}" FontWeight="Medium" />
+                                    </ui:CardControl.Header>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center">
+                                            <Run Text="{Binding TotalMl, Mode=OneWay}" />
+                                            <Run Text=" / " Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            <Run Text="{Binding TargetMl, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            <Run Text=" ml" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </TextBlock>
+                                        <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="18" Margin="10,0,0,0"
+                                                       Foreground="{DynamicResource SomniaAccentTasksBrush}"
+                                                       Visibility="{Binding GoalMet, Converter={StaticResource BoolToVisibleCollapsedConverter}}" />
+                                    </StackPanel>
+                                </ui:CardControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
+
+                <!-- Sağ: Hızlı Ekleme, Günlük Hedef ve Bugünkü Kayıtlar. // Right: Quick Intake, Daily Target, and Today's Logs. -->
                 <StackPanel Grid.Column="2">
-                    <ui:CardControl Icon="{ui:SymbolIcon DrinkCoffee24}" Margin="0,0,0,12">
-                        <ui:CardControl.Header><TextBlock Text="{DynamicResource SomniaWaterQuickIntake}" FontWeight="Medium" /></ui:CardControl.Header>
-                        <WrapPanel><ui:Button Appearance="Primary" Content="{DynamicResource SomniaWaterAddGlass}" Tag="250" Click="AddIntake_Click" Margin="0,0,8,0" /><ui:Button Appearance="Secondary" Content="{DynamicResource SomniaWaterAddBottle}" Tag="500" Click="AddIntake_Click" /></WrapPanel>
-                    </ui:CardControl>
-                    <ui:Card Padding="16" Margin="0,0,0,12">
-                        <StackPanel><TextBlock Text="{DynamicResource SomniaWaterTarget}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" /><ui:TextBox Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" Margin="0,0,0,10" /><ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Save24}" Content="{DynamicResource SomniaWaterSaveTarget}" Click="SaveTarget_Click" /></StackPanel>
+                    <ui:Card Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SomniaWaterQuickIntake}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12" />
+                            <WrapPanel>
+                                <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Drop24}" Content="+200 ml" Tag="200" Click="AddIntake_Click" Margin="0,0,8,8" />
+                                <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Drop24}" Content="{DynamicResource SomniaWaterAddGlass}" Tag="250" Click="AddIntake_Click" Margin="0,0,8,8" />
+                                <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon DrinkCoffee24}" Content="{DynamicResource SomniaWaterAddBottle}" Tag="500" Click="AddIntake_Click" Margin="0,0,0,8" />
+                            </WrapPanel>
+                        </StackPanel>
                     </ui:Card>
-                    <TextBlock Text="{DynamicResource SomniaWaterIntakeHistory}" FontSize="18" FontWeight="SemiBold" Margin="0,6,0,8" />
+
+                    <ui:Card Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource SomniaWaterTarget}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <ui:TextBox Text="{Binding TargetText, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" Margin="0,0,0,12" />
+                            <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Save24}" Content="{DynamicResource SomniaWaterSaveTarget}" Click="SaveTarget_Click" />
+                        </StackPanel>
+                    </ui:Card>
+
+                    <TextBlock Text="{DynamicResource SomniaWaterIntakeHistory}" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,10" />
                     <ItemsControl ItemsSource="{Binding Overview.Intakes}">
-                        <ItemsControl.ItemTemplate><DataTemplate><ui:CardControl Margin="0,0,0,8" Icon="{ui:SymbolIcon Drop24}"><ui:CardControl.Header><StackPanel><TextBlock Text="{Binding Label}" /><ui:TextBlock Appearance="Secondary" Text="{Binding RecordedAt, StringFormat={}{0:t}}" /></StackPanel></ui:CardControl.Header><TextBlock Text="{Binding AmountMl, StringFormat={}{0} ml}" FontWeight="SemiBold" /></ui:CardControl></DataTemplate></ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ui:CardControl Margin="0,0,0,8" Padding="12" Icon="{ui:SymbolIcon Drop24}">
+                                    <ui:CardControl.Header>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Label}" FontWeight="Medium" />
+                                            <ui:TextBlock Appearance="Secondary" FontSize="12"
+                                                          Text="{Binding RecordedAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time}" />
+                                        </StackPanel>
+                                    </ui:CardControl.Header>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding AmountMl, StringFormat={}{0} ml}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Delete24}" Tag="{Binding}" ToolTip="Sil" Click="DeleteIntake_Click" />
+                                    </StackPanel>
+                                </ui:CardControl>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
             </Grid>

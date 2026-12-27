@@ -123,6 +123,25 @@ public sealed class WaterService(IDbContextFactory<SomniaDbContext> dbContextFac
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    // Hatalı veya iptal edilen su tüketim kaydını siler. // Deletes an erroneous or canceled water intake entry.
+    public async Task DeleteIntakeAsync(
+        Guid intakeId,
+        CancellationToken cancellationToken = default)
+    {
+        int entityId = FromPublicId(intakeId);
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        WaterIntakeEntity? entity = await context.WaterIntakes.SingleOrDefaultAsync(
+            candidate => candidate.Id == entityId,
+            cancellationToken);
+        if (entity is null)
+        {
+            return;
+        }
+
+        context.WaterIntakes.Remove(entity);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     private static int GetStreak(
         DateOnly date,
         IReadOnlyList<WaterDayGoalEntity> goals,
@@ -185,5 +204,18 @@ public sealed class WaterService(IDbContextFactory<SomniaDbContext> dbContextFac
 
     private static Guid ToPublicId(int id) =>
         new(id, (short)0x5749, 0, new byte[8]);
+
+    private static int FromPublicId(Guid id)
+    {
+        byte[] bytes = id.ToByteArray();
+        byte[] expected = ToPublicId(1).ToByteArray();
+        int entityId = BitConverter.ToInt32(bytes, 0);
+        if (id == Guid.Empty || !bytes.Skip(4).SequenceEqual(expected.Skip(4)) || entityId <= 0)
+        {
+            throw new ArgumentException("The identifier is not a valid Somnia water intake identifier.", nameof(id));
+        }
+
+        return entityId;
+    }
 
 }

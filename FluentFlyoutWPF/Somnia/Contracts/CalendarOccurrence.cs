@@ -1,5 +1,6 @@
 namespace FluentFlyoutWPF.Somnia.Contracts;
 
+// Belirli bir tarih aralığına açılmış takvim etkinliği örneği. // Calendar event occurrence expanded into a requested date range.
 public sealed record CalendarOccurrence(
     Guid EventId,
     string Title,
@@ -11,4 +12,5 @@ public sealed record CalendarOccurrence(
     RecurrenceFrequency Frequency,
     int Interval,
     IReadOnlyList<DayOfWeek> SelectedWeekdays,
-    DateOnly? EndDate);
+    DateOnly? EndDate,
+    string Description = "");

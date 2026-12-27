@@ -258,7 +258,7 @@
     <system:String x:Key="AnonymousUsageDataTitle">傳送匿名使用資料</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextLoopForeverDescription">讓文字固定朝同一方向無限循環，而非來回滾動</system:String>
     <system:String x:Key="AppFilteringTitle">應用程式篩選</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">首頁</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">已安裝模組</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">插槽</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbit 中沒有已安裝的模組。</system:String>
@@ -379,7 +379,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">水杯</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">水瓶</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">首頁</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">筆記</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">財務</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">本月</system:String>
@@ -393,4 +393,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">開啟任務</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">開啟行事曆</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">快速連結</system:String>
 </ResourceDictionary>

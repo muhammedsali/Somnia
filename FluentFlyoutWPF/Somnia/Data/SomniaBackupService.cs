@@ -21,7 +21,11 @@ public sealed class SomniaBackupService(string databasePath)
         "WaterIntakes",
         "Tasks",
         "CalendarEvents",
-        "SomniaPreferences"
+        "SomniaPreferences",
+        "FocusSessions",
+        "Habits",
+        "HabitLogs",
+        "QuickLinks"
     ];
 
     public async Task<string> CreateSafetyCopyAsync(CancellationToken cancellationToken = default)

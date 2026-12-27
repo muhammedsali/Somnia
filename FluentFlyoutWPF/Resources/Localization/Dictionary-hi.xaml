@@ -245,7 +245,7 @@
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedTitle">ऊपर-नीचे करने की गति</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedDescription">लेख ऊपर-नीचे करनो की गति (पिक्सेल/सेकंड)। प्रीसेट 20 है।</system:String>
     <system:String x:Key="OnboardingStepsCounter">{1} में से {0} चरण</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">होम</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">इंस्टॉल किए गए मॉड्यूल</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">स्लॉट</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbit में कोई मॉड्यूल इंस्टॉल नहीं है।</system:String>
@@ -366,7 +366,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">गिलास</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">बोतल</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">होम</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">नोट्स</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">वित्त</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">इस महीने</system:String>
@@ -380,4 +380,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">कार्य खोलें</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">कैलेंडर खोलें</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">त्वरित लिंक</system:String>
 </ResourceDictionary>

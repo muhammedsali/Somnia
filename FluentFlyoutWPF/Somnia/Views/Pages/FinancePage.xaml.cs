@@ -3,10 +3,13 @@ using System.Windows;
 using System.Windows.Controls;
 using FluentFlyoutWPF.Somnia.Contracts;
 using FluentFlyoutWPF.Somnia.Data.Entities;
+using FluentFlyoutWPF.Somnia.Services;
 using FluentFlyoutWPF.Somnia.ViewModels;
 
 namespace FluentFlyoutWPF.Somnia.Views.Pages;
 
+// Finans sayfası arka plan kodu; tr-TR tutar ayrıştırma ve işlem yönetimini sağlar.
+// Code-behind for Finance page with tr-TR decimal parsing and transaction actions.
 public partial class FinancePage : Page
 {
     public FinancePage()
@@ -35,21 +38,16 @@ public partial class FinancePage : Page
     {
         try
         {
-            if (!decimal.TryParse(
-                    AmountTextBox.Text,
-                    NumberStyles.Number,
-                    CultureInfo.CurrentCulture,
-                    out decimal amount) ||
-                amount <= 0m)
+            if (!TryParseTurkishDecimal(AmountTextBox.Text, out decimal amount) || amount <= 0m)
             {
-                throw new FormatException("Enter a positive transaction amount.");
+                throw new FormatException("Pozitif bir tutar girin (ör. 250 veya 125,50).");
             }
 
             if (CategoryComboBox.SelectedValue is not Guid categoryId ||
                 TypeComboBox.SelectedItem is not ComboBoxItem { Tag: FinanceTransactionType type } ||
                 TransactionDatePicker.SelectedDate is not DateTime transactionDate)
             {
-                throw new InvalidOperationException("Select a category, transaction type, and date.");
+                throw new InvalidOperationException("Kategori, işlem türü ve tarih seçin.");
             }
 
             await ViewModel.AddTransactionAsync(new FinanceTransactionDraft
@@ -69,18 +67,30 @@ public partial class FinancePage : Page
         }
     }
 
+    private async void DeleteTransaction_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: FinanceTransactionOverview transaction })
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.DeleteTransactionAsync(transaction.Id);
+        }
+        catch (Exception exception)
+        {
+            ShowOperationError(exception);
+        }
+    }
+
     private async void SaveBudget_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (!decimal.TryParse(
-                    ViewModel.BudgetLimitText,
-                    NumberStyles.Number,
-                    CultureInfo.CurrentCulture,
-                    out decimal limit) ||
-                limit < 0m)
+            if (!TryParseTurkishDecimal(ViewModel.BudgetLimitText, out decimal limit) || limit < 0m)
             {
-                throw new FormatException("Enter a non-negative budget limit.");
+                throw new FormatException("Geçerli bir bütçe limiti girin.");
             }
 
             await ViewModel.SetBudgetLimitAsync(limit);
@@ -103,14 +113,18 @@ public partial class FinancePage : Page
         }
     }
 
+    private static bool TryParseTurkishDecimal(string? raw, out decimal value)
+    {
+        string cleaned = (raw ?? string.Empty).Replace("₺", string.Empty).Trim();
+        return decimal.TryParse(cleaned, NumberStyles.Number, SomniaFormatters.TurkishCulture, out value) ||
+               decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+    }
+
     private void ShowOperationError(Exception exception)
     {
-        string details = exception is ArgumentException or FormatException or InvalidOperationException
-            ? FindResource("SomniaWorkspaceInvalidInput").ToString()!
-            : exception.Message;
         MessageBox.Show(
             Window.GetWindow(this),
-            $"{FindResource("SomniaWorkspaceOperationFailed")}{Environment.NewLine}{details}",
+            $"{FindResource("SomniaWorkspaceOperationFailed")}{Environment.NewLine}{exception.Message}",
             FindResource("SomniaFinanceTitle").ToString(),
             MessageBoxButton.OK,
             MessageBoxImage.Error);

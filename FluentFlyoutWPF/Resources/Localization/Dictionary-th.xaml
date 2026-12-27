@@ -76,7 +76,7 @@
     <system:String x:Key="TaskbarWidgetPosition">ตำแหน่งวิดเจ็ต</system:String>
     <system:String x:Key="TaskbarWidgetPaddingSettingsTitle">ตั้งค่าระยะห่างของวิดเจ็ต</system:String>
     <system:String x:Key="SessionSwitcherAuto">อัตโนมัติ</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">หน้าหลัก</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">โมดูลที่ติดตั้ง</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">ช่อง</system:String>
     <system:String x:Key="SomniaOrbitEmpty">ไม่มีโมดูลที่ติดตั้งใน Orbit</system:String>
@@ -197,7 +197,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">แก้ว</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">ขวด</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">หน้าหลัก</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">โน้ต</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">การเงิน</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">เดือนนี้</system:String>
@@ -211,4 +211,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">เปิดงาน</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">เปิดปฏิทิน</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">ลิงก์ด่วน</system:String>
 </ResourceDictionary>

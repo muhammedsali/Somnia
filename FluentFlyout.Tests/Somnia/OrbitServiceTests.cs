@@ -22,19 +22,22 @@ public sealed class OrbitServiceTests
         Assert.Equal(SomniaDefaults.MaxOrbitSlots, orbit.MaxSlots);
         Assert.Equal(5, orbit.UsedSlots);
         Assert.Equal(
-            new[] { "notes", "finance", "water", "tasks", "calendar" },
+            new[] { "notes", "tasks", "calendar", "finance", "water" },
             orbit.InstalledModules.Select(module => module.Id));
     }
 
     [Fact]
-    public async Task SetInstalledAsync_PersistsAcrossContexts()
+    public async Task SetInstalledAsync_PersistsAcrossContextsAndRaisesModulesChanged()
     {
         using DatabaseWorkspace workspace = new();
         await InitializeDatabaseAsync(workspace.DatabasePath);
         OrbitService service = new(SomniaDatabase.CreateFactory(workspace.DatabasePath));
+        int changedCount = 0;
+        service.ModulesChanged += () => changedCount++;
 
         await service.SetInstalledAsync("notes", false);
 
+        Assert.Equal(1, changedCount);
         using SomniaDbContext reopenedContext =
             SomniaDatabase.CreateFactory(workspace.DatabasePath).CreateDbContext();
         var module = await reopenedContext.OrbitModules.SingleAsync(item => item.Id == "notes");
@@ -49,7 +52,7 @@ public sealed class OrbitServiceTests
         await InitializeDatabaseAsync(workspace.DatabasePath);
         OrbitService service = new(SomniaDatabase.CreateFactory(workspace.DatabasePath));
 
-        await service.SetInstalledAsync("finance", false);
+        await service.SetInstalledAsync("tasks", false);
         await service.SetInstalledAsync("focus", true);
 
         using SomniaDbContext reopenedContext =
@@ -60,7 +63,7 @@ public sealed class OrbitServiceTests
     }
 
     [Fact]
-    public async Task SetInstalledAsync_RejectsInstallWhenEightSlotsAreFull()
+    public async Task SetInstalledAsync_AllowsInstallingAllEightNativeModules()
     {
         using DatabaseWorkspace workspace = new();
         await InitializeDatabaseAsync(workspace.DatabasePath);
@@ -68,10 +71,10 @@ public sealed class OrbitServiceTests
 
         await service.SetInstalledAsync("focus", true);
         await service.SetInstalledAsync("habits", true);
-        await service.SetInstalledAsync("journal", true);
+        await service.SetInstalledAsync("quicklinks", true);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
-            () => service.SetInstalledAsync("health", true));
+        OrbitOverview orbit = await service.GetOrbitAsync();
+        Assert.Equal(SomniaDefaults.MaxOrbitSlots, orbit.UsedSlots);
     }
 
     private static async Task InitializeDatabaseAsync(string databasePath)

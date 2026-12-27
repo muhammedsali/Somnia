@@ -258,7 +258,7 @@ Lưu ý: Vì đây là một dự án mã nguồn mở, các tính năng này c�
     <system:String x:Key="SessionSwitcherAuto">Tự động</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">Thay đổi phiên</system:String>
     <system:String x:Key="RelatedSettingsTitle">Cài đặt liên quan</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Trang chủ</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Mô-đun đã cài đặt</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Vị trí</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Chưa có mô-đun nào được cài đặt trong Orbit.</system:String>
@@ -379,7 +379,7 @@ Lưu ý: Vì đây là một dự án mã nguồn mở, các tính năng này c�
     <system:String x:Key="SomniaWaterLabelGlass">Cốc</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Chai</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Trang chủ</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Ghi chú</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Tài chính</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Tháng này</system:String>
@@ -393,4 +393,5 @@ Lưu ý: Vì đây là một dự án mã nguồn mở, các tính năng này c�
 <system:String x:Key="SomniaOrbitTasksNavigation">Mở tác vụ</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Mở lịch</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Liên kết nhanh</system:String>
 </ResourceDictionary>

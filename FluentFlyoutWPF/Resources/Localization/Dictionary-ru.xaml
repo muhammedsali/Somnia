@@ -265,7 +265,7 @@
     <system:String x:Key="TaskbarWidgetShowMediaPlayerIconDescription">Отображает значок медиаплеера в правом нижнем углу обложки альбома</system:String>
     <system:String x:Key="ChangelogAllUpdatesTitle">Все обновления</system:String>
     <system:String x:Key="ChangelogOpenOnlineButton">Открыть список изменений</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Главная</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Установленные модули</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Слоты</system:String>
     <system:String x:Key="SomniaOrbitEmpty">В Orbit нет установленных модулей.</system:String>
@@ -386,7 +386,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">Стакан</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Бутылка</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Главная</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Заметки</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Финансы</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">В этом месяце</system:String>
@@ -400,4 +400,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">Открыть задачи</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Открыть календарь</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Быстрые ссылки</system:String>
 </ResourceDictionary>

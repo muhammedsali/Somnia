@@ -76,7 +76,7 @@ nasumičnu reprodukciju i informacije o mediju</system:String>
     <system:String x:Key="TaskbarWidgetBackgroundBlurTitle">Pozadinsko Zamućenje</system:String>
     <system:String x:Key="TaskbarWidgetBackgroundBlurDescription">Dodaj efekt pozadinskog zamućenja widgetu za traku</system:String>
     <system:String x:Key="TaskbarWidgetHideCompletelyTitle">Kompletno Sakrij Kada Nema Nikakvog Medija</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Početna</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Instalirani moduli</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Mjesta</system:String>
     <system:String x:Key="SomniaOrbitEmpty">U Orbitu nema instaliranih modula.</system:String>
@@ -197,7 +197,7 @@ nasumičnu reprodukciju i informacije o mediju</system:String>
     <system:String x:Key="SomniaWaterLabelGlass">Čaša</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Boca</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Početna</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Bilješke</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Financije</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Ovaj mjesec</system:String>
@@ -211,4 +211,5 @@ nasumičnu reprodukciju i informacije o mediju</system:String>
 <system:String x:Key="SomniaOrbitTasksNavigation">Otvori zadatke</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Otvori kalendar</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Brze veze</system:String>
 </ResourceDictionary>

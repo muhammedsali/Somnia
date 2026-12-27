@@ -1,5 +1,6 @@
 namespace FluentFlyoutWPF.Somnia.Contracts;
 
+// Somnia içi sayfa yönlendirme anahtarları. // Internal page navigation keys for Somnia.
 public enum SomniaPageKey
 {
     Orbit,
@@ -9,5 +10,8 @@ public enum SomniaPageKey
     Calendar,
     Finance,
     Water,
+    Focus,
+    Habits,
+    QuickLinks,
     LocalData
 }

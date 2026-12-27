@@ -48,6 +48,12 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
+
                     b.Property<DateTime>("EndAt")
                         .HasColumnType("TEXT");
 
@@ -63,10 +69,19 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
 
+                    b.Property<string>("GoogleEventId")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Interval")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(1);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Location")
                         .IsRequired()
@@ -79,12 +94,19 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc));
+
                     b.Property<int>("WeekdaysMask")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GoogleEventId");
 
                     b.HasIndex("StartAt");
 
@@ -119,6 +141,88 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                     b.HasIndex("BudgetCategoryId");
 
                     b.ToTable("FinanceTransactions");
+                });
+
+            modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.FocusSessionEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SessionType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompletedAt");
+
+                    b.ToTable("FocusSessions");
+                });
+
+            modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.HabitEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Habits");
+                });
+
+            modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.HabitLogEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("CompletedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HabitId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HabitId", "CompletedDate")
+                        .IsUnique();
+
+                    b.ToTable("HabitLogs");
                 });
 
             modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.NoteChecklistItemEntity", b =>
@@ -167,8 +271,17 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                     b.Property<int>("FolderId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("GoogleDriveFileId")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsArchived")
                         .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("IsPinned")
                         .HasColumnType("INTEGER");
@@ -188,6 +301,8 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
 
                     b.HasIndex("FolderId");
 
+                    b.HasIndex("GoogleDriveFileId");
+
                     b.ToTable("Notes");
                 });
 
@@ -199,6 +314,10 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
 
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("GoogleDriveFolderId")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -241,6 +360,43 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                     b.ToTable("OrbitModules");
                 });
 
+            modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.QuickLinkEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QuickLinks");
+                });
+
             modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.SomniaPreferenceEntity", b =>
                 {
                     b.Property<string>("Key")
@@ -272,11 +428,30 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                     b.Property<DateTime?>("DueAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("GoogleTaskId")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GoogleTaskListId")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsTopPriority")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
 
                     b.Property<int>("Priority")
                         .HasColumnType("INTEGER");
@@ -291,6 +466,8 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DueAt");
+
+                    b.HasIndex("GoogleTaskId");
 
                     b.ToTable("Tasks");
                 });
@@ -342,6 +519,17 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
                     b.Navigation("BudgetCategory");
                 });
 
+            modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.HabitLogEntity", b =>
+                {
+                    b.HasOne("FluentFlyoutWPF.Somnia.Data.Entities.HabitEntity", "Habit")
+                        .WithMany("Logs")
+                        .HasForeignKey("HabitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Habit");
+                });
+
             modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.NoteChecklistItemEntity", b =>
                 {
                     b.HasOne("FluentFlyoutWPF.Somnia.Data.Entities.NoteEntity", "Note")
@@ -367,6 +555,11 @@ namespace FluentFlyoutWPF.Somnia.Data.Migrations
             modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.BudgetCategoryEntity", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.HabitEntity", b =>
+                {
+                    b.Navigation("Logs");
                 });
 
             modelBuilder.Entity("FluentFlyoutWPF.Somnia.Data.Entities.NoteEntity", b =>

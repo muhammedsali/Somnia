@@ -258,7 +258,7 @@ Nota: Como proyecto de código abierto, estas opciones también están disponibl
     <system:String x:Key="TaskbarWidgetScrollVolumePlayer">Volumen del Reproductor</system:String>
     <system:String x:Key="TaskbarWidgetScrollVolumeMaster">Volumen principal</system:String>
     <system:String x:Key="OpenMediaPlayerText">Abrir el reproductor</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Inicio</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Módulos instalados</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Espacios</system:String>
     <system:String x:Key="SomniaOrbitEmpty">No hay módulos instalados en Orbit.</system:String>
@@ -379,7 +379,7 @@ Nota: Como proyecto de código abierto, estas opciones también están disponibl
     <system:String x:Key="SomniaWaterLabelGlass">Vaso</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Botella</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Inicio</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Notas</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Finanzas</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Este mes</system:String>
@@ -393,4 +393,5 @@ Nota: Como proyecto de código abierto, estas opciones también están disponibl
 <system:String x:Key="SomniaOrbitTasksNavigation">Abrir tareas</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Abrir calendario</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Accesos rápidos</system:String>
 </ResourceDictionary>

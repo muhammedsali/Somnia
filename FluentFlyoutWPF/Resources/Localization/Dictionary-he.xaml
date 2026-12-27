@@ -258,7 +258,7 @@
     <system:String x:Key="TaskbarWidgetScrollVolumePlayer">פועל (עוצמת שמע של הנגן)</system:String>
     <system:String x:Key="OnboardingTitle">בואו נתחיל</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">החלף נגן</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">בית</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">מודולים מותקנים</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">משבצות</system:String>
     <system:String x:Key="SomniaOrbitEmpty">אין מודולים מותקנים ב-Orbit.</system:String>
@@ -379,7 +379,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">כוס</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">בקבוק</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">בית</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">הערות</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">כספים</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">החודש</system:String>
@@ -393,4 +393,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">פתיחת משימות</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">פתיחת לוח שנה</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">קישורים מהירים</system:String>
 </ResourceDictionary>

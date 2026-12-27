@@ -3,10 +3,12 @@ using System.Windows;
 using System.Windows.Controls;
 using FluentFlyoutWPF.Somnia.Contracts;
 using FluentFlyoutWPF.Somnia.Data.Entities;
+using FluentFlyoutWPF.Somnia.Services;
 using FluentFlyoutWPF.Somnia.ViewModels;
 
 namespace FluentFlyoutWPF.Somnia.Views.Pages;
 
+// Görevler sayfası arka plan kodu. // Code-behind for Tasks page.
 public partial class TasksPage : Page
 {
     public TasksPage()
@@ -39,45 +41,48 @@ public partial class TasksPage : Page
         try
         {
             DateTime? dueAt = null;
-            TimeOnly dueTime = default;
             bool hasDate = DueDatePicker.SelectedDate is not null;
             bool hasTime = !string.IsNullOrWhiteSpace(DueTimeTextBox.Text);
-            if (hasDate != hasTime)
-            {
-                throw new FormatException("Enter both a due date and a due time, or leave both empty.");
-            }
 
-            if (hasDate &&
-                !TimeOnly.TryParse(
-                    DueTimeTextBox.Text,
-                    CultureInfo.CurrentCulture,
-                    DateTimeStyles.None,
-                    out dueTime))
+            if (hasTime && !hasDate)
             {
-                throw new FormatException("Enter a valid due time.");
+                throw new FormatException("Saat girdiğinizde bir son tarih de seçin.");
             }
 
             if (hasDate)
             {
+                TimeOnly dueTime = new(18, 0);
+                if (hasTime &&
+                    !TimeOnly.TryParse(
+                        DueTimeTextBox.Text,
+                        SomniaFormatters.TurkishCulture,
+                        DateTimeStyles.None,
+                        out dueTime))
+                {
+                    throw new FormatException("Geçerli bir saat girin (ör. 18:00).");
+                }
+
                 dueAt = DateTime.SpecifyKind(DueDatePicker.SelectedDate!.Value.Date + dueTime.ToTimeSpan(), DateTimeKind.Local);
             }
 
             int priority = 0;
             if (!string.IsNullOrWhiteSpace(PriorityTextBox.Text) &&
-                !int.TryParse(PriorityTextBox.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out priority))
+                !int.TryParse(PriorityTextBox.Text, NumberStyles.Integer, SomniaFormatters.TurkishCulture, out priority))
             {
-                throw new FormatException("Enter a valid task priority.");
+                throw new FormatException("Geçerli bir öncelik sayısı girin.");
             }
 
             await ViewModel.CreateAsync(new TaskDraft
             {
                 Title = TitleTextBox.Text,
+                Notes = NotesTextBox.Text,
                 Category = CategoryTextBox.Text,
                 Priority = priority,
                 IsTopPriority = TopPriorityCheckBox.IsChecked == true,
                 DueAt = dueAt
             });
             TitleTextBox.Clear();
+            NotesTextBox.Clear();
             CategoryTextBox.Clear();
             PriorityTextBox.Clear();
             DueDatePicker.SelectedDate = null;
@@ -107,10 +112,27 @@ public partial class TasksPage : Page
         }
     }
 
+    private async void DeleteTask_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: SomniaTaskEntity task })
+        {
+            return;
+        }
+
+        try
+        {
+            await ViewModel.DeleteAsync(task.Id);
+        }
+        catch (Exception exception)
+        {
+            ShowOperationError(exception);
+        }
+    }
+
     private void ShowOperationError(Exception exception)
     {
         string details = exception is ArgumentException or FormatException or InvalidOperationException
-            ? FindResource("SomniaWorkspaceInvalidInput").ToString()!
+            ? exception.Message
             : exception.Message;
         MessageBox.Show(
             Window.GetWindow(this),

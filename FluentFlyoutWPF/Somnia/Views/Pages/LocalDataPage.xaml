@@ -5,21 +5,218 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     Background="Transparent">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1000" Margin="16">
-            <TextBlock Text="{DynamicResource SomniaLocalDataTitle}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
-            <ui:InfoBar Title="{DynamicResource SomniaLocalDataDescription}" IsOpen="True" Severity="Informational" IsClosable="False" Margin="0,0,0,12" />
+        <StackPanel MaxWidth="1000" Margin="20,16,20,32">
+            <!-- Sayfa Başlığı. // Page Header. -->
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="{DynamicResource SomniaLocalDataTitle}" FontSize="26" FontWeight="SemiBold" />
+                <ui:TextBlock Appearance="Secondary" Margin="0,4,0,0"
+                              Text="Local-First SQLite veritabanınızı yönetin ve isteğe bağlı çift yönlü Google Entegrasyonunu yapılandırın." />
+            </StackPanel>
+
+            <!-- İşlem ilerleme çubuğu. // Operation busy indicator. -->
+            <ProgressBar Height="4" IsIndeterminate="{Binding IsBusy}" Margin="0,0,0,12">
+                <ProgressBar.Style>
+                    <Style TargetType="ProgressBar">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ProgressBar.Style>
+            </ProgressBar>
+
+            <!-- Google Entegrasyonu Bildirim Çubuğu. // Google Integration Feedback InfoBar. -->
+            <ui:InfoBar
+                Title="{Binding GoogleNotificationTitle}"
+                Message="{Binding GoogleNotificationMessage}"
+                IsOpen="{Binding HasGoogleNotification, Mode=TwoWay}"
+                IsClosable="True"
+                Margin="0,0,0,14">
+                <ui:InfoBar.Style>
+                    <Style TargetType="ui:InfoBar">
+                        <Setter Property="Severity" Value="Success" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsGoogleNotificationError}" Value="True">
+                                <Setter Property="Severity" Value="Error" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ui:InfoBar.Style>
+            </ui:InfoBar>
+
+            <!-- BÖLÜM 1: GOOGLE ENTEGRASYONU. // SECTION 1: GOOGLE INTEGRATION. -->
+            <TextBlock Text="Google Entegrasyonu (Local-First + Çift Yönlü Senkronizasyon)" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,10" />
+
+            <!-- Bağlantı Durumu ve Ana Aksiyon Kartı. // Connection Status & Primary Actions Card. -->
+            <ui:Card Padding="18" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="48" Height="48" CornerRadius="12" Margin="0,0,14,0"
+                            Background="{DynamicResource SomniaAccentGoogleTintBrush}">
+                        <ui:SymbolIcon Symbol="CloudSync24" FontSize="24"
+                                       Foreground="{DynamicResource SomniaAccentGoogleBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding ConnectedAccountDisplay}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Border CornerRadius="6" Padding="8,2" Margin="10,0,0,0"
+                                    Background="{DynamicResource SomniaBadgeSuccessTintBrush}"
+                                    Visibility="{Binding IsGoogleConnected, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="Bağlı" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SomniaAccentTasksBrush}" />
+                            </Border>
+                            <Border CornerRadius="6" Padding="8,2" Margin="10,0,0,0"
+                                    Background="{DynamicResource SomniaBadgeNeutralTintBrush}"
+                                    Visibility="{Binding IsGoogleConnected, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}">
+                                <ui:TextBlock Appearance="Secondary" Text="Çevrimdışı / Bağlı Değil" FontSize="11" />
+                            </Border>
+                        </StackPanel>
+                        <ui:TextBlock Appearance="Secondary" FontSize="12" Margin="0,4,0,0">
+                            <Run Text="Son senkronizasyon: " />
+                            <Run Text="{Binding LastSyncedDisplay, Mode=OneWay}" />
+                        </ui:TextBlock>
+                        <ui:TextBlock Appearance="Secondary" Text="{Binding LastSyncSummary}" FontSize="12" Margin="0,2,0,0"
+                                      TextWrapping="Wrap"
+                                      Visibility="{Binding LastSyncSummary, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon PersonKey24}" Content="Google ile Bağlan"
+                                   IsEnabled="{Binding CanConnectGoogle}"
+                                   Command="{Binding ConnectGoogleCommand}"
+                                   Visibility="{Binding IsGoogleConnected, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}" />
+
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsGoogleConnected, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon ArrowSync24}" Content="Şimdi Senkronize Et"
+                                       IsEnabled="{Binding CanSyncGoogle}"
+                                       Command="{Binding SyncNowCommand}" Margin="0,0,8,0" />
+                            <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon SignOut24}" Content="Bağlantıyı Kes"
+                                       IsEnabled="{Binding CanStartOperation}"
+                                       Command="{Binding DisconnectGoogleCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </ui:Card>
+
+            <!-- OAuth 2.0 Kimlik Bilgileri Yapılandırma Kartı. // OAuth 2.0 Client Credentials Card. -->
+            <ui:Card Padding="18" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Google OAuth 2.0 Kimlik Bilgileri (Masaüstü Uygulaması)" FontSize="15" FontWeight="SemiBold" />
+                            <ui:TextBlock Appearance="Secondary" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"
+                                          Text="client_secret.json dosyanızı seçin veya Client ID / Secret girin. Tüm anahtarlar ve tokenlar Windows DPAPI ile şifrelenerek saklanır." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon ArrowUpload24}" Content="client__secret.json Seç"
+                                       IsEnabled="{Binding CanStartOperation}" Click="ImportClientSecret_Click" Margin="0,0,8,0" />
+                            <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Delete24}" Content="Temizle"
+                                       IsEnabled="{Binding CanStartOperation}"
+                                       Visibility="{Binding HasClientCredentials, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                       Command="{Binding ClearCredentialsCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border CornerRadius="8" Padding="12,8" Margin="0,0,0,12"
+                            Background="{DynamicResource SomniaBadgeSuccessTintBrush}"
+                            Visibility="{Binding HasClientCredentials, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ShieldCheckmark24" FontSize="18" Foreground="{DynamicResource SomniaAccentTasksBrush}" Margin="0,0,8,0" />
+                            <TextBlock Text="Google OAuth istemci kimlik bilgileri Windows DPAPI ile şifreli olarak hazır."
+                                       Foreground="{DynamicResource SomniaAccentTasksBrush}" VerticalAlignment="Center" FontWeight="Medium" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- İsteğe bağlı manuel Client ID / Client Secret girişi. // Optional manual Client ID / Client Secret entry. -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox Grid.Column="0" PlaceholderText="Manuel Client ID"
+                                    Text="{Binding ManualClientId, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBox Grid.Column="2" PlaceholderText="Manuel Client Secret"
+                                    Text="{Binding ManualClientSecret, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button Grid.Column="4" Appearance="Secondary" Icon="{ui:SymbolIcon Save24}" Content="Kaydet"
+                                   IsEnabled="{Binding CanStartOperation}" Command="{Binding SaveManualCredentialsCommand}" />
+                    </Grid>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Modül Bazlı Senkronizasyon Anahtarları. // Per-Module Sync Toggles. -->
+            <ui:CardControl Icon="{ui:SymbolIcon CalendarLtr24}" Margin="0,0,0,6">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="Takvim ↔ Google Calendar API v3" FontWeight="Medium" />
+                        <ui:TextBlock Appearance="Secondary" FontSize="12"
+                                      Text="Etkinlikleri ve tekrarlayan rutinleri (RRULE) çift yönlü Last-Write-Wins ile eşitler." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding SyncCalendarEnabled, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon TaskListSquareLtr24}" Margin="0,0,0,6">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="Görevler ↔ Google Tasks API v1" FontWeight="Medium" />
+                        <ui:TextBlock Appearance="Secondary" FontSize="12"
+                                      Text="Görev başlıkları, açıklamalar, son tarihler ve tamamlanma durumlarını çift yönlü eşitler." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding SyncTasksEnabled, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <ui:CardControl Icon="{ui:SymbolIcon Notebook24}" Margin="0,0,0,18">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="Notlar ↔ Google Drive (Somnia/Notlar)" FontWeight="Medium" />
+                        <ui:TextBlock Appearance="Secondary" FontSize="12"
+                                      Text="Notlarınızı ve kontrol listelerinizi Google Drive'da okunabilir Markdown dosyaları olarak çift yönlü eşitler." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch IsChecked="{Binding SyncNotesEnabled, Mode=TwoWay}" />
+            </ui:CardControl>
+
+            <!-- BÖLÜM 2: YEREL SQLITE YEDEKLEME. // SECTION 2: LOCAL SQLITE BACKUP. -->
+            <TextBlock Text="Yerel Veritabanı Yedekleme &amp; Geri Yükleme" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,10" />
             <ui:CardControl Icon="{ui:SymbolIcon Database24}" Margin="0,0,0,12">
-                <ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource SomniaLocalDataTitle}" FontWeight="Medium" /><ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaLocalDataPrivacyWarning}" TextWrapping="Wrap" /></StackPanel></ui:CardControl.Header>
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource SomniaLocalDataDescription}" FontWeight="Medium" TextWrapping="Wrap" />
+                        <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaLocalDataPrivacyWarning}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
                 <StackPanel Orientation="Horizontal">
-                    <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload24}" Content="{DynamicResource SomniaLocalDataCreateBackup}" IsEnabled="{Binding CanStartOperation}" Click="CreateBackup_Click" Margin="0,0,8,0" />
-                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowUpload24}" Content="{DynamicResource SomniaLocalDataRestoreBackup}" IsEnabled="{Binding CanStartOperation}" Click="RestoreBackup_Click" />
+                    <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload24}" Content="{DynamicResource SomniaLocalDataCreateBackup}"
+                               IsEnabled="{Binding CanStartOperation}" Click="CreateBackup_Click" Margin="0,0,8,0" />
+                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowUpload24}" Content="{DynamicResource SomniaLocalDataRestoreBackup}"
+                               IsEnabled="{Binding CanStartOperation}" Click="RestoreBackup_Click" />
                 </StackPanel>
             </ui:CardControl>
-            <ProgressBar Height="4" IsIndeterminate="{Binding IsBusy}" Margin="0,0,0,12">
-                <ProgressBar.Style><Style TargetType="ProgressBar"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ProgressBar.Style>
-            </ProgressBar>
-            <ui:Card Padding="16"><ui:TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" /></ui:Card>
+
+            <ui:Card Padding="14" Visibility="{Binding StatusMessage, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}">
+                <ui:TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+            </ui:Card>
         </StackPanel>
     </ScrollViewer>
 </Page>

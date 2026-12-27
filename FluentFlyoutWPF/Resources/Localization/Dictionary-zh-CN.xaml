@@ -265,7 +265,7 @@
     <system:String x:Key="ChangelogLoadFailedText">无法加载更新日志。请检查您的网络连接并重试。</system:String>
     <system:String x:Key="ChangelogOpenOnlineButton">在浏览器中打开更新日志</system:String>
     <system:String x:Key="ChangelogViewAllUpdatesButton">查看所有更新</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">主页</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">已安装模块</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">槽位</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbit 中没有已安装的模块。</system:String>
@@ -386,7 +386,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">水杯</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">水瓶</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">主页</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">笔记</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">财务</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">本月</system:String>
@@ -400,4 +400,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">打开任务</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">打开日历</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">快捷指令</system:String>
 </ResourceDictionary>

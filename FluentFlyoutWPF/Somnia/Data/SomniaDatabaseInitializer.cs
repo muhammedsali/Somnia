@@ -5,6 +5,7 @@ using NLog;
 
 namespace FluentFlyoutWPF.Somnia.Data;
 
+// Somnia SQLite veritabanı geçişlerini ve varsayılan kayıtlarını başlatır. // Initializes Somnia SQLite migrations and default catalog records.
 public sealed class SomniaDatabaseInitializer(
     IDbContextFactory<SomniaDbContext> contextFactory,
     SomniaBackupService backupService)
@@ -37,25 +38,60 @@ public sealed class SomniaDatabaseInitializer(
     {
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
-        HashSet<string> moduleIds = await context.OrbitModules
-            .Select(module => module.Id)
-            .ToHashSetAsync(cancellationToken);
-        foreach (OrbitModuleEntity module in SomniaModuleCatalog.CreateDefaults())
+        List<OrbitModuleEntity> existingModules = await context.OrbitModules.ToListAsync(cancellationToken);
+        Dictionary<string, OrbitModuleEntity> existingMap = existingModules
+            .ToDictionary(module => module.Id, StringComparer.OrdinalIgnoreCase);
+
+        // Çalışmayan eski taslak modülleri temizler. // Removes obsolete stub modules that have no working screen.
+        List<OrbitModuleEntity> obsoleteModules = existingModules
+            .Where(module => !SomniaModuleCatalog.IsAvailable(module.Id))
+            .ToList();
+        if (obsoleteModules.Count > 0)
         {
-            if (!moduleIds.Contains(module.Id))
+            context.OrbitModules.RemoveRange(obsoleteModules);
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        // Gerçek modülleri ekler veya güncel açıklama/ikonlarını eşitler. // Inserts missing real modules or refreshes metadata on existing ones.
+        foreach (OrbitModuleEntity defaultModule in SomniaModuleCatalog.CreateDefaults())
+        {
+            if (existingMap.TryGetValue(defaultModule.Id, out OrbitModuleEntity? existing))
             {
-                context.OrbitModules.Add(module);
+                existing.Name = defaultModule.Name;
+                existing.Description = defaultModule.Description;
+                existing.Icon = defaultModule.Icon;
+            }
+            else
+            {
+                context.OrbitModules.Add(defaultModule);
             }
         }
 
-        HashSet<string> categoryNames = await context.BudgetCategories
-            .Select(category => category.Name)
-            .ToHashSetAsync(cancellationToken);
-        foreach (BudgetCategoryEntity category in SomniaDefaults.CreateBudgetCategories())
+        // İlk kurulumda varsayılan bütçe kategorileri eklenir; eski İngilizce varsayılanlar Türkçeye çevrilir.
+        // Seeds default budget categories on first run and localizes legacy English default category names to Turkish.
+        List<BudgetCategoryEntity> existingCategories = await context.BudgetCategories.ToListAsync(cancellationToken);
+        if (existingCategories.Count == 0)
         {
-            if (!categoryNames.Contains(category.Name))
+            context.BudgetCategories.AddRange(SomniaDefaults.CreateBudgetCategories());
+        }
+        else
+        {
+            Dictionary<string, string> legacyRenames = new(StringComparer.Ordinal)
             {
-                context.BudgetCategories.Add(category);
+                ["Housing"] = "Konut",
+                ["Food"] = "Yemek",
+                ["Transportation"] = "Ulaşım",
+                ["Other"] = "Diğer"
+            };
+            HashSet<string> existingNames = existingCategories.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (BudgetCategoryEntity category in existingCategories)
+            {
+                if (legacyRenames.TryGetValue(category.Name, out string? turkishName) &&
+                    !existingNames.Contains(turkishName))
+                {
+                    category.Name = turkishName;
+                    existingNames.Add(turkishName);
+                }
             }
         }
 

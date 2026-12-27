@@ -4,6 +4,8 @@ using FluentFlyoutWPF.Somnia.Services;
 
 namespace FluentFlyoutWPF.Somnia.ViewModels;
 
+// Finans sayfası ViewModel'i: Türkçe ay başlığı, ₺ özetleri, işlem ekleme/silme ve bütçe limitleri.
+// Finance page ViewModel with Turkish month label, ₺ summaries, transaction CRUD, and budget limits.
 public partial class FinanceViewModel(FinanceService financeService) : ObservableObject
 {
     [ObservableProperty]
@@ -15,10 +17,14 @@ public partial class FinanceViewModel(FinanceService financeService) : Observabl
     [ObservableProperty]
     private string budgetLimitText = string.Empty;
 
+    [ObservableProperty]
+    private string monthDisplay = string.Empty;
+
     private DateOnly selectedMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
+        MonthDisplay = SomniaFormatters.FormatMonthYear(selectedMonth.Year, selectedMonth.Month);
         Overview = await financeService.GetOverviewAsync(
             selectedMonth.Year,
             selectedMonth.Month,
@@ -42,7 +48,7 @@ public partial class FinanceViewModel(FinanceService financeService) : Observabl
     public void SelectCategory(FinanceCategoryOverview? category)
     {
         SelectedCategory = category;
-        BudgetLimitText = category?.BudgetLimit?.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture)
+        BudgetLimitText = category?.BudgetLimit?.ToString("0.##", SomniaFormatters.TurkishCulture)
             ?? string.Empty;
     }
 
@@ -51,6 +57,14 @@ public partial class FinanceViewModel(FinanceService financeService) : Observabl
         CancellationToken cancellationToken = default)
     {
         await financeService.AddTransactionAsync(draft, cancellationToken);
+        await LoadAsync(cancellationToken);
+    }
+
+    public async Task DeleteTransactionAsync(
+        Guid transactionId,
+        CancellationToken cancellationToken = default)
+    {
+        await financeService.DeleteTransactionAsync(transactionId, cancellationToken);
         await LoadAsync(cancellationToken);
     }
 

@@ -27,6 +27,7 @@ public sealed class NotesService(IDbContextFactory<SomniaDbContext> dbContextFac
 
         List<NoteEntity> notes = await context.Notes
             .Include(note => note.ChecklistItems)
+            .Where(note => !note.IsDeleted)
             .OrderByDescending(note => note.IsPinned)
             .ThenByDescending(note => note.UpdatedAt)
             .ThenBy(note => note.Id)
@@ -153,7 +154,18 @@ public sealed class NotesService(IDbContextFactory<SomniaDbContext> dbContextFac
     {
         await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         NoteEntity note = await FindNoteAsync(context, noteId, cancellationToken);
-        context.Notes.Remove(note);
+        // Google Drive ile eşitlenmiş notlar senkronizasyonda buluttan silinmek üzere işaretlenir.
+        // Notes synced with Google Drive are tombstoned so the next sync deletes the remote file cleanly.
+        if (!string.IsNullOrWhiteSpace(note.GoogleDriveFileId))
+        {
+            note.IsDeleted = true;
+            note.UpdatedAt = DateTime.UtcNow;
+        }
+        else
+        {
+            context.Notes.Remove(note);
+        }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 

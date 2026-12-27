@@ -258,7 +258,7 @@ Anda dapat membantu berkontribusi dalam menerjemahkan di</system:String>
     <system:String x:Key="TaskbarWidgetScrollVolumeMaster">Aktif (Volume Master)</system:String>
     <system:String x:Key="TaskbarWidgetScrollVolumePlayer">Aktif (Volume Pemutar)</system:String>
     <system:String x:Key="OpenMediaPlayerText">Buka pemutar media</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Beranda</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Modul terpasang</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Slot</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Tidak ada modul yang terpasang di Orbit.</system:String>
@@ -379,7 +379,7 @@ Anda dapat membantu berkontribusi dalam menerjemahkan di</system:String>
     <system:String x:Key="SomniaWaterLabelGlass">Gelas</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Botol</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Beranda</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Catatan</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Keuangan</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Bulan ini</system:String>
@@ -393,4 +393,5 @@ Anda dapat membantu berkontribusi dalam menerjemahkan di</system:String>
 <system:String x:Key="SomniaOrbitTasksNavigation">Buka tugas</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Buka kalender</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Tautan Cepat</system:String>
 </ResourceDictionary>

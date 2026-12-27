@@ -19,6 +19,7 @@ public sealed class CalendarService(IDbContextFactory<SomniaDbContext> dbContext
 
         await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         List<CalendarEventEntity> series = await context.CalendarEvents
+            .Where(calendarEvent => !calendarEvent.IsDeleted)
             .OrderBy(calendarEvent => calendarEvent.StartAt)
             .ThenBy(calendarEvent => calendarEvent.Id)
             .ToListAsync(cancellationToken);
@@ -53,7 +54,8 @@ public sealed class CalendarService(IDbContextFactory<SomniaDbContext> dbContext
                         calendarEvent.Frequency,
                         calendarEvent.Interval,
                         DecodeWeekdays(calendarEvent.WeekdaysMask),
-                        calendarEvent.EndDate));
+                        calendarEvent.EndDate,
+                        calendarEvent.Description));
                 }
 
                 if (date == lastDate)
@@ -93,10 +95,39 @@ public sealed class CalendarService(IDbContextFactory<SomniaDbContext> dbContext
         await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
         int id = FromPublicId(eventId);
         CalendarEventEntity calendarEvent = await context.CalendarEvents.SingleOrDefaultAsync(
-                candidate => candidate.Id == id,
+                candidate => candidate.Id == id && !candidate.IsDeleted,
                 cancellationToken)
             ?? throw new KeyNotFoundException($"Calendar event '{eventId}' was not found.");
         ApplyDraft(calendarEvent, draft);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    // Takvim etkinliğini siler; Google Calendar ile eşleşmişse silme işareti bırakır.
+    // Deletes a calendar event; soft-deletes when linked to Google Calendar so sync removes it remotely.
+    public async Task DeleteAsync(
+        Guid eventId,
+        CancellationToken cancellationToken = default)
+    {
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        int id = FromPublicId(eventId);
+        CalendarEventEntity? calendarEvent = await context.CalendarEvents.SingleOrDefaultAsync(
+            candidate => candidate.Id == id,
+            cancellationToken);
+        if (calendarEvent is null)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(calendarEvent.GoogleEventId))
+        {
+            calendarEvent.IsDeleted = true;
+            calendarEvent.UpdatedAt = DateTime.UtcNow;
+        }
+        else
+        {
+            context.CalendarEvents.Remove(calendarEvent);
+        }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 
@@ -118,6 +149,7 @@ public sealed class CalendarService(IDbContextFactory<SomniaDbContext> dbContext
     {
         DateTime startAt = draft.StartDate.ToDateTime(draft.StartTime, DateTimeKind.Unspecified);
         calendarEvent.Title = draft.Title.Trim();
+        calendarEvent.Description = draft.Description?.Trim() ?? string.Empty;
         calendarEvent.StartAt = startAt;
         calendarEvent.EndAt = startAt.Add(draft.Duration);
         calendarEvent.EventType = draft.EventType.Trim();
@@ -126,6 +158,7 @@ public sealed class CalendarService(IDbContextFactory<SomniaDbContext> dbContext
         calendarEvent.Interval = draft.Interval;
         calendarEvent.WeekdaysMask = EncodeWeekdays(draft.SelectedWeekdays);
         calendarEvent.EndDate = draft.Frequency == RecurrenceFrequency.None ? null : draft.EndDate;
+        calendarEvent.UpdatedAt = DateTime.UtcNow;
     }
 
     private static void ValidateDraft(CalendarEventDraft draft)

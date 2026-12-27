@@ -5,6 +5,8 @@ using Microsoft.Win32;
 
 namespace FluentFlyoutWPF.Somnia.Views.Pages;
 
+// Yerel Veriler ve Google Entegrasyonu sayfası arka plan kodu.
+// Code-behind for Local Data & Google Integration page (file dialogs only).
 public partial class LocalDataPage : Page
 {
     public LocalDataPage()
@@ -13,6 +15,23 @@ public partial class LocalDataPage : Page
     }
 
     private LocalDataViewModel ViewModel => (LocalDataViewModel)DataContext;
+
+    private async void ImportClientSecret_Click(object sender, RoutedEventArgs e)
+    {
+        OpenFileDialog dialog = new()
+        {
+            CheckFileExists = true,
+            Filter = "Google OAuth JSON (*.json)|*.json|Tüm dosyalar (*.*)|*.*",
+            Multiselect = false,
+            Title = "Google OAuth client_secret.json dosyasını seçin"
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        await ViewModel.ImportClientSecretFileAsync(dialog.FileName);
+    }
 
     private async void CreateBackup_Click(object sender, RoutedEventArgs e)
     {

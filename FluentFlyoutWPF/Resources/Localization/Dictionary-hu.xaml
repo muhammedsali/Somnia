@@ -229,7 +229,7 @@ Segíts te is a fordításban a(z)</system:String>
     <system:String x:Key="MasterVolumeText">Fő hangerő</system:String>
     <system:String x:Key="TaskbarWidgetFixedWidthTitle">Widget szélességének rögzítése</system:String>
     <system:String x:Key="TaskbarWidgetFixedWidthDescription">A widget szélességét tartsa állandóan, ne pedig a címhez és az előadó nevéhez igazítsa</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Kezdőlap</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Telepített modulok</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Helyek</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Nincs telepített modul az Orbitban.</system:String>
@@ -350,7 +350,7 @@ Segíts te is a fordításban a(z)</system:String>
     <system:String x:Key="SomniaWaterLabelGlass">Pohár</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Palack</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Kezdőlap</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Jegyzetek</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Pénzügyek</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Ebben a hónapban</system:String>
@@ -364,4 +364,5 @@ Segíts te is a fordításban a(z)</system:String>
 <system:String x:Key="SomniaOrbitTasksNavigation">Feladatok megnyitása</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Naptár megnyitása</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Gyorsparancsok</system:String>
 </ResourceDictionary>

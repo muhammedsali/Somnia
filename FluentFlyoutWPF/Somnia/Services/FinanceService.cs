@@ -119,6 +119,25 @@ public sealed class FinanceService(IDbContextFactory<SomniaDbContext> dbContextF
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    // Seçili finans işlemini SQLite veritabanından kalıcı olarak siler. // Permanently removes a finance transaction from SQLite.
+    public async Task DeleteTransactionAsync(
+        Guid transactionId,
+        CancellationToken cancellationToken = default)
+    {
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        int entityId = FromPublicId(transactionId, 0x4654);
+        FinanceTransactionEntity? entity = await context.FinanceTransactions.SingleOrDefaultAsync(
+            candidate => candidate.Id == entityId,
+            cancellationToken);
+        if (entity is null)
+        {
+            return;
+        }
+
+        context.FinanceTransactions.Remove(entity);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     private static Guid ToPublicId(int id, short marker) =>
         new(id, marker, 0, new byte[8]);
 

@@ -8,59 +8,164 @@
     Background="Transparent">
     <Page.Resources>
         <local:SomniaModuleNameConverter x:Key="SomniaModuleNameConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </Page.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1000" Margin="16">
-            <TextBlock Text="{DynamicResource SomniaCatalogTitle}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" />
-            <ui:InfoBar Title="{DynamicResource SomniaCatalogUnavailableDescription}" IsOpen="True" Severity="Informational" IsClosable="False" Margin="0,0,0,12" />
-            <ItemsControl ItemsSource="{Binding Modules}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <StackPanel MaxWidth="1000" Margin="20,16,20,32">
+            <!-- Başlık ve aktif modül sayacı. // Header and active module counter. -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource SomniaCatalogTitle}" FontSize="26" FontWeight="SemiBold" />
+                    <ui:TextBlock Appearance="Secondary" Margin="0,4,0,0"
+                                  Text="İhtiyacınız olan yerli Somnia modüllerini tek tıkla etkinleştirin veya gizleyin. Yerel verileriniz her zaman korunur." />
+                </StackPanel>
+                <Border Grid.Column="1" VerticalAlignment="Center" CornerRadius="10" Padding="14,8"
+                        Background="{DynamicResource SomniaBadgeSuccessTintBrush}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:SymbolIcon Symbol="Apps24" FontSize="18" Foreground="{DynamicResource SomniaAccentTasksBrush}" Margin="0,0,8,0" />
+                        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
+                            <Run Text="{Binding InstalledCount, Mode=OneWay}" />
+                            <Run Text=" / " />
+                            <Run Text="{Binding TotalCount, Mode=OneWay}" />
+                            <Run Text=" aktif" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- İşlem geri bildirim çubuğu. // Action feedback InfoBar. -->
+            <ui:InfoBar
+                Title="Modül Kataloğu"
+                Message="{Binding StatusMessage}"
+                IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
+                Severity="Success"
+                IsClosable="True"
+                Margin="0,0,0,14" />
+
+            <!-- Arama ve kategori filtre çubuğu. // Search and category filter bar. -->
+            <ui:Card Padding="14" Margin="0,0,0,16">
+                <StackPanel>
+                    <ui:TextBox
+                        PlaceholderText="Modül adı, açıklama veya kategori ara..."
+                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                        Icon="{ui:SymbolIcon Search24}"
+                        ClearButtonEnabled="True"
+                        Margin="0,0,0,12" />
+                    <ItemsControl ItemsSource="{Binding FilterOptions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ui:Button
+                                    Content="{Binding}"
+                                    Appearance="Secondary"
+                                    Margin="0,0,8,6"
+                                    Padding="12,6"
+                                    Command="{Binding DataContext.SelectFilterCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                    CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Eşit yükseklikli iki sütunlu modül kartları. // Equal-height two-column module cards. -->
+            <ItemsControl ItemsSource="{Binding FilteredModules}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <ui:CardControl Width="300" Margin="0,0,12,12" Padding="16"
-                                        Icon="{ui:SymbolIcon Apps24}" Opacity="1">
-                            <ui:CardControl.Header>
-                                <StackPanel>
-                                    <ui:TextBlock Text="{Binding Id, Converter={StaticResource SomniaModuleNameConverter}}" FontWeight="Medium" />
-                                    <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaInstalled}">
-                                        <ui:TextBlock.Style>
-                                            <Style TargetType="ui:TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers>
-                                                    <MultiDataTrigger>
-                                                        <MultiDataTrigger.Conditions><Condition Binding="{Binding IsAvailable}" Value="True" /><Condition Binding="{Binding IsInstalled}" Value="True" /></MultiDataTrigger.Conditions>
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </MultiDataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </ui:TextBlock.Style>
-                                    </ui:TextBlock>
-                                    <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaComingSoon}">
-                                        <ui:TextBlock.Style>
-                                            <Style TargetType="ui:TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers><DataTrigger Binding="{Binding IsAvailable}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
-                                            </Style>
-                                        </ui:TextBlock.Style>
-                                    </ui:TextBlock>
-                                </StackPanel>
-                            </ui:CardControl.Header>
-                            <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Add24}" Content="{DynamicResource SomniaInstallModule}"
-                                       Command="{Binding DataContext.InstallModuleCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                       CommandParameter="{Binding Id}">
-                                <ui:Button.Style>
-                                    <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                        <Style.Triggers>
-                                            <MultiDataTrigger>
-                                                <MultiDataTrigger.Conditions><Condition Binding="{Binding IsAvailable}" Value="True" /><Condition Binding="{Binding IsInstalled}" Value="False" /></MultiDataTrigger.Conditions>
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </MultiDataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ui:Button.Style>
-                            </ui:Button>
-                        </ui:CardControl>
+                        <ui:Card Margin="0,0,12,12" Padding="18" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Üst satır: Özel ikon, ad, kategori ve durum rozeti. // Top row: distinct icon, title, category, and status badge. -->
+                                <Grid Grid.Row="0" Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Width="44" Height="44" CornerRadius="10" Margin="0,0,14,0"
+                                            Background="{Binding Id, Converter={StaticResource SomniaModuleTintBrushConverter}}">
+                                        <ui:SymbolIcon
+                                            Symbol="{Binding Id, Converter={StaticResource SomniaModuleIconConverter}}"
+                                            Foreground="{Binding Id, Converter={StaticResource SomniaModuleAccentBrushConverter}}"
+                                            FontSize="22"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center" />
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <ui:TextBlock Text="{Binding Id, Converter={StaticResource SomniaModuleNameConverter}}"
+                                                      FontSize="16" FontWeight="SemiBold" />
+                                        <ui:TextBlock Appearance="Secondary" Text="{Binding Category}" FontSize="12" Margin="0,2,0,0" />
+                                    </StackPanel>
+
+                                    <Border Grid.Column="2" VerticalAlignment="Top" CornerRadius="8" Padding="10,4"
+                                            Background="{DynamicResource SomniaBadgeSuccessTintBrush}"
+                                            Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="{DynamicResource SomniaInstalled}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource SomniaAccentTasksBrush}" />
+                                    </Border>
+
+                                    <Border Grid.Column="2" VerticalAlignment="Top" CornerRadius="8" Padding="10,4"
+                                            Background="{DynamicResource SomniaBadgeNeutralTintBrush}"
+                                            Visibility="{Binding IsInstalled, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}">
+                                        <ui:TextBlock Appearance="Secondary" Text="Kullanılabilir" FontSize="12" FontWeight="Medium" />
+                                    </Border>
+                                </Grid>
+
+                                <!-- Açıklama alanı. // Description text. -->
+                                <ui:TextBlock Grid.Row="1" Appearance="Secondary" Text="{Binding Description}"
+                                              TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,16" />
+
+                                <!-- Alt aksiyon butonları: Aç / Kaldır veya Yükle. // Bottom action buttons: Open / Uninstall or Install. -->
+                                <Grid Grid.Row="2">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <ui:Button
+                                            Appearance="Secondary"
+                                            Icon="{ui:SymbolIcon Delete24}"
+                                            Content="{DynamicResource SomniaRemoveModule}"
+                                            Margin="0,0,8,0"
+                                            Command="{Binding DataContext.UninstallModuleCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding Id}" />
+                                        <ui:Button
+                                            Appearance="Primary"
+                                            Icon="{ui:SymbolIcon Open24}"
+                                            Content="Aç"
+                                            Command="{Binding DataContext.OpenModuleCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding Id}" />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                Visibility="{Binding IsInstalled, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}">
+                                        <ui:Button
+                                            Appearance="Primary"
+                                            Icon="{ui:SymbolIcon Add24}"
+                                            Content="{DynamicResource SomniaInstallModule}"
+                                            Command="{Binding DataContext.InstallModuleCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                            CommandParameter="{Binding Id}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </ui:Card>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

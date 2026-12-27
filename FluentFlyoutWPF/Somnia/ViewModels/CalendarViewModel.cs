@@ -4,6 +4,8 @@ using FluentFlyoutWPF.Somnia.Services;
 
 namespace FluentFlyoutWPF.Somnia.ViewModels;
 
+// Takvim sayfası ViewModel'i: Türkçe hafta aralığı, oluşturma, düzenleme ve silme.
+// Calendar page ViewModel with Turkish week range label, create, edit, and delete support.
 public partial class CalendarViewModel(CalendarService calendarService) : ObservableObject
 {
     [ObservableProperty]
@@ -12,13 +14,21 @@ public partial class CalendarViewModel(CalendarService calendarService) : Observ
     [ObservableProperty]
     private DateOnly weekStartDate = GetWeekStart(DateOnly.FromDateTime(DateTime.Today));
 
+    [ObservableProperty]
+    private string weekRangeDisplay = string.Empty;
+
+    [ObservableProperty]
+    private bool isEditing;
+
     public Guid? EditingEventId { get; private set; }
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
+        DateOnly weekEnd = WeekStartDate.AddDays(6);
+        WeekRangeDisplay = SomniaFormatters.FormatDateRange(WeekStartDate, weekEnd);
         Occurrences = await calendarService.GetOccurrencesAsync(
             WeekStartDate,
-            WeekStartDate.AddDays(6),
+            weekEnd,
             cancellationToken);
     }
 
@@ -28,13 +38,24 @@ public partial class CalendarViewModel(CalendarService calendarService) : Observ
         await LoadAsync(cancellationToken);
     }
 
+    public async Task GoToTodayAsync(CancellationToken cancellationToken = default)
+    {
+        WeekStartDate = GetWeekStart(DateOnly.FromDateTime(DateTime.Today));
+        await LoadAsync(cancellationToken);
+    }
+
     public void BeginEdit(CalendarOccurrence occurrence)
     {
         ArgumentNullException.ThrowIfNull(occurrence);
         EditingEventId = occurrence.EventId;
+        IsEditing = true;
     }
 
-    public void BeginCreate() => EditingEventId = null;
+    public void BeginCreate()
+    {
+        EditingEventId = null;
+        IsEditing = false;
+    }
 
     public async Task<Guid?> SaveAsync(
         CalendarEventDraft draft,
@@ -50,6 +71,18 @@ public partial class CalendarViewModel(CalendarService calendarService) : Observ
         Guid createdId = await calendarService.CreateAsync(draft, cancellationToken);
         await LoadAsync(cancellationToken);
         return createdId;
+    }
+
+    public async Task DeleteEditingAsync(CancellationToken cancellationToken = default)
+    {
+        if (EditingEventId is not Guid eventId)
+        {
+            return;
+        }
+
+        await calendarService.DeleteAsync(eventId, cancellationToken);
+        BeginCreate();
+        await LoadAsync(cancellationToken);
     }
 
     private static DateOnly GetWeekStart(DateOnly date) =>

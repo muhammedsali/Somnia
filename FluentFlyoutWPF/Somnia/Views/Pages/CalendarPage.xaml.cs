@@ -2,22 +2,27 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using FluentFlyoutWPF.Somnia.Contracts;
+using FluentFlyoutWPF.Somnia.Services;
 using FluentFlyoutWPF.Somnia.ViewModels;
 
 namespace FluentFlyoutWPF.Somnia.Views.Pages;
 
+// Takvim sayfası arka plan kodu; Türkçe gün adları ve etkinlik formu yönetimini sağlar.
+// Code-behind for Calendar page providing Turkish weekday labels and event editor form handling.
 public partial class CalendarPage : Page
 {
     public CalendarPage()
     {
         InitializeComponent();
-        MondayCheckBox.Content = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Monday);
-        TuesdayCheckBox.Content = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Tuesday);
-        WednesdayCheckBox.Content = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Wednesday);
-        ThursdayCheckBox.Content = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Thursday);
-        FridayCheckBox.Content = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Friday);
-        SaturdayCheckBox.Content = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Saturday);
-        SundayCheckBox.Content = CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Sunday);
+        CultureInfo tr = SomniaFormatters.TurkishCulture;
+        MondayCheckBox.Content = tr.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Monday);
+        TuesdayCheckBox.Content = tr.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Tuesday);
+        WednesdayCheckBox.Content = tr.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Wednesday);
+        ThursdayCheckBox.Content = tr.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Thursday);
+        FridayCheckBox.Content = tr.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Friday);
+        SaturdayCheckBox.Content = tr.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Saturday);
+        SundayCheckBox.Content = tr.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek.Sunday);
+        StartDatePicker.SelectedDate = DateTime.Today;
     }
 
     private CalendarViewModel ViewModel => (CalendarViewModel)DataContext;
@@ -27,6 +32,18 @@ public partial class CalendarPage : Page
 
     private async void NextWeek_Click(object sender, RoutedEventArgs e) =>
         await MoveWeekAsync(1);
+
+    private async void Today_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await ViewModel.GoToTodayAsync();
+        }
+        catch (Exception exception)
+        {
+            ShowOperationError(exception);
+        }
+    }
 
     private void NewEvent_Click(object sender, RoutedEventArgs e)
     {
@@ -44,13 +61,14 @@ public partial class CalendarPage : Page
 
         ViewModel.BeginEdit(occurrence);
         TitleTextBox.Text = occurrence.Title;
+        DescriptionTextBox.Text = occurrence.Description;
         LocationTextBox.Text = occurrence.Location;
         StartDatePicker.SelectedDate = occurrence.SeriesStartAt.Date;
-        StartTimeTextBox.Text = TimeOnly.FromDateTime(occurrence.SeriesStartAt).ToString(CultureInfo.CurrentCulture);
-        DurationTextBox.Text = (occurrence.EndAt - occurrence.StartAt).TotalMinutes.ToString(CultureInfo.CurrentCulture);
+        StartTimeTextBox.Text = TimeOnly.FromDateTime(occurrence.SeriesStartAt).ToString("HH:mm", SomniaFormatters.TurkishCulture);
+        DurationTextBox.Text = ((int)(occurrence.EndAt - occurrence.StartAt).TotalMinutes).ToString(SomniaFormatters.TurkishCulture);
         EventTypeComboBox.SelectedValue = occurrence.EventType;
         FrequencyComboBox.SelectedValue = occurrence.Frequency;
-        IntervalTextBox.Text = occurrence.Interval.ToString(CultureInfo.CurrentCulture);
+        IntervalTextBox.Text = occurrence.Interval.ToString(SomniaFormatters.TurkishCulture);
         EndDatePicker.SelectedDate = occurrence.EndDate?.ToDateTime(TimeOnly.MinValue);
         SetWeekday(MondayCheckBox, occurrence.SelectedWeekdays, DayOfWeek.Monday);
         SetWeekday(TuesdayCheckBox, occurrence.SelectedWeekdays, DayOfWeek.Tuesday);
@@ -68,44 +86,45 @@ public partial class CalendarPage : Page
             if (StartDatePicker.SelectedDate is not DateTime startDate ||
                 !TimeOnly.TryParse(
                     StartTimeTextBox.Text,
-                    CultureInfo.CurrentCulture,
+                    SomniaFormatters.TurkishCulture,
                     DateTimeStyles.None,
                     out TimeOnly startTime))
             {
-                throw new FormatException("Enter a valid event date and start time.");
+                throw new FormatException("Geçerli bir başlangıç tarihi ve saati girin (ör. 10:00).");
             }
 
             if (!double.TryParse(
                     DurationTextBox.Text,
                     NumberStyles.Number,
-                    CultureInfo.CurrentCulture,
+                    SomniaFormatters.TurkishCulture,
                     out double durationMinutes) ||
                 durationMinutes <= 0)
             {
-                throw new FormatException("Enter a positive event duration in minutes.");
+                throw new FormatException("Süre için pozitif bir dakika değeri girin (ör. 60).");
             }
 
             int interval = 1;
             if (!string.IsNullOrWhiteSpace(IntervalTextBox.Text) &&
-                !int.TryParse(IntervalTextBox.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out interval))
+                !int.TryParse(IntervalTextBox.Text, NumberStyles.Integer, SomniaFormatters.TurkishCulture, out interval))
             {
-                throw new FormatException("Enter a valid recurrence interval.");
+                throw new FormatException("Geçerli bir tekrar aralığı girin.");
             }
 
             if (EventTypeComboBox.SelectedItem is not ComboBoxItem { Tag: string eventType } ||
                 FrequencyComboBox.SelectedItem is not ComboBoxItem { Tag: RecurrenceFrequency frequency })
             {
-                throw new InvalidOperationException("Select an event type and recurrence frequency.");
+                throw new InvalidOperationException("Etkinlik türü ve tekrar sıklığı seçin.");
             }
 
             CalendarEventDraft draft = new()
             {
                 Title = TitleTextBox.Text,
+                Description = DescriptionTextBox.Text,
                 StartDate = DateOnly.FromDateTime(startDate),
                 StartTime = startTime,
                 Duration = TimeSpan.FromMinutes(durationMinutes),
                 EventType = eventType,
-                Location = LocationTextBox.Text,
+                Location = string.IsNullOrWhiteSpace(LocationTextBox.Text) ? "Belirtilmedi" : LocationTextBox.Text,
                 Frequency = frequency,
                 Interval = interval,
                 SelectedWeekdays = GetSelectedWeekdays(),
@@ -115,6 +134,19 @@ public partial class CalendarPage : Page
             };
             await ViewModel.SaveAsync(draft);
             ViewModel.BeginCreate();
+            ClearEditor();
+        }
+        catch (Exception exception)
+        {
+            ShowOperationError(exception);
+        }
+    }
+
+    private async void DeleteEvent_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await ViewModel.DeleteEditingAsync();
             ClearEditor();
         }
         catch (Exception exception)
@@ -165,8 +197,9 @@ public partial class CalendarPage : Page
     private void ClearEditor()
     {
         TitleTextBox.Clear();
+        DescriptionTextBox.Clear();
         LocationTextBox.Clear();
-        StartDatePicker.SelectedDate = null;
+        StartDatePicker.SelectedDate = DateTime.Today;
         StartTimeTextBox.Clear();
         DurationTextBox.Clear();
         EventTypeComboBox.SelectedIndex = 0;
@@ -184,12 +217,9 @@ public partial class CalendarPage : Page
 
     private void ShowOperationError(Exception exception)
     {
-        string details = exception is ArgumentException or FormatException or InvalidOperationException
-            ? FindResource("SomniaWorkspaceInvalidInput").ToString()!
-            : exception.Message;
         MessageBox.Show(
             Window.GetWindow(this),
-            $"{FindResource("SomniaWorkspaceOperationFailed")}{Environment.NewLine}{details}",
+            $"{FindResource("SomniaWorkspaceOperationFailed")}{Environment.NewLine}{exception.Message}",
             FindResource("SomniaCalendarTitle").ToString(),
             MessageBoxButton.OK,
             MessageBoxImage.Error);

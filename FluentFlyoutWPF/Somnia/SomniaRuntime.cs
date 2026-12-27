@@ -1,33 +1,49 @@
+using System.IO;
 using FluentFlyoutWPF.Somnia.Data;
 using FluentFlyoutWPF.Somnia.Services;
+using FluentFlyoutWPF.Somnia.Services.Interfaces;
+using FluentFlyoutWPF.Somnia.Sync;
+using FluentFlyoutWPF.Somnia.Sync.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace FluentFlyoutWPF.Somnia;
 
+// Somnia çalışma zamanı servis konteyneri. // Somnia runtime service container.
 public sealed class SomniaRuntime
 {
     public SomniaRuntime(IDbContextFactory<SomniaDbContext> dbContextFactory)
-        : this(dbContextFactory, CreateBackupService(dbContextFactory))
+        : this(dbContextFactory, CreateBackupService(dbContextFactory), GetDefaultGoogleAuthDirectory(dbContextFactory))
     {
     }
 
     private SomniaRuntime(
         IDbContextFactory<SomniaDbContext> dbContextFactory,
-        SomniaBackupService backupService)
+        SomniaBackupService backupService,
+        string googleAuthDirectory)
     {
         DbContextFactory = dbContextFactory;
         BackupService = backupService;
+        PreferencesService = new PreferencesService(dbContextFactory);
         OrbitService = new OrbitService(dbContextFactory);
         NotesService = new NotesService(dbContextFactory);
         TasksService = new TasksService(dbContextFactory);
         CalendarService = new CalendarService(dbContextFactory);
         FinanceService = new FinanceService(dbContextFactory);
         WaterService = new WaterService(dbContextFactory);
+        FocusService = new FocusService(dbContextFactory);
+        HabitsService = new HabitsService(dbContextFactory);
+        QuickLinksService = new QuickLinksService(dbContextFactory);
+
+        IDataProtectionService protectionService = new DpapiDataProtectionService();
+        GoogleAuthService = new GoogleAuthService(PreferencesService, googleAuthDirectory, protectionService);
+        GoogleSyncCoordinator = new GoogleSyncCoordinator(GoogleAuthService, dbContextFactory);
     }
 
     public IDbContextFactory<SomniaDbContext> DbContextFactory { get; }
 
     public SomniaBackupService BackupService { get; }
+
+    public IPreferencesService PreferencesService { get; }
 
     public OrbitService OrbitService { get; }
 
@@ -41,20 +57,39 @@ public sealed class SomniaRuntime
 
     public WaterService WaterService { get; }
 
+    public IFocusService FocusService { get; }
+
+    public IHabitsService HabitsService { get; }
+
+    public IQuickLinksService QuickLinksService { get; }
+
+    public IGoogleAuthService GoogleAuthService { get; }
+
+    public IGoogleSyncCoordinator GoogleSyncCoordinator { get; }
+
     public static async Task<SomniaRuntime> CreateAsync(CancellationToken cancellationToken = default)
     {
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string databasePath = SomniaDatabase.GetDatabasePath(localAppData);
+        string googleAuthDir = Path.Combine(localAppData, "Somnia", "google-auth");
         IDbContextFactory<SomniaDbContext> contextFactory = SomniaDatabase.CreateFactory(databasePath);
         SomniaBackupService backupService = new(databasePath);
         SomniaDatabaseInitializer initializer = new(contextFactory, backupService);
         await initializer.InitializeAsync(cancellationToken);
-        return new SomniaRuntime(contextFactory, backupService);
+        return new SomniaRuntime(contextFactory, backupService, googleAuthDir);
     }
 
     private static SomniaBackupService CreateBackupService(IDbContextFactory<SomniaDbContext> factory)
     {
         using SomniaDbContext context = factory.CreateDbContext();
         return new SomniaBackupService(context.Database.GetDbConnection().DataSource);
+    }
+
+    private static string GetDefaultGoogleAuthDirectory(IDbContextFactory<SomniaDbContext> factory)
+    {
+        using SomniaDbContext context = factory.CreateDbContext();
+        string dbPath = context.Database.GetDbConnection().DataSource;
+        string? dir = Path.GetDirectoryName(Path.GetFullPath(dbPath));
+        return Path.Combine(dir ?? Environment.CurrentDirectory, "google-auth");
     }
 }

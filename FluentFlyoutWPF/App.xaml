@@ -16,6 +16,7 @@
                 <ui:ThemesDictionary Theme="Unknown"/>
                 <ui:ControlsDictionary />
                 <ResourceDictionary Source="Resources/Styles/CustomToolTip.xaml"/>
+                <ResourceDictionary Source="Somnia/Resources/SomniaTheme.xaml"/>
                 <!-- default language en-US -->
                 <ResourceDictionary Source="Resources/Localization/Dictionary-en-US.xaml"/>
             </ResourceDictionary.MergedDictionaries>

@@ -258,7 +258,7 @@ Puoi contribuire alla traduzione su</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">Cmabia sessione</system:String>
     <system:String x:Key="SessionSwitcherAuto">Automatico</system:String>
     <system:String x:Key="RelatedSettingsTitle">Impostazioni correlate</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Home</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Moduli installati</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Slot</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Nessun modulo installato in Orbit.</system:String>
@@ -379,7 +379,7 @@ Puoi contribuire alla traduzione su</system:String>
     <system:String x:Key="SomniaWaterLabelGlass">Bicchiere</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Bottiglia</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Home</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Appunti</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Finanze</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Questo mese</system:String>
@@ -393,4 +393,5 @@ Puoi contribuire alla traduzione su</system:String>
 <system:String x:Key="SomniaOrbitTasksNavigation">Apri attività</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Apri calendario</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Collegamenti rapidi</system:String>
 </ResourceDictionary>

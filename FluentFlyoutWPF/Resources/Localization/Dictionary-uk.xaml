@@ -258,7 +258,7 @@
     <system:String x:Key="SessionSwitcherAuto">Автоматично</system:String>
     <system:String x:Key="ContextMenuSessionSwitcher">Змінити сеанс</system:String>
     <system:String x:Key="RelatedSettingsTitle">Пов’язані налаштування</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Головна</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Встановлені модулі</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Слоти</system:String>
     <system:String x:Key="SomniaOrbitEmpty">В Orbit немає встановлених модулів.</system:String>
@@ -379,7 +379,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">Склянка</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Пляшка</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Головна</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Нотатки</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Фінанси</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Цього місяця</system:String>
@@ -393,4 +393,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">Відкрити завдання</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Відкрити календар</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Швидкі посилання</system:String>
 </ResourceDictionary>

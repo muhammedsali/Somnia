@@ -256,7 +256,7 @@
     <system:String x:Key="TaskbarWidgetScrollVolumeMaster">オン (システムの音量)</system:String>
     <system:String x:Key="TaskbarWidgetScrollVolumePlayer">オン (プレイヤーのみの音量)</system:String>
     <system:String x:Key="OpenMediaPlayerText">メディアプレイヤーを開く</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">ホーム</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">インストール済みモジュール</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">スロット</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbitにインストールされたモジュールはありません。</system:String>
@@ -377,7 +377,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">グラス</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">ボトル</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">ホーム</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">メモ</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">財務</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">今月</system:String>
@@ -391,4 +391,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">タスクを開く</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">カレンダーを開く</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">クイックリンク</system:String>
 </ResourceDictionary>

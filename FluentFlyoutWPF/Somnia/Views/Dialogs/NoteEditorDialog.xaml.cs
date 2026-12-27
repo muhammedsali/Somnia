@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
 using FluentFlyoutWPF.Somnia.Contracts;
 using Wpf.Ui.Controls;
 
@@ -16,6 +17,7 @@ public partial class NoteEditorDialog : FluentWindow
         NoteSummary? note,
         bool isChecklist)
     {
+        Language = XmlLanguage.GetLanguage("tr-TR");
         InitializeComponent();
         this.isChecklist = isChecklist;
         FolderComboBox.ItemsSource = folders;

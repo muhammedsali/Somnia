@@ -163,7 +163,7 @@ Opmerking: Aangezien dit een open-sourceproject is, zijn deze functies ook grati
     <system:String x:Key="AnonymousUsageDataTitle">Verstuur anonieme gebruikersdata</system:String>
     <system:String x:Key="AnonymousUsageDataDescription">Help de app te verbeteren door anonieme, non-identificeerbare gebruikersdata te verzenden</system:String>
     <system:String x:Key="Win11TrayIconDescription">Gebruik een systeemvakpictogram dat overeenkomt met Windows 11 (klik om het thema te herladen)</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Startpagina</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Geïnstalleerde modules</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Plekken</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Er zijn geen modules geïnstalleerd in Orbit.</system:String>
@@ -284,7 +284,7 @@ Opmerking: Aangezien dit een open-sourceproject is, zijn deze functies ook grati
     <system:String x:Key="SomniaWaterLabelGlass">Glas</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Fles</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Startpagina</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Notities</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Financiën</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Deze maand</system:String>
@@ -298,4 +298,5 @@ Opmerking: Aangezien dit een open-sourceproject is, zijn deze functies ook grati
 <system:String x:Key="SomniaOrbitTasksNavigation">Taken openen</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Agenda openen</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Snelkoppelingen</system:String>
 </ResourceDictionary>

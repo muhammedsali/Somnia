@@ -20,7 +20,7 @@ public sealed class SomniaDatabaseInitializerTests
     }
 
     [Fact]
-    public async Task InitializeAsync_FirstRunSeedsFourteenModulesAndFiveInstalled()
+    public async Task InitializeAsync_FirstRunSeedsEightWorkingModulesAndFiveInstalled()
     {
         using DatabaseWorkspace workspace = new();
         SomniaDatabaseInitializer initializer = CreateInitializer(workspace.DatabasePath);
@@ -28,7 +28,7 @@ public sealed class SomniaDatabaseInitializerTests
         await initializer.InitializeAsync();
 
         using SomniaDbContext context = SomniaDatabase.CreateFactory(workspace.DatabasePath).CreateDbContext();
-        Assert.Equal(14, await context.OrbitModules.CountAsync());
+        Assert.Equal(8, await context.OrbitModules.CountAsync());
         Assert.Equal(5, await context.OrbitModules.CountAsync(module => module.IsInstalled));
         Assert.Empty(Directory.GetFiles(workspace.DirectoryPath, "somnia.db.*.bak"));
         Assert.Equal(SomniaDefaults.MaxOrbitSlots, 8);

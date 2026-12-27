@@ -258,7 +258,7 @@
     <system:String x:Key="ContextMenuSessionSwitcher">세션 전환</system:String>
     <system:String x:Key="SessionSwitcherAuto">자동</system:String>
     <system:String x:Key="RelatedSettingsTitle">관련 설정</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">홈</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">설치된 모듈</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">슬롯</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbit에 설치된 모듈이 없습니다.</system:String>
@@ -379,7 +379,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">잔</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">병</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">홈</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">메모</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">재정</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">이번 달</system:String>
@@ -393,4 +393,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">작업 열기</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">캘린더 열기</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">빠른 링크</system:String>
 </ResourceDictionary>

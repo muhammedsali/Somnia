@@ -1,15 +1,17 @@
+using System.Windows;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Threading;
 using FluentFlyoutWPF.Somnia.Contracts;
-using FluentFlyoutWPF.Somnia;
+using FluentFlyoutWPF.Somnia.Services;
 using FluentFlyoutWPF.Somnia.ViewModels;
 using FluentFlyoutWPF.Somnia.Views.Pages;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Threading;
-using System.Windows.Media;
 using Wpf.Ui.Controls;
 
 namespace FluentFlyoutWPF.Somnia.Views;
 
+// Somnia ana masaüstü penceresi; dinamik modül menüsü ve sayfa yaşam döngüsünü yönetir.
+// Main Somnia desktop window managing live module navigation visibility and page ViewModel lifecycle.
 public partial class SomniaWindow : FluentWindow
 {
     private static SomniaWindow? instance;
@@ -17,6 +19,9 @@ public partial class SomniaWindow : FluentWindow
 
     public SomniaWindow()
     {
+        // Tüm WPF kontrollerinin (DatePicker, sayısal biçimlendirme vb.) Türkçe (tr-TR) çalışmasını sağlar.
+        // Ensures all WPF controls (DatePicker, formatting, etc.) use Turkish (tr-TR) culture.
+        Language = XmlLanguage.GetLanguage("tr-TR");
         InitializeComponent();
         DataContext = new SomniaShellViewModel();
 
@@ -44,17 +49,20 @@ public partial class SomniaWindow : FluentWindow
                         runtime.FinanceService,
                         runtime.WaterService,
                         runtime.TasksService,
-                        runtime.CalendarService);
-                    orbitViewModel.NavigationRequested += pageKey =>
-                    {
-                        ((SomniaShellViewModel)DataContext).NavigateTo(pageKey);
-                        RootNavigation.Navigate(GetPageType(pageKey));
-                    };
+                        runtime.CalendarService,
+                        runtime.FocusService,
+                        runtime.HabitsService,
+                        runtime.QuickLinksService,
+                        runtime.GoogleAuthService,
+                        runtime.GoogleSyncCoordinator,
+                        new FluentFlyoutMediaBridge());
+                    orbitViewModel.NavigationRequested += NavigateToPage;
                     orbitPage.DataContext = orbitViewModel;
                     await orbitViewModel.RefreshAsync();
                     break;
                 case ModuleCatalogPage catalogPage:
                     ModuleCatalogViewModel catalogViewModel = new(runtime.OrbitService);
+                    catalogViewModel.NavigationRequested += NavigateToPage;
                     catalogPage.DataContext = catalogViewModel;
                     await catalogViewModel.LoadAsync();
                     break;
@@ -83,10 +91,27 @@ public partial class SomniaWindow : FluentWindow
                     waterPage.DataContext = waterViewModel;
                     await waterViewModel.LoadAsync();
                     break;
+                case FocusPage focusPage:
+                    FocusViewModel focusViewModel = new(runtime.FocusService);
+                    focusPage.DataContext = focusViewModel;
+                    await focusViewModel.LoadAsync();
+                    break;
+                case HabitsPage habitsPage:
+                    HabitsViewModel habitsViewModel = new(runtime.HabitsService);
+                    habitsPage.DataContext = habitsViewModel;
+                    await habitsViewModel.LoadAsync();
+                    break;
+                case QuickLinksPage quickLinksPage:
+                    QuickLinksViewModel quickLinksViewModel = new(runtime.QuickLinksService);
+                    quickLinksPage.DataContext = quickLinksViewModel;
+                    await quickLinksViewModel.LoadAsync();
+                    break;
                 case LocalDataPage localDataPage:
-                    localDataPage.DataContext =
+                    LocalDataViewModel localDataVm =
                         ((SomniaShellViewModel)DataContext).LocalDataViewModel
                         ?? throw new InvalidOperationException("The Somnia runtime has not been attached.");
+                    localDataPage.DataContext = localDataVm;
+                    await localDataVm.LoadGoogleStatusAsync();
                     break;
             }
         };
@@ -115,6 +140,12 @@ public partial class SomniaWindow : FluentWindow
 
         instance.Activate();
         instance.Focus();
+    }
+
+    private void NavigateToPage(SomniaPageKey pageKey)
+    {
+        ((SomniaShellViewModel)DataContext).NavigateTo(pageKey);
+        RootNavigation.Navigate(GetPageType(pageKey));
     }
 
     private void SomniaNavigationView_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -154,8 +185,47 @@ public partial class SomniaWindow : FluentWindow
             return;
         }
 
+        runtime.OrbitService.ModulesChanged += OnInstalledModulesChanged;
         ((SomniaShellViewModel)DataContext).AttachRuntime(runtime);
+        await SyncNavigationMenuVisibilityAsync();
         RootNavigation.Navigate(typeof(OrbitPage));
+    }
+
+    private void SomniaWindow_Closed(object? sender, EventArgs e)
+    {
+        if (runtime is not null)
+        {
+            runtime.OrbitService.ModulesChanged -= OnInstalledModulesChanged;
+        }
+    }
+
+    private void OnInstalledModulesChanged()
+    {
+        _ = Dispatcher.InvokeAsync(async () => await SyncNavigationMenuVisibilityAsync());
+    }
+
+    // Yüklü modüllere göre sol navigasyon menüsünü anlık günceller.
+    // Updates left navigation pane item visibility in real time based on installed SQLite modules.
+    private async Task SyncNavigationMenuVisibilityAsync()
+    {
+        if (runtime is null)
+        {
+            return;
+        }
+
+        OrbitOverview overview = await runtime.OrbitService.GetOrbitAsync();
+        HashSet<string> installed = overview.InstalledModules
+            .Select(module => module.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        NavNotesItem.Visibility = installed.Contains("notes") ? Visibility.Visible : Visibility.Collapsed;
+        NavTasksItem.Visibility = installed.Contains("tasks") ? Visibility.Visible : Visibility.Collapsed;
+        NavCalendarItem.Visibility = installed.Contains("calendar") ? Visibility.Visible : Visibility.Collapsed;
+        NavFinanceItem.Visibility = installed.Contains("finance") ? Visibility.Visible : Visibility.Collapsed;
+        NavWaterItem.Visibility = installed.Contains("water") ? Visibility.Visible : Visibility.Collapsed;
+        NavFocusItem.Visibility = installed.Contains("focus") ? Visibility.Visible : Visibility.Collapsed;
+        NavHabitsItem.Visibility = installed.Contains("habits") ? Visibility.Visible : Visibility.Collapsed;
+        NavQuickLinksItem.Visibility = installed.Contains("quicklinks") ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static Type GetPageType(SomniaPageKey pageKey) =>
@@ -168,6 +238,9 @@ public partial class SomniaWindow : FluentWindow
             SomniaPageKey.Calendar => typeof(CalendarPage),
             SomniaPageKey.Finance => typeof(FinancePage),
             SomniaPageKey.Water => typeof(WaterPage),
+            SomniaPageKey.Focus => typeof(FocusPage),
+            SomniaPageKey.Habits => typeof(HabitsPage),
+            SomniaPageKey.QuickLinks => typeof(QuickLinksPage),
             SomniaPageKey.LocalData => typeof(LocalDataPage),
             _ => throw new ArgumentOutOfRangeException(nameof(pageKey), pageKey, null)
         };

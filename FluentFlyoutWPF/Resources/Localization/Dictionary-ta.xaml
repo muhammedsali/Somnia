@@ -51,7 +51,7 @@
     <system:String x:Key="UpdateToastTitle">FluentFlyout அப்டேட் செய்யப்பட்டுள்ளது!</system:String>
     <system:String x:Key="UpdateToastMessage">நீங்கள் இப்போது {0} பதிப்பில் உள்ளீர்கள்.</system:String>
     <system:String x:Key="UpdateToastButton">அப்டேட்களை காண்க</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">முகப்பு</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">நிறுவப்பட்ட தொகுதிகள்</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">இடங்கள்</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbit-இல் தொகுதிகள் எதுவும் நிறுவப்படவில்லை.</system:String>
@@ -172,7 +172,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">குவளை</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">பாட்டில்</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">முகப்பு</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">குறிப்புகள்</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">நிதி</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">இந்த மாதம்</system:String>
@@ -186,4 +186,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">பணிகளைத் திற</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">நாட்காட்டியைத் திற</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">விரைவு இணைப்புகள்</system:String>
 </ResourceDictionary>

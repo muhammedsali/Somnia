@@ -87,7 +87,7 @@ Huomaa: Koska kyseessä on avoimen lähdekoodin projekti, nämä toiminnot ovat 
     <system:String x:Key="MediaFlyoutDescription">Mediaa kuunnellesa, paina mitä vaan media tai äänenvoimakkuusnäppäintä (toista/keskeytä, äänenvoimakkuus ylös/alas, jne.) näppäimistölläsi näyttääksesi Flyoutin. Näyttää mediatiedon, medianhallintanäppäimillä ja muulla.</system:String>
     <system:String x:Key="MediaFlyoutExcludeVolumeTitle">Poislue äänenvoimakkuusnäppäimet</system:String>
     <system:String x:Key="MediaFlyoutExcludeVolumeDescription">Älä näytä Flyouttia painaessa äänenvoimakkuus ylös/alas/mykistä</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Etusivu</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Asennetut moduulit</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Paikat</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbitissa ei ole asennettuja moduuleja.</system:String>
@@ -208,7 +208,7 @@ Huomaa: Koska kyseessä on avoimen lähdekoodin projekti, nämä toiminnot ovat 
     <system:String x:Key="SomniaWaterLabelGlass">Lasi</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Pullo</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Etusivu</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Muistiinpanot</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Talous</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Tässä kuussa</system:String>
@@ -222,4 +222,5 @@ Huomaa: Koska kyseessä on avoimen lähdekoodin projekti, nämä toiminnot ovat 
 <system:String x:Key="SomniaOrbitTasksNavigation">Avaa tehtävät</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Avaa kalenteri</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Pikalinkit</system:String>
 </ResourceDictionary>

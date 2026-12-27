@@ -269,7 +269,7 @@ You can help contribute translations on</System:String>
     <System:String x:Key="VolumeAboveMediaFlyoutTitle">Position Volume Flyout above Media Flyout</System:String>
     <System:String x:Key="MasterVolumeText">Master volume</System:String>
     <System:String x:Key="OpenMediaPlayerText">Open media player</System:String>
-    <System:String x:Key="SomniaOrbitTitle">Orbit</System:String>
+    <System:String x:Key="SomniaOrbitTitle">Home</System:String>
     <System:String x:Key="SomniaOrbitInstalledModules">Installed modules</System:String>
     <System:String x:Key="SomniaOrbitSlotCount">Slots</System:String>
     <System:String x:Key="SomniaOrbitEmpty">No modules installed in Orbit.</System:String>
@@ -390,7 +390,7 @@ You can help contribute translations on</System:String>
     <System:String x:Key="SomniaWaterLabelGlass">Glass</System:String>
     <System:String x:Key="SomniaWaterLabelBottle">Bottle</System:String>
 <System:String x:Key="SomniaWindowTitle">Somnia</System:String>
-<System:String x:Key="SomniaNavOrbit">Orbit</System:String>
+<System:String x:Key="SomniaNavOrbit">Home</System:String>
 <System:String x:Key="SomniaOrbitNotesSummary">Notes</System:String>
 <System:String x:Key="SomniaOrbitFinanceSummary">Finance</System:String>
 <System:String x:Key="SomniaOrbitFinanceThisMonth">This month</System:String>
@@ -404,4 +404,5 @@ You can help contribute translations on</System:String>
 <System:String x:Key="SomniaOrbitTasksNavigation">Open tasks</System:String>
 <System:String x:Key="SomniaOrbitCalendarNavigation">Open calendar</System:String>
 <System:String x:Key="SomniaWaterUnitMl">ml</System:String>
+    <System:String x:Key="SomniaModuleQuickLinks">Quick Links</System:String>
 </ResourceDictionary>

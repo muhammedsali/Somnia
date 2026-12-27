@@ -243,7 +243,7 @@ Môžete pomôcť s prekladmi na</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextLoopForeverDescription">Nekonečná slučka textu jedným smerom namiesto posúvania tam a späť.</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedTitle">Rýchlosť Posúvania</system:String>
     <system:String x:Key="TaskbarWidgetScrollingTextSpeedDescription">Rýchlosť, ktorou sa text posúva (pixel za sekundu). Predvolené: 20.</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Domov</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Nainštalované moduly</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Miesta</system:String>
     <system:String x:Key="SomniaOrbitEmpty">V Orbit nie sú nainštalované žiadne moduly.</system:String>
@@ -364,7 +364,7 @@ Môžete pomôcť s prekladmi na</system:String>
     <system:String x:Key="SomniaWaterLabelGlass">Pohár</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Fľaša</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Domov</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Poznámky</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Financie</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Tento mesiac</system:String>
@@ -378,4 +378,5 @@ Môžete pomôcť s prekladmi na</system:String>
 <system:String x:Key="SomniaOrbitTasksNavigation">Otvoriť úlohy</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Otvoriť kalendár</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Rýchle odkazy</system:String>
 </ResourceDictionary>

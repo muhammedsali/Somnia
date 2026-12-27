@@ -7,9 +7,13 @@ public enum RecurrenceFrequency
     Weekly
 }
 
+// Takvim etkinliği oluşturma / düzenleme taslağı. // Draft model for creating / editing calendar events.
 public sealed class CalendarEventDraft
 {
     public string Title { get; set; } = string.Empty;
+
+    // Etkinlik açıklaması (Google Calendar açıklaması ile eşleşir). // Event description (maps to Google Calendar description).
+    public string Description { get; set; } = string.Empty;
 
     public DateOnly StartDate { get; set; }
 

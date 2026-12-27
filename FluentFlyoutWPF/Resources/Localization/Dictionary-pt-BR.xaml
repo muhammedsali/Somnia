@@ -265,7 +265,7 @@ Nota: Como um projeto de código aberto, esses recursos também estão disponív
     <system:String x:Key="ChangelogLoadFailedText">Não foi possível carregar o registro de alterações. Verifique sua conexão e tente novamente.</system:String>
     <system:String x:Key="ChangelogOpenOnlineButton">Abrir registro de alterações online</system:String>
     <system:String x:Key="ChangelogViewAllUpdatesButton">Ver todas as atualizações</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">Início</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">Módulos instalados</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">Espaços</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Não há módulos instalados no Orbit.</system:String>
@@ -386,7 +386,7 @@ Nota: Como um projeto de código aberto, esses recursos também estão disponív
     <system:String x:Key="SomniaWaterLabelGlass">Copo</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">Garrafa</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">Início</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">Anotações</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">Finanças</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">Este mês</system:String>
@@ -400,4 +400,5 @@ Nota: Como um projeto de código aberto, esses recursos também estão disponív
 <system:String x:Key="SomniaOrbitTasksNavigation">Abrir tarefas</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">Abrir calendário</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">Atalhos Rápidos</system:String>
 </ResourceDictionary>

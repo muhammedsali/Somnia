@@ -265,7 +265,7 @@
     <system:String x:Key="ChangelogLoadFailedText">لا يمكن تحميل السجل. تحقق من اتصالك وحاول مجددًا.</system:String>
     <system:String x:Key="ChangelogOpenOnlineButton">فتح سجل التغييرات</system:String>
     <system:String x:Key="ChangelogViewAllUpdatesButton">استعراض كل التحديثات</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">الرئيسية</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">الوحدات المثبتة</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">الخانات</system:String>
     <system:String x:Key="SomniaOrbitEmpty">لا توجد وحدات مثبتة في Orbit.</system:String>
@@ -386,7 +386,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">كوب</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">زجاجة</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">الرئيسية</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">الملاحظات</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">المالية</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">هذا الشهر</system:String>
@@ -400,4 +400,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">فتح المهام</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">فتح التقويم</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">أوامر سريعة</system:String>
 </ResourceDictionary>

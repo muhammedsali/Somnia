@@ -82,7 +82,11 @@ public sealed class OrbitViewModelTests
         Assert.Equal(today.AddDays(6), viewModel.UpcomingRangeEnd);
         Assert.False(viewModel.HasSummaryErrors);
         Assert.True(viewModel.OpenModuleCommand.CanExecute("notes"));
-        Assert.False(viewModel.OpenModuleCommand.CanExecute("focus"));
+        Assert.True(viewModel.OpenModuleCommand.CanExecute("focus"));
+        Assert.False(viewModel.OpenModuleCommand.CanExecute("nonexistent"));
+        Assert.Equal(5, viewModel.ActiveModuleCards.Count);
+        Assert.Contains("Muhammed", viewModel.GreetingTitle, StringComparison.Ordinal);
+        Assert.Contains("₺75", viewModel.ActiveModuleCards.Single(c => c.Id == "finance").LiveStatus, StringComparison.Ordinal);
         SomniaPageKey? requestedPage = null;
         viewModel.NavigationRequested += page => requestedPage = page;
         viewModel.OpenModuleCommand.Execute("notes");

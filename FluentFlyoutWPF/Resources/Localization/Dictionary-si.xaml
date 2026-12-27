@@ -30,7 +30,7 @@
     <system:String x:Key="BackgroundBlurOption2" xml:space="preserve"> Cover එක දිලිසෙන (Style 1)</system:String>
     <system:String x:Key="BackgroundBlurOption3" xml:space="preserve"> ඉර පායනවා වගේ දිලිසෙන (Style 2)</system:String>
     <system:String x:Key="BackgroundBlurOption4" xml:space="preserve"> බොඳ වුන (Style 3)</system:String>
-    <system:String x:Key="SomniaOrbitTitle">Orbit</system:String>
+    <system:String x:Key="SomniaOrbitTitle">මුල් පිටුව</system:String>
     <system:String x:Key="SomniaOrbitInstalledModules">ස්ථාපිත මොඩියුල</system:String>
     <system:String x:Key="SomniaOrbitSlotCount">ස්ථාන</system:String>
     <system:String x:Key="SomniaOrbitEmpty">Orbit හි මොඩියුල ස්ථාපනය කර නැත.</system:String>
@@ -151,7 +151,7 @@
     <system:String x:Key="SomniaWaterLabelGlass">වීදුරුව</system:String>
     <system:String x:Key="SomniaWaterLabelBottle">බෝතලය</system:String>
 <system:String x:Key="SomniaWindowTitle">Somnia</system:String>
-<system:String x:Key="SomniaNavOrbit">Orbit</system:String>
+<system:String x:Key="SomniaNavOrbit">මුල් පිටුව</system:String>
 <system:String x:Key="SomniaOrbitNotesSummary">සටහන්</system:String>
 <system:String x:Key="SomniaOrbitFinanceSummary">මූල්‍ය</system:String>
 <system:String x:Key="SomniaOrbitFinanceThisMonth">මෙම මාසය</system:String>
@@ -165,4 +165,5 @@
 <system:String x:Key="SomniaOrbitTasksNavigation">කාර්යයන් විවෘත කරන්න</system:String>
 <system:String x:Key="SomniaOrbitCalendarNavigation">දින දර්ශනය විවෘත කරන්න</system:String>
 <system:String x:Key="SomniaWaterUnitMl">ml</system:String>
+    <system:String x:Key="SomniaModuleQuickLinks">ඉක්මන් සබැඳි</system:String>
 </ResourceDictionary>

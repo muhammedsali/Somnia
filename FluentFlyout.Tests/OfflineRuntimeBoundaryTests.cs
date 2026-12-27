@@ -51,12 +51,13 @@ public class OfflineRuntimeBoundaryTests
             .ToArray();
 
         Assert.NotEmpty(sourceFiles);
+        string syncPrefix = Path.Combine(appRoot, "Somnia", "Sync") + Path.DirectorySeparatorChar;
         foreach (var sourcePath in sourceFiles)
         {
+            bool isOptInGoogleSync = sourcePath.StartsWith(syncPrefix, StringComparison.OrdinalIgnoreCase);
             var source = File.ReadAllText(sourcePath);
             foreach (var forbiddenApi in new[]
             {
-                "HttpClient",
                 "FluentFlyoutApiClient",
                 "StoreContext",
                 "TelemetryService",
@@ -68,11 +69,15 @@ public class OfflineRuntimeBoundaryTests
                 Assert.DoesNotContain(forbiddenApi, source, StringComparison.Ordinal);
             }
 
-            var activeCode = string.Join(
-                Environment.NewLine,
-                source.Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-            Assert.DoesNotContain("https://", activeCode, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("http://", activeCode, StringComparison.OrdinalIgnoreCase);
+            if (!isOptInGoogleSync)
+            {
+                Assert.DoesNotContain("HttpClient", source, StringComparison.Ordinal);
+                var activeCode = string.Join(
+                    Environment.NewLine,
+                    source.Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
+                Assert.DoesNotContain("https://", activeCode, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("http://", activeCode, StringComparison.OrdinalIgnoreCase);
+            }
         }
 
         var xamlFiles = Directory.GetFiles(appRoot, "*.xaml", SearchOption.AllDirectories)
@@ -151,8 +156,14 @@ public class OfflineRuntimeBoundaryTests
             .Where(path =>
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
                 && !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase));
+        string syncPrefix = Path.Combine(appRoot, "Somnia", "Sync") + Path.DirectorySeparatorChar;
         foreach (var sourcePath in sourceFiles)
         {
+            if (sourcePath.StartsWith(syncPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             var source = File.ReadAllText(sourcePath);
             foreach (var forbiddenRuntime in new[] { "WebView", "HttpClient", "Kestrel", "node.exe", "NodeRuntime" })
             {

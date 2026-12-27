@@ -1,27 +1,75 @@
+using FluentFlyoutWPF.Somnia.Contracts;
 using FluentFlyoutWPF.Somnia.Data.Entities;
 
 namespace FluentFlyoutWPF.Somnia.Data;
 
+// Somnia modül tanım kaydı. // Somnia module definition descriptor.
+public sealed record SomniaModuleDefinition(
+    string Id,
+    string DefaultName,
+    string Description,
+    string Category,
+    string Icon,
+    SomniaPageKey PageKey,
+    bool DefaultInstalled,
+    int? DefaultSlot);
+
+// Somnia'nın çalışan tüm yerli modüllerinin tek doğruluk kaynağı. // Single source of truth for all working native Somnia modules.
 public static class SomniaModuleCatalog
 {
-    public static bool IsAvailable(string moduleId) =>
-        moduleId is "notes" or "finance" or "water" or "tasks" or "calendar";
-
-    public static IReadOnlyList<OrbitModuleEntity> CreateDefaults() =>
+    public static IReadOnlyList<SomniaModuleDefinition> Definitions { get; } =
     [
-        new() { Id = "notes", Name = "Notes", Description = "Capture and organize notes.", Icon = "Note", IsInstalled = true, OrbitSlot = 0 },
-        new() { Id = "finance", Name = "Finance", Description = "Track income, expenses, and budgets.", Icon = "Wallet", IsInstalled = true, OrbitSlot = 1 },
-        new() { Id = "water", Name = "Water", Description = "Track daily water intake.", Icon = "Water", IsInstalled = true, OrbitSlot = 2 },
-        new() { Id = "tasks", Name = "Tasks", Description = "Plan and prioritize tasks.", Icon = "Checkmark", IsInstalled = true, OrbitSlot = 3 },
-        new() { Id = "calendar", Name = "Calendar", Description = "Plan events and routines.", Icon = "Calendar", IsInstalled = true, OrbitSlot = 4 },
-        new() { Id = "focus", Name = "Focus", Description = "Keep attention on what matters.", Icon = "Target", IsInstalled = false },
-        new() { Id = "habits", Name = "Habits", Description = "Build consistent daily habits.", Icon = "Repeat", IsInstalled = false },
-        new() { Id = "journal", Name = "Journal", Description = "Keep a personal journal.", Icon = "Book", IsInstalled = false },
-        new() { Id = "health", Name = "Health", Description = "Keep health information organized.", Icon = "Heart", IsInstalled = false },
-        new() { Id = "sleep", Name = "Sleep", Description = "Review and improve sleep routines.", Icon = "WeatherMoon", IsInstalled = false },
-        new() { Id = "goals", Name = "Goals", Description = "Set and review personal goals.", Icon = "Flag", IsInstalled = false },
-        new() { Id = "routines", Name = "Routines", Description = "Organize repeatable routines.", Icon = "CalendarRepeat", IsInstalled = false },
-        new() { Id = "reading", Name = "Reading", Description = "Track books and reading.", Icon = "ReadingList", IsInstalled = false },
-        new() { Id = "shopping", Name = "Shopping", Description = "Keep shopping lists in one place.", Icon = "Cart", IsInstalled = false }
+        new("notes", "Notlar", "Notlarınızı, kontrol listelerinizi ve klasörlerinizi düzenleyin; Google Drive ile yedekleyin.", "Üretkenlik", "Notebook24", SomniaPageKey.Notes, true, 0),
+        new("tasks", "Görevler", "Günlük görevlerinizi önceliklendirin, tamamlayın ve Google Tasks ile eşitleyin.", "Üretkenlik", "TaskListSquareLtr24", SomniaPageKey.Tasks, true, 1),
+        new("calendar", "Takvim", "Etkinliklerinizi ve haftalık rutinlerinizi planlayın; Google Calendar ile senkronize edin.", "Planlama", "CalendarLtr24", SomniaPageKey.Calendar, true, 2),
+        new("finance", "Finans", "Gelir, gider ve aylık bütçe limitlerinizi ₺ cinsinden takip edin.", "Kişisel Yaşam", "WalletCreditCard24", SomniaPageKey.Finance, true, 3),
+        new("water", "Su Takibi", "Günlük su tüketiminizi, hedefinizi ve ardışık seri performansınızı izleyin.", "Sağlık", "Drop24", SomniaPageKey.Water, true, 4),
+        new("focus", "Odak / Pomodoro", "Pomodoro zamanlayıcısı ile derin çalışma seansları yürütün ve günlük odak sürenizi kaydedin.", "Üretkenlik", "Timer24", SomniaPageKey.Focus, false, null),
+        new("habits", "Alışkanlık Takibi", "Günlük alışkanlıklarınızı işaretleyin, 7 günlük ritminizi ve seri rekorunuzu takip edin.", "Sağlık", "CheckmarkStarburst24", SomniaPageKey.Habits, false, null),
+        new("quicklinks", "Hızlı Komutlar", "Sık kullandığınız klasör, uygulama ve web bağlantılarını tek tıkla başlatın.", "Araçlar", "Flash24", SomniaPageKey.QuickLinks, false, null)
     ];
+
+    private static readonly Dictionary<string, SomniaModuleDefinition> DefinitionMap =
+        Definitions.ToDictionary(definition => definition.Id, StringComparer.OrdinalIgnoreCase);
+
+    // Modülün gerçek bir ekranı ve işlevi olup olmadığını doğrular. // Validates whether a module has a real working screen and service.
+    public static bool IsAvailable(string moduleId) =>
+        !string.IsNullOrWhiteSpace(moduleId) && DefinitionMap.ContainsKey(moduleId);
+
+    // Modül kimliğinden tam tanımı getirir. // Retrieves the full module definition by module ID.
+    public static SomniaModuleDefinition? Find(string moduleId) =>
+        !string.IsNullOrWhiteSpace(moduleId) && DefinitionMap.TryGetValue(moduleId, out SomniaModuleDefinition? def)
+            ? def
+            : null;
+
+    // Modül kimliğini hedef sayfa anahtarına dönüştürür. // Maps a module identifier to its target navigation page key.
+    public static bool TryGetPageKey(string moduleId, out SomniaPageKey pageKey)
+    {
+        if (Find(moduleId) is { } definition)
+        {
+            pageKey = definition.PageKey;
+            return true;
+        }
+
+        pageKey = default;
+        return false;
+    }
+
+    // Modül kimliğine göre kategori metnini döndürür. // Returns the category display string for a module identifier.
+    public static string GetCategory(string moduleId) =>
+        Find(moduleId)?.Category ?? "Genel";
+
+    // İlk kurulum veya güncelleme sırasında eklenecek varsayılan modül varlıklarını üretir. // Creates default module entities for seeding or migration sync.
+    public static IReadOnlyList<OrbitModuleEntity> CreateDefaults() =>
+        Definitions
+            .Select(definition => new OrbitModuleEntity
+            {
+                Id = definition.Id,
+                Name = definition.DefaultName,
+                Description = definition.Description,
+                Icon = definition.Icon,
+                IsInstalled = definition.DefaultInstalled,
+                OrbitSlot = definition.DefaultSlot
+            })
+            .ToArray();
 }
