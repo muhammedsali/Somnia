@@ -41,7 +41,9 @@ public partial class SystemPage : Page
             {
                 if (File.Exists(executablePath))
                 {
-                    key.SetValue(appName, executablePath);
+                    // Windows açılışında pencere açmadan arka planda sistem tepsisinde başlatır.
+                    // Starts silently in the system tray on Windows login without popping up a window.
+                    key.SetValue(appName, Somnia.Launch.SomniaLaunchRequest.BuildStartupCommand(executablePath));
                 }
                 else
                 {

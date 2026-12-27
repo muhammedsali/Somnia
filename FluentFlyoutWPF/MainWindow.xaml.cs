@@ -89,7 +89,9 @@ public partial class MainWindow : MicaWindow
 
     public MainWindow()
     {
-        _launchDestination = SomniaLaunchRequest.Parse(Environment.GetCommandLineArgs().Skip(1).ToArray());
+        string[] launchArgs = Environment.GetCommandLineArgs().Skip(1).ToArray();
+        _launchDestination = SomniaLaunchRequest.Parse(launchArgs);
+        bool isBackgroundLaunch = SomniaLaunchRequest.IsBackgroundLaunch(launchArgs);
         DataContext = SettingsManager.Current;
         WindowHelper.SetNoActivate(this); // prevents some fullscreen apps from minimizing
         InitializeComponent();
@@ -104,17 +106,22 @@ public partial class MainWindow : MicaWindow
 
         if (!singleton.WaitOne(TimeSpan.Zero, true)) // if another instance is already running, close this one
         {
-            try
+            // Sessiz arka plan başlangıcında zaten çalışan örneği rahatsız etmeden çık.
+            // On silent background startup, exit cleanly without popping open a window on the existing instance.
+            if (!isBackgroundLaunch)
             {
-                using EventWaitHandle launchEvent = new(
-                    false,
-                    EventResetMode.AutoReset,
-                    SomniaLaunchRequest.GetExistingInstanceSignalName(_launchDestination));
-                launchEvent.Set();
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex, "Failed to signal existing instance");
+                try
+                {
+                    using EventWaitHandle launchEvent = new(
+                        false,
+                        EventResetMode.AutoReset,
+                        SomniaLaunchRequest.GetExistingInstanceSignalName(_launchDestination));
+                    launchEvent.Set();
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "Failed to signal existing instance");
+                }
             }
 
             Environment.Exit(0);
@@ -168,12 +175,12 @@ public partial class MainWindow : MicaWindow
         // RestoreSettings may replace SettingsManager.Current instance, so rebind DataContext.
         DataContext = SettingsManager.Current;
 
-        if (SettingsManager.Current.Startup == true) // add to startup programs if enabled, needs improvement
+        if (SettingsManager.Current.Startup == true) // add to startup programs if enabled
         {
             RegistryKey? key = Registry.CurrentUser.OpenSubKey("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", true);
             string? executablePath = Environment.ProcessPath;
             if (key != null && executablePath != null)
-                key.SetValue("FluentFlyout", executablePath);
+                key.SetValue("FluentFlyout", SomniaLaunchRequest.BuildStartupCommand(executablePath));
         }
 
         // display tray icon if enabled

@@ -22,4 +22,5 @@
 ## Önemli Komutlar
 - Derleme: `dotnet build FluentFlyoutWPF\FluentFlyout.csproj`
 - Test: `dotnet test FluentFlyout.Tests\FluentFlyout.Tests.csproj`
+- Windows Kurulumu / Güncelleme: `Somnia-Kurulum.bat` veya `powershell -File installer\Install-Somnia.ps1` (kurulum dizini: `%LOCALAPPDATA%\Programs\Somnia`, Başlat Menüsü + Masaüstü kısayolu + Program Ekle/Kaldır + `--background` sessiz otomatik başlangıç)
 - EF Migration: `dotnet ef migrations add <Ad> --project FluentFlyoutWPF\FluentFlyout.csproj --output-dir Somnia\Data\Migrations`

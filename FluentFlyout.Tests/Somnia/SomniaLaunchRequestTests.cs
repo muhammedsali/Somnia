@@ -60,4 +60,24 @@ public class SomniaLaunchRequestTests
             "FluentFlyout_OpenSomnia",
             SomniaLaunchRequest.GetExistingInstanceSignalName(SomniaLaunchDestination.SomniaHome));
     }
+
+    [Fact]
+    public void Parse_BackgroundArgument_UsesSilentTrayRoute()
+    {
+        string[] args = ["--background"];
+
+        Assert.Equal(SomniaLaunchDestination.ExistingDefault, SomniaLaunchRequest.Parse(args));
+        Assert.True(SomniaLaunchRequest.IsBackgroundLaunch(args));
+        Assert.False(SomniaLaunchRequest.IsBackgroundLaunch(Array.Empty<string>()));
+    }
+
+    [Fact]
+    public void BuildStartupCommand_QuotesPathAndAppendsBackgroundFlag()
+    {
+        string command = SomniaLaunchRequest.BuildStartupCommand(@"C:\Users\Muhammed\AppData\Local\Programs\Somnia\Somnia.exe");
+
+        Assert.Equal(
+            "\"C:\\Users\\Muhammed\\AppData\\Local\\Programs\\Somnia\\Somnia.exe\" --background",
+            command);
+    }
 }
