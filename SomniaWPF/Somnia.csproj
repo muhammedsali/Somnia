@@ -40,7 +40,7 @@
     <PackageReference Include="Google.Apis.Tasks.v1" Version="1.79.0.4352" />
     <PackageReference Include="MicaWPF" Version="6.3.2" />
 	<PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
-	<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
 	  <PrivateAssets>all</PrivateAssets>
 	  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	</PackageReference>
