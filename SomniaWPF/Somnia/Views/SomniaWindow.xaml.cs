@@ -26,6 +26,7 @@ public partial class SomniaWindow : FluentWindow
     private static SomniaWindow? instance;
     private SomniaRuntime? runtime;
     private SomniaPageKey? pendingNavigationPage;
+    private Type? pendingPageType;
 
     public SomniaWindow()
     {
@@ -200,6 +201,45 @@ public partial class SomniaWindow : FluentWindow
         else
         {
             instance.pendingNavigationPage = pageKey;
+            instance.pendingPageType = null;
+        }
+
+        if (instance.WindowState == WindowState.Minimized)
+        {
+            instance.WindowState = WindowState.Normal;
+        }
+
+        instance.Activate();
+        instance.Focus();
+    }
+
+    // Pencereyi açar/öne getirir ve doğrudan belirtilen WPF sayfa türüne (ör. SystemPage, AdvancedPage) geçer.
+    // Opens/focuses the single SomniaWindow and navigates directly to a concrete page type (e.g., SystemPage).
+    public static void ShowAndNavigateToPage(Type pageType)
+    {
+        ArgumentNullException.ThrowIfNull(pageType);
+
+        Dispatcher dispatcher = Application.Current.Dispatcher;
+        if (!dispatcher.CheckAccess())
+        {
+            dispatcher.Invoke(() => ShowAndNavigateToPage(pageType));
+            return;
+        }
+
+        if (instance is null)
+        {
+            instance = new SomniaWindow { pendingPageType = pageType };
+            instance.Closed += (_, _) => instance = null;
+            instance.Show();
+        }
+        else if (instance.runtime is not null)
+        {
+            instance.RootNavigation.Navigate(pageType);
+        }
+        else
+        {
+            instance.pendingPageType = pageType;
+            instance.pendingNavigationPage = null;
         }
 
         if (instance.WindowState == WindowState.Minimized)
@@ -439,7 +479,13 @@ public partial class SomniaWindow : FluentWindow
         UpdateQuickThemeButton(ThemeManager.CurrentMode);
         ((SomniaShellViewModel)DataContext).AttachRuntime(runtime);
         await SyncNavigationMenuVisibilityAsync();
-        if (pendingNavigationPage is { } requestedPage)
+        if (pendingPageType is { } requestedType)
+        {
+            pendingPageType = null;
+            pendingNavigationPage = null;
+            RootNavigation.Navigate(requestedType);
+        }
+        else if (pendingNavigationPage is { } requestedPage)
         {
             pendingNavigationPage = null;
             RootNavigation.Navigate(GetPageType(requestedPage));

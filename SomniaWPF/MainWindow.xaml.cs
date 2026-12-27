@@ -146,9 +146,12 @@ public partial class MainWindow : MicaWindow
                 while (true)
                 {
                     int signalIndex = WaitHandle.WaitAny(launchEvents);
+                    // Tüm örnek sinyalleri tek ana pencere olan SomniaWindow'u açar/öne getirir (eski SettingsWindow açılmaz).
+                    // Route all existing-instance signals to the single SomniaWindow (never spawn legacy SettingsWindow).
                     if (signalIndex == 0)
                     {
-                        Application.Current.Dispatcher.Invoke(SettingsWindow.ShowInstance);
+                        Application.Current.Dispatcher.Invoke(() =>
+                            SomniaWindow.ShowAndNavigateToPage(typeof(Pages.SystemPage)));
                     }
                     else
                     {
@@ -456,7 +459,9 @@ public partial class MainWindow : MicaWindow
 
     private void openSettings(object? sender, EventArgs e)
     {
-        SettingsWindow.ShowInstance();
+        // Ayarlar seçeneği ayrı bir pencere yerine tek SomniaWindow içindeki Sistem sayfasını açar.
+        // Opens System settings inside the single SomniaWindow instead of spawning a second legacy window.
+        SomniaWindow.ShowAndNavigateToPage(typeof(Pages.SystemPage));
     }
 
     private void openSomnia(object? sender, EventArgs e)
@@ -2045,10 +2050,9 @@ public partial class MainWindow : MicaWindow
     {
         if (SettingsManager.Current.NIconLeftClick == 0)
         {
-            openSettings(sender, e);
-            //Wpf.Ui.Appearance.ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.Mica); // to change the theme
-            //ThemeService themeService = new ThemeService();
-            //themeService.ChangeTheme(MicaWPF.Core.Enums.WindowsTheme.Light);
+            // Sistem tepsisi sol tıklaması mevcut Somnia penceresini öne getirir/açar; ikinci pencere açmaz.
+            // Tray icon left-click brings up or opens the single SomniaWindow without creating a duplicate window.
+            SomniaWindow.ShowInstance();
         }
         else if (SettingsManager.Current.NIconLeftClick == 1) ShowMediaFlyout();
     }

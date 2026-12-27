@@ -159,7 +159,7 @@ public partial class OnboardingWindow : MicaWindow
 
     private void OnOnboardingCompleted(object? sender, EventArgs e)
     {
-        SettingsWindow.ShowInstance();
+        SomniaWPF.Somnia.Views.SomniaWindow.ShowInstance();
         Close();
     }
 }

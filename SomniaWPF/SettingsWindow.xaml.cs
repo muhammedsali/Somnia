@@ -76,30 +76,21 @@ public partial class SettingsWindow : FluentWindow
 
     public static void ShowInstance(string? navigationPage = null)
     {
-        if (instance == null)
+        // Eski bağımsız SettingsWindow kaldırıldı; tüm çağrılar tek SomniaWindow penceresine yönlendirilir.
+        // Legacy standalone SettingsWindow is retired; redirect all callers into the unified SomniaWindow.
+        if (!string.IsNullOrWhiteSpace(navigationPage))
         {
-            new SettingsWindow().Show();
-            instance?.Activate();
-        }
-        else
-        {
-            if (instance.WindowState == WindowState.Minimized)
-            {
-                instance.WindowState = WindowState.Normal;
-            }
-
-            instance.Activate();
-            instance.Focus();
-        }
-
-        if (navigationPage != null)
-        {
-            var pageType = System.Reflection.Assembly
+            Type? pageType = System.Reflection.Assembly
                 .GetExecutingAssembly()
                 .GetType($"SomniaWPF.Pages.{navigationPage}");
-            if (pageType != null)
-                NavigateToPage(pageType);
+            if (pageType is not null)
+            {
+                SomniaWPF.Somnia.Views.SomniaWindow.ShowAndNavigateToPage(pageType);
+                return;
+            }
         }
+
+        SomniaWPF.Somnia.Views.SomniaWindow.ShowAndNavigateToPage(typeof(SystemPage));
     }
 
     private void SearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
@@ -145,7 +136,7 @@ public partial class SettingsWindow : FluentWindow
 
     public static void NavigateToPage(Type pageType)
     {
-        instance?.RootNavigation.Navigate(pageType);
+        SomniaWPF.Somnia.Views.SomniaWindow.ShowAndNavigateToPage(pageType);
     }
 
     private void BuildSearchItems()

@@ -30,8 +30,10 @@ internal static class Notifications
                 switch (action)
                 {
                     case "openSettings":
-                        // Opening settings automatically opens the changelog for new versions.
-                        Application.Current.Dispatcher.Invoke(() => SomniaWPF.SettingsWindow.ShowInstance());
+                        // Bildirimden ayarlar açıldığında tek SomniaWindow içindeki Sistem sayfasını açar.
+                        // Opens System settings inside the unified SomniaWindow on notification activation.
+                        Application.Current.Dispatcher.Invoke(() =>
+                            SomniaWPF.Somnia.Views.SomniaWindow.ShowAndNavigateToPage(typeof(SomniaWPF.Pages.SystemPage)));
                         break;
                     case "openPrayerTimes":
                         // Ezan vakti bildirimine tıklandığında Somnia'yı doğrudan Ezan Vakitleri sayfasında açar.

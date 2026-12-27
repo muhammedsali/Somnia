@@ -1128,6 +1128,8 @@ public partial class TaskbarWidgetControl : UserControl
 
     private void ContextMenuSettings_Click(object sender, RoutedEventArgs e)
     {
-        SettingsWindow.ShowInstance();
+        // Ayrı SettingsWindow yerine tek SomniaWindow içinde Sistem sayfasını açar.
+        // Opens System settings inside the unified SomniaWindow instead of a separate legacy window.
+        SomniaWindow.ShowAndNavigateToPage(typeof(Pages.SystemPage));
     }
 }

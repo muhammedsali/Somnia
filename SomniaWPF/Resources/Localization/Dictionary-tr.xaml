@@ -81,7 +81,7 @@ veya geri bildirim paylaşın!</system:String>
     <system:String x:Key="AppThemeRgbWave">RGB Dalga</system:String>
     <system:String x:Key="AppThemeLight">Beyaz</system:String>
     <system:String x:Key="AppThemeDark">Siyah</system:String>
-    <system:String x:Key="TrayIconLeftClickOption1">Ayarları Aç</system:String>
+    <system:String x:Key="TrayIconLeftClickOption1">Somnia'yı Aç</system:String>
     <system:String x:Key="AnimationSpeedOff">Kapalı</system:String>
     <system:String x:Key="EasingLinear">Doğrusal</system:String>
     <system:String x:Key="EasingSine">Sinüs</system:String>

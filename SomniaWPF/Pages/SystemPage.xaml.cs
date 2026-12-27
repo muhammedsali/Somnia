@@ -220,12 +220,9 @@ public partial class SystemPage : Page
 
     private void Advanced_Click(object sender, RoutedEventArgs e)
     {
-        // Somnia ana penceresi açıksa doğrudan orada aç; değilse SettingsWindow içinde aç.
-        // Navigate inside the active Somnia window when open, otherwise fall back to SettingsWindow.
-        if (!SomniaWindow.TryNavigateToSubPage(typeof(AdvancedPage)))
-        {
-            SettingsWindow.NavigateToPage(typeof(AdvancedPage));
-        }
+        // Gelişmiş ayarları her zaman tek Somnia ana penceresi içinde aç.
+        // Always navigate to Advanced settings inside the unified SomniaWindow.
+        SomniaWindow.ShowAndNavigateToPage(typeof(AdvancedPage));
     }
 
     private static string FindText(string resourceKey, string fallback) =>

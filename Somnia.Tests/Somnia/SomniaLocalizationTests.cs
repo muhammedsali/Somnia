@@ -315,6 +315,19 @@ public sealed class SomniaLocalizationTests
         Assert.Equal("openSomnia", (string?)openSomnia.Attribute("Click"));
     }
 
+    [Fact]
+    public void LegacySettingsWindowIsNeverSpawnedFromTrayOrSettingsRoutes()
+    {
+        string root = FindRepositoryRoot();
+        string mainWindowCs = File.ReadAllText(Path.Combine(root, "SomniaWPF", "MainWindow.xaml.cs"));
+        string taskbarWidgetCs = File.ReadAllText(Path.Combine(root, "SomniaWPF", "Controls", "TaskbarWidgetControl.xaml.cs"));
+        string settingsWindowCs = File.ReadAllText(Path.Combine(root, "SomniaWPF", "SettingsWindow.xaml.cs"));
+
+        Assert.DoesNotContain("SettingsWindow.ShowInstance", mainWindowCs, StringComparison.Ordinal);
+        Assert.DoesNotContain("SettingsWindow.ShowInstance", taskbarWidgetCs, StringComparison.Ordinal);
+        Assert.DoesNotContain("new SettingsWindow()", settingsWindowCs, StringComparison.Ordinal);
+    }
+
     private static Dictionary<string, string> ReadSomniaResources(string path) =>
         XDocument.Load(path)
             .Descendants()

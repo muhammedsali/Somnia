@@ -158,7 +158,7 @@
                             <ui:SymbolIcon Symbol="WeatherMoon20"/>
                         </ui:MenuItem.Icon>
                     </ui:MenuItem>
-                    <ui:MenuItem x:Name="ContextMenuSettings" Header="{DynamicResource TrayIconLeftClickOption1}" Click="ContextMenuSettings_Click">
+                    <ui:MenuItem x:Name="ContextMenuSettings" Header="{DynamicResource TrayIcon_SettingsOption}" Click="ContextMenuSettings_Click">
                         <ui:MenuItem.Icon>
                             <ui:SymbolIcon Symbol="Settings20"/>
                         </ui:MenuItem.Icon>
