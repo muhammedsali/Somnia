@@ -12,6 +12,12 @@ public sealed record NoteDraft
 
     public string Color { get; init; } = string.Empty;
 
+    // Oluşturma, güncelleme veya Geri Al sırasında sabitleme ve arşiv durumunu korur (null ise mevcut değer korunur).
+    // Optional pin and archive flags on create, update, or undo restore (null preserves existing value on update).
+    public bool? IsPinned { get; init; }
+
+    public bool? IsArchived { get; init; }
+
     public bool IsChecklist { get; init; }
 
     public IReadOnlyList<NoteChecklistItemDraft> ChecklistItems { get; init; } = [];

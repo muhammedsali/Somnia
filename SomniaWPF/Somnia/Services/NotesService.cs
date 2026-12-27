@@ -60,6 +60,104 @@ public sealed class NotesService(IDbContextFactory<SomniaDbContext> dbContextFac
         return ToPublicId(folder.Id, PublicIdKind.Folder);
     }
 
+    // Mevcut bir not klasörünü yeniden adlandırır. // Renames an existing note folder cleanly.
+    public async Task RenameFolderAsync(
+        Guid folderId,
+        string newName,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(newName);
+
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        int id = FromPublicId(folderId, PublicIdKind.Folder);
+        NoteFolderEntity folder = await context.NoteFolders
+            .SingleOrDefaultAsync(candidate => candidate.Id == id, cancellationToken)
+            ?? throw new KeyNotFoundException($"Note folder '{folderId}' was not found.");
+
+        folder.Name = newName.Trim();
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    // Bir klasörü siler ve içindeki notları veri kaybı olmadan varsayılan klasöre taşır.
+    // Deletes a folder and safely reassigns its notes to a fallback folder so zero notes are lost.
+    public async Task DeleteFolderAsync(
+        Guid folderId,
+        CancellationToken cancellationToken = default)
+    {
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        int id = FromPublicId(folderId, PublicIdKind.Folder);
+        List<NoteFolderEntity> allFolders = await context.NoteFolders
+            .OrderBy(folder => folder.DisplayOrder)
+            .ThenBy(folder => folder.Id)
+            .ToListAsync(cancellationToken);
+
+        NoteFolderEntity target = allFolders.SingleOrDefault(folder => folder.Id == id)
+            ?? throw new KeyNotFoundException($"Note folder '{folderId}' was not found.");
+
+        if (allFolders.Count <= 1)
+        {
+            throw new InvalidOperationException("Son kalan klasör silinemez.");
+        }
+
+        NoteFolderEntity fallback = allFolders.First(folder => folder.Id != id);
+        List<NoteEntity> notesInFolder = await context.Notes
+            .Where(note => note.FolderId == id)
+            .ToListAsync(cancellationToken);
+        foreach (NoteEntity note in notesInFolder)
+        {
+            note.FolderId = fallback.Id;
+        }
+
+        context.NoteFolders.Remove(target);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    // Mevcut bir notu tüm içeriği, rengi, etiketi ve kontrol listesi maddeleriyle kopyalar.
+    // Duplicates an existing note including content, color, tag, and ordered checklist items.
+    public async Task<Guid> DuplicateNoteAsync(
+        Guid noteId,
+        CancellationToken cancellationToken = default)
+    {
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        int id = FromPublicId(noteId, PublicIdKind.Note);
+        NoteEntity original = await context.Notes
+            .Include(candidate => candidate.ChecklistItems)
+            .SingleOrDefaultAsync(candidate => candidate.Id == id && !candidate.IsDeleted, cancellationToken)
+            ?? throw new KeyNotFoundException($"Note '{noteId}' was not found.");
+
+        DateTime now = DateTime.UtcNow;
+        string copyTitle = string.IsNullOrWhiteSpace(original.Title)
+            ? "Kopya Not"
+            : $"{original.Title} (Kopya)";
+
+        NoteEntity copy = new()
+        {
+            FolderId = original.FolderId,
+            Title = copyTitle,
+            Content = original.Content,
+            Tag = original.Tag,
+            Color = original.Color,
+            IsPinned = false,
+            IsArchived = original.IsArchived,
+            CreatedAt = now,
+            UpdatedAt = now,
+            ChecklistItems = original.ChecklistItems
+                .OrderBy(item => item.DisplayOrder)
+                .ThenBy(item => item.Id)
+                .Select((item, index) => new NoteChecklistItemEntity
+                {
+                    Text = item.Text,
+                    IsChecked = item.IsChecked,
+                    DisplayOrder = index
+                })
+                .ToList()
+        };
+
+        context.Notes.Add(copy);
+        await context.SaveChangesAsync(cancellationToken);
+        return ToPublicId(copy.Id, PublicIdKind.Note);
+    }
+
     public async Task<Guid> CreateNoteAsync(
         NoteDraft draft,
         CancellationToken cancellationToken = default)
@@ -75,6 +173,8 @@ public sealed class NotesService(IDbContextFactory<SomniaDbContext> dbContextFac
             Content = draft.Content,
             Tag = draft.Tag.Trim(),
             Color = draft.Color,
+            IsPinned = draft.IsPinned ?? false,
+            IsArchived = draft.IsArchived ?? false,
             CreatedAt = now,
             UpdatedAt = now,
             ChecklistItems = CreateChecklistItems(draft.ChecklistItems, draft.IsChecklist)
@@ -106,6 +206,16 @@ public sealed class NotesService(IDbContextFactory<SomniaDbContext> dbContextFac
         note.Content = draft.Content;
         note.Tag = draft.Tag.Trim();
         note.Color = draft.Color;
+        if (draft.IsPinned is bool isPinned)
+        {
+            note.IsPinned = isPinned;
+        }
+
+        if (draft.IsArchived is bool isArchived)
+        {
+            note.IsArchived = isArchived;
+        }
+
         note.UpdatedAt = DateTime.UtcNow;
         context.NoteChecklistItems.RemoveRange(note.ChecklistItems);
         note.ChecklistItems = CreateChecklistItems(draft.ChecklistItems, draft.IsChecklist);
@@ -210,18 +320,18 @@ public sealed class NotesService(IDbContextFactory<SomniaDbContext> dbContextFac
         IReadOnlyList<NoteChecklistItemDraft>? items,
         bool isChecklist)
     {
-        NoteChecklistItemDraft[] drafts = (items ?? []).ToArray();
-        if (isChecklist && drafts.Length == 0)
-        {
-            drafts = [new NoteChecklistItemDraft()];
-        }
+        // Yalnızca dolu kontrol listesi maddelerini kaydet; hayalet boş satır üretme.
+        // Persist only non-empty checklist rows to avoid blank phantom checkboxes.
+        NoteChecklistItemDraft[] drafts = (items ?? [])
+            .Where(item => !string.IsNullOrWhiteSpace(item.Text))
+            .ToArray();
 
         return drafts
-            .Select(item => new NoteChecklistItemEntity
+            .Select((item, index) => new NoteChecklistItemEntity
             {
                 Text = item.Text.Trim(),
                 IsChecked = item.IsChecked,
-                DisplayOrder = item.DisplayOrder
+                DisplayOrder = item.DisplayOrder >= 0 ? item.DisplayOrder : index
             })
             .ToList();
     }

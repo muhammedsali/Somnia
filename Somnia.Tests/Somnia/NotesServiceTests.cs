@@ -3,6 +3,7 @@ using SomniaWPF.Somnia.Contracts;
 using SomniaWPF.Somnia.Data;
 using SomniaWPF.Somnia.Data.Entities;
 using SomniaWPF.Somnia.Services;
+using SomniaWPF.Somnia.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -141,6 +142,132 @@ public sealed class NotesServiceTests
         using SomniaDbContext context = workspace.CreateFactory().CreateDbContext();
         Assert.Empty(await context.Notes.ToListAsync());
         Assert.Empty(await context.NoteChecklistItems.ToListAsync());
+    }
+
+    [Fact]
+    public async Task FolderManagement_RenamesAndSafelyDeletesMovingNotesToFallback()
+    {
+        using DatabaseWorkspace workspace = new();
+        NotesService service = workspace.CreateService();
+        Guid generalId = await service.CreateFolderAsync(new NoteFolderDraft { Name = "Genel", DisplayOrder = 0 });
+        Guid projectId = await service.CreateFolderAsync(new NoteFolderDraft { Name = "Projeler", DisplayOrder = 1 });
+
+        await service.RenameFolderAsync(projectId, "Yazılım");
+        Guid noteId = await service.CreateNoteAsync(new NoteDraft
+        {
+            FolderId = projectId,
+            Title = "Mimari",
+            Content = "SOLID tasarım"
+        });
+
+        await service.DeleteFolderAsync(projectId);
+
+        NotesWorkspace afterDelete = await service.GetWorkspaceAsync();
+        NoteFolderSummary remainingFolder = Assert.Single(afterDelete.Folders);
+        Assert.Equal(generalId, remainingFolder.Id);
+        NoteSummary preservedNote = Assert.Single(afterDelete.Notes);
+        Assert.Equal(noteId, preservedNote.Id);
+        Assert.Equal(generalId, preservedNote.FolderId);
+
+        // Son kalan klasör silinmeye çalışıldığında hata fırlatmalı. // Deleting the last remaining folder must throw.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.DeleteFolderAsync(generalId));
+    }
+
+    [Fact]
+    public async Task DuplicateNoteAsync_CopiesContentColorTagAndChecklistItems()
+    {
+        using DatabaseWorkspace workspace = new();
+        NotesService service = workspace.CreateService();
+        Guid originalId = await service.CreateNoteAsync(new NoteDraft
+        {
+            Title = "Alışveriş",
+            Tag = "Ev",
+            Color = "#10B981",
+            IsPinned = true,
+            IsChecklist = true,
+            ChecklistItems =
+            [
+                new NoteChecklistItemDraft { Text = "Kahve", IsChecked = false, DisplayOrder = 0 },
+                new NoteChecklistItemDraft { Text = "Süt", IsChecked = true, DisplayOrder = 1 }
+            ]
+        });
+
+        Guid copyId = await service.DuplicateNoteAsync(originalId);
+
+        Assert.NotEqual(originalId, copyId);
+        NotesWorkspace loaded = await service.GetWorkspaceAsync();
+        Assert.Equal(2, loaded.Notes.Count);
+        NoteSummary copy = Assert.Single(loaded.Notes, n => n.Id == copyId);
+        Assert.Equal("Alışveriş (Kopya)", copy.Title);
+        Assert.Equal("#10B981", copy.Color);
+        Assert.Equal("Ev", copy.Tag);
+        Assert.False(copy.IsPinned);
+        Assert.Equal(2, copy.ChecklistItems.Count);
+        Assert.Equal(["Kahve", "Süt"], copy.ChecklistItems.Select(i => i.Text));
+    }
+
+    [Fact]
+    public async Task NotesViewModel_QuickComposerTagFilterUndoAndColorChangeWorkEndToEnd()
+    {
+        using DatabaseWorkspace workspace = new();
+        NotesService service = workspace.CreateService();
+        NotesViewModel vm = new(service);
+        await vm.LoadAsync();
+
+        // 1. Hızlı oluşturucu ile metinden kontrol listesine dönüştürüp sabitli not kaydet.
+        // 1. Use inline quick composer: convert text lines to checklist, pin, color, and save.
+        vm.ExpandQuickComposer();
+        vm.QuickTitle = "Sprint Görevleri";
+        vm.QuickContent = "Tasarım\nTestler";
+        vm.QuickTag = "İş, Önemli";
+        vm.SelectQuickColor("#38BDF8");
+        vm.ToggleQuickPin();
+        vm.ToggleQuickChecklistMode();
+        Assert.True(vm.QuickIsChecklist);
+        Assert.Equal(2, vm.QuickChecklistItems.Count);
+
+        await vm.SaveQuickNoteAsync();
+        Assert.False(vm.IsQuickComposerExpanded);
+        Assert.Single(vm.PinnedCards);
+        Assert.Empty(vm.OtherCards);
+        Assert.Equal(1, vm.PinnedNotesCount);
+        Assert.True(vm.HasTagChips);
+
+        // 2. İkinci normal not ekle -> Sabitlenenler ve Diğerleri başlıkları ayrışmalı.
+        // 2. Add a second unpinned note -> Pinned & Others sections should split cleanly.
+        await vm.CreateNoteAsync(new NoteDraft { Title = "Kitap Listesi", Content = "Suç ve Ceza", Tag = "Kişisel" });
+        Assert.True(vm.ShowSectionHeaders);
+        Assert.Single(vm.PinnedCards);
+        Assert.Single(vm.OtherCards);
+
+        // 3. Etiket çipi ile filtrele ve temizle. // 3. Filter via dynamic tag chip and clear.
+        vm.SelectTag("Kişisel");
+        Assert.Single(vm.VisibleNotes);
+        Assert.Equal("Kitap Listesi", vm.VisibleNotes[0].Title);
+        vm.ClearFilters();
+        Assert.Equal(2, vm.VisibleNotes.Count);
+
+        // 4. Kart üzerinden renk değiştir ve panoya kopyalama biçimini doğrula.
+        // 4. Recolor via quick action and verify clipboard formatting.
+        NoteSummary pinnedNote = vm.PinnedCards[0].Note;
+        await vm.SetNoteColorAsync(pinnedNote, "#EC4899");
+        Assert.Equal("#EC4899", vm.PinnedCards[0].Color);
+        string clip = NotesViewModel.FormatNoteForClipboard(vm.PinnedCards[0].Note);
+        Assert.Contains("Sprint Görevleri", clip);
+        Assert.Contains("[ ] Tasarım", clip);
+
+        // 5. Sil ve Geri Al (Undo) ile eksiksiz geri yükle. // 5. Delete and restore via instant Undo.
+        await vm.DeleteNoteAsync(pinnedNote.Id);
+        Assert.True(vm.CanUndoDelete);
+        Assert.Single(vm.Notes);
+
+        await vm.UndoDeleteAsync();
+        Assert.False(vm.CanUndoDelete);
+        Assert.Equal(2, vm.Notes.Count);
+        NoteSummary restored = Assert.Single(vm.Notes, n => n.Title == "Sprint Görevleri");
+        Assert.True(restored.IsPinned);
+        Assert.Equal("#EC4899", restored.Color);
+        Assert.Equal(2, restored.ChecklistItems.Count);
     }
 
     private sealed class DatabaseWorkspace : IDisposable

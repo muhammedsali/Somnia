@@ -3,7 +3,7 @@
 ## Proje Amacı ve Durumu
 - **Proje:** Somnia — Windows 11 için Local-First kişisel Jarvis komuta merkezi ve verimlilik masaüstü uygulaması. Mevcut Somnia medya/görev çubuğu/sistem tepsisi altyapısı korunarak geliştirilmiştir.
 - **GitHub Deposu:** `https://github.com/muhammedsali/Somnia.git` (`main` dalı)
-- **Son Durum:** Modern aurora squircle Somnia logosu (karma BMP-DIB + PNG `.ico` ve hash'li önbellek kırmalı kurulum), 3 tema sistemi (**RGB Dalga** [hareketli RGB klavye dalga arka planı], **Beyaz**, **Siyah**), tüm premium kilitlerinin ve `PREMIUM` rozetlerinin kaldırılması, **Akrilik Bulanıklık Opaklığı** aktivasyonu, **Uygulama Filtreleme** kaldırılması, ayar sayfalarının tam Türkçe yerelleştirmesi, **Google Keep Takeout (`.zip`/`.json`) içe aktarma + kontrol listesi kart önizlemesi + renk paleti**, sıfır kaymalı başlık çubuğu geri tuşu + küçültülebilir sol menü ve **Ezan Vakitleri (`prayer`) modülü + sol alt görev çubuğu canlı geri sayımı** tamamlandı; 143/143 test ve canlı ekran görüntüsü doğrulaması geçti, `%LOCALAPPDATA%\Programs\Somnia` Release kurulumu güncellendi.
+- **Son Durum:** Modern aurora squircle Somnia logosu, 3 tema sistemi (**RGB Dalga**, **Beyaz**, **Siyah**), tüm premium kilitlerinin kaldırılması, **Akrilik Bulanıklık Opaklığı**, tam Türkçe yerelleştirme, sıfır kaymalı başlık çubuğu geri tuşu + küçültülebilir sol menü, **Ezan Vakitleri (`prayer`) modülü + sol alt görev çubuğu (ezan solda, müzik sağda)** ve **baştan tasarlanan Notlar modülü** (özel `MasonryPanel`, sayfa içi hızlı not/liste oluşturucu, cam tonlu renk kartları, tek tıkla renk/kopyalama/çoğaltma, klasör silme/yeniden adlandırma, etiket çipleri, sıralama, silme sonrası anlık **Geri Al** ve `DataGrid`'siz modern `NoteEditorDialog`) tamamlandı; 146/146 test geçti, `%LOCALAPPDATA%\Programs\Somnia` Release kurulumu güncellendi.
 
 ## Teknoloji Yığını
 - **.NET 10** (`net10.0-windows10.0.22000.0`, C# preview)
@@ -11,7 +11,7 @@
 - **Veritabanı:** EF Core 10 + SQLite (`%LOCALAPPDATA%\Somnia\somnia.db`) — Migration: `GoogleSyncAndNativeModules`
 - **Medya:** `Dubya.WindowsMediaController` (2.5.6) + `NAudio` (2.3.0) + `SomniaMediaBridge`
 - **Google Entegrasyonu (Opt-in):** `Google.Apis.Auth` (1.80.0), `Google.Apis.Calendar.v3` (1.79.0.4358), `Google.Apis.Tasks.v1`, `Google.Apis.Drive.v3` (1.79.0.4357), `System.Security.Cryptography.ProtectedData` (11.0.1)
-- **Test:** xUnit (`Somnia.Tests` — 143 test)
+- **Test:** xUnit (`Somnia.Tests` — 146 test)
 
 ## Önemli Mimari Kararlar (Doğrulanmış)
 - **Tasarım Sistemi & 3 Tema:** `Somnia/Theming/SomniaThemeMode.cs`, `IRgbWavePaletteCalculator` / `RgbWavePaletteCalculator` ve `Somnia/Views/Controls/RgbWaveBackground.xaml` ile tüm pencerelere yayılan **RGB Dalga** (varsayılan, `0`), **Beyaz** (`1`) ve **Siyah** (`2`) tema mimarisi + üst çubuk hızlı tema geçişi (`QuickThemeToggleButton`) + `Somnia/Resources/SomniaTheme.xaml`.

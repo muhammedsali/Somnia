@@ -208,24 +208,83 @@ public sealed class SomniaHexColorBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is string hex && !string.IsNullOrWhiteSpace(hex))
+        if (TryParseColor(value as string, out Color color))
+        {
+            SolidColorBrush brush = new(color);
+            brush.Freeze();
+            return brush;
+        }
+
+        // Varsayılan (renksiz) seçenek için nötr tema yüzeyi veya vurgu döndür.
+        // Fallback to neutral theme stroke/surface when no custom color hex is set.
+        if (string.Equals(parameter as string, "swatch", StringComparison.OrdinalIgnoreCase))
+        {
+            return Application.Current?.TryFindResource("ControlFillColorSecondaryBrush") as Brush ?? Brushes.SlateGray;
+        }
+
+        return Application.Current?.TryFindResource("ControlStrokeColorDefaultBrush") as Brush ?? Brushes.SlateGray;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+
+    internal static bool TryParseColor(string? hex, out Color color)
+    {
+        if (!string.IsNullOrWhiteSpace(hex))
         {
             try
             {
-                if (ColorConverter.ConvertFromString(hex.Trim()) is Color color)
+                if (ColorConverter.ConvertFromString(hex.Trim()) is Color parsed)
                 {
-                    SolidColorBrush brush = new(color);
-                    brush.Freeze();
-                    return brush;
+                    color = parsed;
+                    return true;
                 }
             }
             catch
             {
-                // Geçersiz renk kodunda varsayılan vurgu rengine düş. // Fallback to default accent on invalid hex.
+                // Geçersiz renk kodunu sessizce yok say. // Silently ignore invalid hex strings.
             }
         }
 
-        return Application.Current?.TryFindResource("SomniaAccentNotesBrush") as Brush ?? Brushes.Goldenrod;
+        color = default;
+        return false;
+    }
+}
+
+// Not kartının arka planı için renk kodundan yarı saydam zarif cam tonu üretir.
+// Creates a subtle frosted translucent background wash from a note's hex color (falls back to default card brush).
+public sealed class SomniaHexColorTintBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (SomniaHexColorBrushConverter.TryParseColor(value as string, out Color color))
+        {
+            SolidColorBrush tinted = new(Color.FromArgb(0x24, color.R, color.G, color.B));
+            tinted.Freeze();
+            return tinted;
+        }
+
+        return Application.Current?.TryFindResource("CardBackgroundFillColorDefaultBrush") as Brush ?? Brushes.Transparent;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+// Not kartının kenarlığı için renk kodundan uyumlu yarı saydam çerçeve fırçası üretir.
+// Creates a matching translucent border brush from a note's hex color (falls back to default card stroke).
+public sealed class SomniaHexColorBorderBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (SomniaHexColorBrushConverter.TryParseColor(value as string, out Color color))
+        {
+            SolidColorBrush border = new(Color.FromArgb(0x6E, color.R, color.G, color.B));
+            border.Freeze();
+            return border;
+        }
+
+        return Application.Current?.TryFindResource("CardStrokeColorDefaultBrush") as Brush ?? Brushes.Transparent;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>

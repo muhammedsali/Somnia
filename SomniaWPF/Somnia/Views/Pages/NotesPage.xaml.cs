@@ -3,17 +3,20 @@
 
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using Microsoft.Win32;
 using SomniaWPF.Somnia.Contracts;
 using SomniaWPF.Somnia.ViewModels;
+using SomniaWPF.Somnia.Views.Converters;
 using SomniaWPF.Somnia.Views.Dialogs;
 
 namespace SomniaWPF.Somnia.Views.Pages;
 
-// Notlar sayfasının etkileşim, Google Keep içe aktarma ve Drive eşitleme olay yöneticisi.
-// Code-behind for NotesPage interactions, Google Keep Takeout import, and Drive sync triggers.
+// Notlar sayfası etkileşim kodu: hızlı oluşturucu kısayolları, kart renk menüsü, klasör yönetimi ve Keep/Drive köprüsü.
+// Code-behind for NotesPage: quick composer shortcuts, inline color picker menu, folder actions, and Keep/Drive bridges.
 public partial class NotesPage : Page
 {
     public NotesPage()
@@ -23,11 +26,89 @@ public partial class NotesPage : Page
 
     private NotesViewModel? ViewModel => DataContext as NotesViewModel;
 
+    private async void NotesPage_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F)
+        {
+            e.Handled = true;
+            SearchTextBox.Focus();
+            SearchTextBox.SelectAll();
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.N)
+        {
+            e.Handled = true;
+            await ShowEditorAsync(null, isChecklist: false);
+        }
+        else if (e.Key == Key.Escape && ViewModel.IsQuickComposerExpanded)
+        {
+            e.Handled = true;
+            ViewModel.CollapseQuickComposer();
+        }
+    }
+
     private async void CreateNote_Click(object sender, RoutedEventArgs e) =>
         await ShowEditorAsync(null, isChecklist: false);
 
-    private async void CreateChecklist_Click(object sender, RoutedEventArgs e) =>
-        await ShowEditorAsync(null, isChecklist: true);
+    private void CollapsedComposer_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (ViewModel is null || IsInteractiveDescendant(e.OriginalSource as DependencyObject, sender as DependencyObject))
+        {
+            return;
+        }
+
+        ViewModel.ExpandQuickComposer();
+        Dispatcher.InvokeAsync(() => QuickContentTextBox.Focus());
+    }
+
+    private void OpenQuickChecklist_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        ViewModel.OpenQuickChecklist();
+        Dispatcher.InvokeAsync(() => QuickChecklistInputTextBox.Focus());
+    }
+
+    private async void QuickComposer_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (ViewModel is null)
+        {
+            return;
+        }
+
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            await ExecuteSafeAsync(() => ViewModel.SaveQuickNoteAsync());
+        }
+    }
+
+    private void QuickChecklistInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (ViewModel is null || e.Key != Key.Enter)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ViewModel.AddQuickChecklistItem();
+    }
+
+    private void DismissStatus_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not null)
+        {
+            ViewModel.HasStatusMessage = false;
+        }
+    }
 
     private async void ImportKeep_Click(object sender, RoutedEventArgs e)
     {
@@ -53,100 +134,97 @@ public partial class NotesPage : Page
 
     private async void SyncDrive_Click(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is null)
+        if (ViewModel is not null)
         {
-            return;
+            await ViewModel.SyncWithGoogleDriveAsync();
         }
-
-        await ViewModel.SyncWithGoogleDriveAsync();
     }
 
-    private async void CreateFolder_Click(object sender, RoutedEventArgs e)
+    private async void CreateFolder_Click(object sender, RoutedEventArgs e) =>
+        await CreateFolderFromInputAsync();
+
+    private async void FolderNameTextBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            await CreateFolderFromInputAsync();
+        }
+    }
+
+    private async Task CreateFolderFromInputAsync()
     {
         if (ViewModel is null || string.IsNullOrWhiteSpace(FolderNameTextBox.Text))
         {
             return;
         }
 
-        try
+        string name = FolderNameTextBox.Text.Trim();
+        await ExecuteSafeAsync(async () =>
         {
-            await ViewModel.CreateFolderAsync(FolderNameTextBox.Text);
+            await ViewModel.CreateFolderAsync(name);
             FolderNameTextBox.Clear();
-        }
-        catch (Exception exception)
-        {
-            ShowOperationError(exception);
-        }
+        });
     }
 
-    private void ShowAll_Click(object sender, RoutedEventArgs e)
+    private async void DeleteFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is null)
+        if (ViewModel is null || sender is not FrameworkElement { Tag: NoteFolderNavItem folder })
         {
             return;
         }
 
+        await ExecuteSafeAsync(() => ViewModel.DeleteFolderAsync(folder.Id));
+    }
+
+    private void ShowAll_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is null) return;
         ViewModel.SelectedFolderId = null;
         ViewModel.Filter = NotesFilter.All;
     }
 
     private void ShowPinned_Click(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is null)
-        {
-            return;
-        }
-
+        if (ViewModel is null) return;
         ViewModel.SelectedFolderId = null;
         ViewModel.Filter = NotesFilter.Pinned;
     }
 
     private void ShowArchived_Click(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is null)
-        {
-            return;
-        }
-
+        if (ViewModel is null) return;
         ViewModel.SelectedFolderId = null;
         ViewModel.Filter = NotesFilter.Archived;
     }
 
     private void SelectFolder_Click(object sender, RoutedEventArgs e)
     {
-        if (ViewModel is not null && sender is FrameworkElement { DataContext: NoteFolderSummary folder })
+        if (ViewModel is not null && sender is FrameworkElement { Tag: NoteFolderNavItem folder })
         {
             ViewModel.SelectedFolderId = folder.Id;
             ViewModel.Filter = NotesFilter.All;
         }
     }
 
-    private async void NoteCard_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private async void NoteCard_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: NoteSummary note })
+        // Kart içindeki butonlara veya onay kutularına tıklandığında düzenleyiciyi açma.
+        // Do not open the editor when clicking an interactive button or checkbox inside the card.
+        if (IsInteractiveDescendant(e.OriginalSource as DependencyObject, sender as DependencyObject))
         {
-            await ShowEditorAsync(note, note.ChecklistItems.Count > 0);
+            return;
         }
-    }
 
-    private async void EditNote_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: NoteSummary note })
+        if (sender is FrameworkElement { Tag: NoteCardItem card })
         {
-            await ShowEditorAsync(note, note.ChecklistItems.Count > 0);
-        }
-    }
-
-    private async void EditSelectedNote(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is DataGrid { SelectedItem: NoteSummary note })
-        {
-            await ShowEditorAsync(note, note.ChecklistItems.Count > 0);
+            await ShowEditorAsync(card.Note, card.HasChecklist);
         }
     }
 
     private async void ChecklistItem_Click(object sender, RoutedEventArgs e)
     {
+        e.Handled = true;
         if (ViewModel is null || sender is not CheckBox { Tag: NoteChecklistItemSummary item } checkBox)
         {
             return;
@@ -158,59 +236,121 @@ public partial class NotesPage : Page
             return;
         }
 
-        try
-        {
-            await ViewModel.ToggleChecklistItemAsync(parentNote, item.DisplayOrder, checkBox.IsChecked == true);
-        }
-        catch (Exception exception)
-        {
-            ShowOperationError(exception);
-        }
+        await ExecuteSafeAsync(() =>
+            ViewModel.ToggleChecklistItemAsync(parentNote, item.DisplayOrder, checkBox.IsChecked == true));
     }
 
     private async void TogglePin_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: NoteSummary note })
+        e.Handled = true;
+        if (ViewModel is not null && sender is FrameworkElement { Tag: NoteSummary note })
         {
-            await UpdateMetadataAsync(note, new NoteMetadataUpdate { IsPinned = !note.IsPinned });
+            await ExecuteSafeAsync(() =>
+                ViewModel.UpdateMetadataAsync(note.Id, new NoteMetadataUpdate { IsPinned = !note.IsPinned }));
         }
     }
 
     private async void ToggleArchive_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: NoteSummary note })
+        e.Handled = true;
+        if (ViewModel is not null && sender is FrameworkElement { Tag: NoteSummary note })
         {
-            await UpdateMetadataAsync(note, new NoteMetadataUpdate { IsArchived = !note.IsArchived });
+            await ExecuteSafeAsync(() =>
+                ViewModel.UpdateMetadataAsync(note.Id, new NoteMetadataUpdate { IsArchived = !note.IsArchived }));
         }
     }
 
-    private async void DeleteNote_Click(object sender, RoutedEventArgs e)
+    private void CopyNote_Click(object sender, RoutedEventArgs e)
     {
+        e.Handled = true;
         if (ViewModel is null || sender is not FrameworkElement { Tag: NoteSummary note })
-        {
-            return;
-        }
-
-        string confirmation = FindResource("SomniaNotesDeleteConfirm").ToString()!;
-        MessageBoxResult result = MessageBox.Show(
-            Window.GetWindow(this),
-            confirmation,
-            FindResource("SomniaNotesTitle").ToString(),
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
-        if (result != MessageBoxResult.Yes)
         {
             return;
         }
 
         try
         {
-            await ViewModel.DeleteNoteAsync(note.Id);
+            string formatted = NotesViewModel.FormatNoteForClipboard(note);
+            if (!string.IsNullOrWhiteSpace(formatted))
+            {
+                Clipboard.SetText(formatted);
+                ViewModel.NotifyCopiedToClipboard();
+            }
         }
-        catch (Exception exception)
+        catch (Exception ex)
         {
-            ShowOperationError(exception);
+            ViewModel.ReportError($"Panoya kopyalanamadı: {ex.Message}");
         }
+    }
+
+    private async void DuplicateNote_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel is not null && sender is FrameworkElement { Tag: NoteSummary note })
+        {
+            await ExecuteSafeAsync(() => ViewModel.DuplicateNoteAsync(note.Id));
+        }
+    }
+
+    private void CardColorPicker_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel is null || sender is not FrameworkElement { Tag: NoteSummary note } anchor)
+        {
+            return;
+        }
+
+        // Kart üzerinde anlık 8 renkli hızlı seçim menüsü aç.
+        // Open an instant 8-color swatch picker menu right above the clicked card button.
+        ContextMenu menu = new()
+        {
+            PlacementTarget = anchor,
+            Placement = PlacementMode.Top
+        };
+
+        string currentHex = NoteColorPalette.Normalize(note.Color);
+        foreach (NoteColorOption option in NoteColorPalette.Items)
+        {
+            Brush swatchFill = SomniaHexColorBrushConverter.TryParseColor(option.AccentHex, out Color parsed)
+                ? new SolidColorBrush(parsed)
+                : (TryFindResource("ControlFillColorSecondaryBrush") as Brush ?? Brushes.SlateGray);
+
+            Ellipse dot = new()
+            {
+                Width = 14,
+                Height = 14,
+                Fill = swatchFill,
+                Stroke = TryFindResource("TextFillColorSecondaryBrush") as Brush ?? Brushes.Gray,
+                StrokeThickness = 0.8
+            };
+
+            MenuItem item = new()
+            {
+                Header = option.Name,
+                Icon = dot,
+                IsChecked = string.Equals(currentHex, option.AccentHex, StringComparison.OrdinalIgnoreCase)
+            };
+
+            string targetHex = option.AccentHex;
+            item.Click += async (_, _) =>
+                await ExecuteSafeAsync(() => ViewModel.SetNoteColorAsync(note, targetHex));
+            menu.Items.Add(item);
+        }
+
+        menu.IsOpen = true;
+    }
+
+    private async void DeleteNote_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel is null || sender is not FrameworkElement { Tag: NoteSummary note })
+        {
+            return;
+        }
+
+        // Silme sonrası üst çubukta tek tıkla "Geri Al" sunulduğu için akışı kesmeden siler.
+        // Deletes seamlessly without a blocking dialog; instant Undo is presented in the banner.
+        await ExecuteSafeAsync(() => ViewModel.DeleteNoteAsync(note.Id));
     }
 
     private async Task ShowEditorAsync(NoteSummary? note, bool isChecklist)
@@ -229,7 +369,7 @@ public partial class NotesPage : Page
             return;
         }
 
-        try
+        await ExecuteSafeAsync(async () =>
         {
             if (note is null)
             {
@@ -239,39 +379,35 @@ public partial class NotesPage : Page
             {
                 await ViewModel.UpdateNoteAsync(note.Id, dialog.Draft);
             }
-        }
-        catch (Exception exception)
-        {
-            ShowOperationError(exception);
-        }
+        });
     }
 
-    private async Task UpdateMetadataAsync(NoteSummary note, NoteMetadataUpdate update)
+    private async Task ExecuteSafeAsync(Func<Task> action)
     {
-        if (ViewModel is null)
-        {
-            return;
-        }
-
         try
         {
-            await ViewModel.UpdateMetadataAsync(note.Id, update);
+            await action();
         }
-        catch (Exception exception)
+        catch (Exception ex)
         {
-            ShowOperationError(exception);
+            ViewModel?.ReportError($"İşlem tamamlanamadı: {ex.Message}");
         }
     }
 
-    private void ShowOperationError(Exception exception)
+    private static bool IsInteractiveDescendant(DependencyObject? source, DependencyObject? boundary)
     {
-        string message = FindResource("SomniaNotesOperationFailed").ToString()!;
-        MessageBox.Show(
-            Window.GetWindow(this),
-            $"{message}{Environment.NewLine}{exception.Message}",
-            FindResource("SomniaNotesTitle").ToString(),
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
+        DependencyObject? current = source;
+        while (current is not null && current != boundary)
+        {
+            if (current is ButtonBase or TextBoxBase or ComboBox or MenuItem)
+            {
+                return true;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return false;
     }
 
     private static NoteSummary? FindParentNote(DependencyObject start)
@@ -279,6 +415,11 @@ public partial class NotesPage : Page
         DependencyObject? current = start;
         while (current is not null)
         {
+            if (current is FrameworkElement { Tag: NoteCardItem card })
+            {
+                return card.Note;
+            }
+
             if (current is FrameworkElement { Tag: NoteSummary note })
             {
                 return note;

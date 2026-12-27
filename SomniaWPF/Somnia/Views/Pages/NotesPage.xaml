@@ -3,36 +3,255 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:somniaControls="clr-namespace:SomniaWPF.Somnia.Views.Controls"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-    Background="Transparent">
+    Background="Transparent"
+    PreviewKeyDown="NotesPage_PreviewKeyDown">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+
+        <!-- Masonry Kart Şablonu: Cam tonlu renkli kart, etkileşimli kontrol listesi, etiketler ve tek tık aksiyon çubuğu. -->
+        <!-- Masonry Note Card Template: Frosted color tint, inline interactive checklist, badges, and quick action bar. -->
+        <DataTemplate x:Key="NoteCardTemplate">
+            <Border
+                CornerRadius="12"
+                Background="{Binding Color, Converter={StaticResource SomniaHexColorTintBrushConverter}}"
+                BorderBrush="{Binding Color, Converter={StaticResource SomniaHexColorBorderBrushConverter}}"
+                BorderThickness="1"
+                Cursor="Hand"
+                Tag="{Binding}"
+                MouseLeftButtonUp="NoteCard_MouseLeftButtonUp">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Renkli üst şerit (yuvarlatılmış kart köşelerinin içinde temizce oturur). // Top accent bar inset cleanly inside rounded corners. -->
+                    <Border
+                        Grid.Row="0"
+                        Height="3"
+                        Margin="12,0,12,0"
+                        CornerRadius="0,0,3,3"
+                        Background="{Binding Color, Converter={StaticResource SomniaHexColorBrushConverter}}"
+                        Visibility="{Binding HasColor, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                    <StackPanel Grid.Row="1" Margin="14,12,14,10">
+                        <!-- Kart Başlığı ve Raptiye Durumu. // Card Header and Pin Toggle. -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                Text="{Binding DisplayTitle}"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                TextWrapping="Wrap"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0" />
+                            <ui:Button
+                                Grid.Column="1"
+                                Padding="5"
+                                BorderThickness="0"
+                                VerticalAlignment="Top"
+                                Tag="{Binding Note}"
+                                ToolTip="{Binding PinTooltip}"
+                                Click="TogglePin_Click">
+                                <ui:Button.Style>
+                                    <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                        <Setter Property="Appearance" Value="Transparent" />
+                                        <Setter Property="Opacity" Value="0.6" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                                <Setter Property="Opacity" Value="1.0" />
+                                                <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Button.Style>
+                                <ui:SymbolIcon Symbol="Pin24" FontSize="14" />
+                            </ui:Button>
+                        </Grid>
+
+                        <!-- Düz Metin Önizlemesi. // Plain Text Body Preview. -->
+                        <ui:TextBlock
+                            Appearance="Secondary"
+                            Text="{Binding Content}"
+                            FontSize="13"
+                            LineHeight="19"
+                            TextWrapping="Wrap"
+                            TextTrimming="CharacterEllipsis"
+                            MaxHeight="152"
+                            Margin="0,0,0,6"
+                            Visibility="{Binding HasContent, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <!-- Etkileşimli Kontrol Listesi Önizlemesi (en fazla 6 madde + kalan sayaç). -->
+                        <!-- Inline Interactive Checklist Preview (up to 6 items + remaining indicator). -->
+                        <StackPanel
+                            Margin="0,0,0,6"
+                            Visibility="{Binding HasChecklist, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <ItemsControl ItemsSource="{Binding PreviewChecklistItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox
+                                            IsChecked="{Binding IsChecked, Mode=OneWay}"
+                                            Tag="{Binding}"
+                                            Click="ChecklistItem_Click"
+                                            Margin="0,2,0,2">
+                                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" LineHeight="17">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                                                                <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                                <Setter Property="Opacity" Value="0.52" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ui:TextBlock
+                                Appearance="Tertiary"
+                                Text="{Binding RemainingChecklistText}"
+                                FontSize="11"
+                                Margin="24,2,0,0"
+                                Visibility="{Binding HasRemainingChecklist, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <!-- Meta Rozetleri: Klasör, Etiket, Kontrol Listesi İlerleme ve Tarih. -->
+                        <!-- Metadata Badges: Folder, Tag, Checklist Progress, and Updated Date. -->
+                        <WrapPanel Margin="0,4,0,8">
+                            <Border
+                                CornerRadius="6"
+                                Padding="6,2"
+                                Margin="0,0,6,4"
+                                Background="{DynamicResource SomniaBadgeNeutralTintBrush}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Folder24" FontSize="11" Margin="0,0,4,0" Opacity="0.75" />
+                                    <TextBlock Text="{Binding FolderName}" FontSize="11" Opacity="0.85" />
+                                </StackPanel>
+                            </Border>
+                            <Border
+                                CornerRadius="6"
+                                Padding="6,2"
+                                Margin="0,0,6,4"
+                                Background="{DynamicResource SomniaAccentNotesTintBrush}"
+                                Visibility="{Binding HasTag, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="{Binding Tag}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SomniaAccentNotesBrush}" />
+                            </Border>
+                            <Border
+                                CornerRadius="6"
+                                Padding="6,2"
+                                Margin="0,0,6,4"
+                                Visibility="{Binding HasChecklist, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource SomniaBadgeNeutralTintBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecklistAllDone}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SomniaBadgeSuccessTintBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding ChecklistProgressText}" FontSize="11" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsChecklistAllDone}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaAccentTasksBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </WrapPanel>
+
+                        <!-- Alt Aksiyon Çubuğu ve Güncelleme Tarihi. // Compact Action Toolbar and Timestamp. -->
+                        <Grid Margin="0,2,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:Button Appearance="Transparent" Padding="5" BorderThickness="0"
+                                           Tag="{Binding Note}" ToolTip="Renk değiştir" Click="CardColorPicker_Click">
+                                    <ui:SymbolIcon Symbol="Color24" FontSize="14" />
+                                </ui:Button>
+                                <ui:Button Appearance="Transparent" Padding="5" BorderThickness="0"
+                                           Tag="{Binding Note}" ToolTip="İçeriği kopyala" Click="CopyNote_Click">
+                                    <ui:SymbolIcon Symbol="Copy24" FontSize="14" />
+                                </ui:Button>
+                                <ui:Button Appearance="Transparent" Padding="5" BorderThickness="0"
+                                           Tag="{Binding Note}" ToolTip="Notu çoğalt" Click="DuplicateNote_Click">
+                                    <ui:SymbolIcon Symbol="DocumentCopy24" FontSize="14" />
+                                </ui:Button>
+                                <ui:Button Appearance="Transparent" Padding="5" BorderThickness="0"
+                                           Tag="{Binding Note}" ToolTip="{Binding ArchiveTooltip}" Click="ToggleArchive_Click">
+                                    <ui:SymbolIcon Symbol="Archive24" FontSize="14" />
+                                </ui:Button>
+                                <ui:Button Appearance="Transparent" Padding="5" BorderThickness="0"
+                                           Tag="{Binding Note}" ToolTip="{DynamicResource SomniaNotesDelete}" Click="DeleteNote_Click">
+                                    <ui:SymbolIcon Symbol="Delete24" FontSize="14" />
+                                </ui:Button>
+                            </StackPanel>
+
+                            <ui:TextBlock
+                                Grid.Column="1"
+                                Appearance="Tertiary"
+                                FontSize="11"
+                                VerticalAlignment="Center"
+                                Text="{Binding UpdatedAt, Converter={StaticResource SomniaDateConverter}}" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1000" Margin="20,16,20,32">
-            <!-- Başlık ve Hızlı Aksiyonlar (Yeni Not, Kontrol Listesi, Keep İçe Aktar, Drive Eşitle). -->
-            <!-- Header and Quick Actions (New Note, Checklist, Import from Keep, Sync Drive). -->
-            <Grid Margin="0,0,0,12">
+            <!-- Başlık ve Üst Araçlar. // Header and Top Utility Actions. -->
+            <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Margin="0,0,12,0">
-                    <TextBlock Text="{DynamicResource SomniaNotesTitle}" FontSize="26" FontWeight="SemiBold" />
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource SomniaNotesTitle}" FontSize="26" FontWeight="SemiBold" />
+                        <Border CornerRadius="8" Padding="9,3" Margin="10,2,0,0" VerticalAlignment="Center"
+                                Background="{DynamicResource SomniaAccentNotesTintBrush}">
+                            <TextBlock Text="{Binding ActiveHeading}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SomniaAccentNotesBrush}" />
+                        </Border>
+                    </StackPanel>
                     <ui:TextBlock Appearance="Secondary" Margin="0,4,0,0" TextWrapping="Wrap"
-                                  Text="Notlarınızı klasörleyin, kontrol listeleri oluşturun, Google Keep (Takeout) notlarınızı aktarın ve Google Drive ile eşitleyin." />
+                                  Text="Hızlı notlar alın, etkileşimli listeler yönetin, Google Keep yedeğinizi içe aktarın ve Drive ile eşitleyin." />
                 </StackPanel>
+
                 <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowUpload24}" Content="Keep'ten İçe Aktar"
-                               Margin="0,0,8,6" Click="ImportKeep_Click"
+                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowUpload24}" Content="Keep İçe Aktar"
+                               Margin="0,0,8,4" Click="ImportKeep_Click"
                                ToolTip="Google Takeout üzerinden indirdiğiniz Keep .zip arşivini veya .json not dosyalarını içe aktarın." />
                     <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon CloudSync24}" Content="Drive Eşitle"
-                               Margin="0,0,8,6" Click="SyncDrive_Click" />
-                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon TaskListSquareLtr24}" Content="{DynamicResource SomniaNotesNewChecklist}"
-                               Margin="0,0,8,6" Click="CreateChecklist_Click" />
+                               Margin="0,0,8,4" Click="SyncDrive_Click" />
                     <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon NoteAdd24}" Content="{DynamicResource SomniaNotesNewNote}"
-                               Margin="0,0,0,6" Click="CreateNote_Click" />
+                               Margin="0,0,0,4" Click="CreateNote_Click" ToolTip="Tam ekran düzenleyicide yeni not oluştur (Ctrl+N)" />
                 </WrapPanel>
             </Grid>
 
-            <!-- İşlem ilerleme ve bildirim çubuğu. // Busy indicator and operation feedback InfoBar. -->
+            <!-- İşlem ilerleme çubuğu. // Busy progress indicator. -->
             <ProgressBar Height="3" IsIndeterminate="{Binding IsBusy}" Margin="0,0,0,10">
                 <ProgressBar.Style>
                     <Style TargetType="ProgressBar">
@@ -46,195 +265,612 @@
                 </ProgressBar.Style>
             </ProgressBar>
 
-            <ui:InfoBar
-                Title="Notlar"
-                Message="{Binding StatusMessage}"
-                IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
-                IsClosable="True"
-                Margin="0,0,0,12">
-                <ui:InfoBar.Style>
-                    <Style TargetType="ui:InfoBar">
-                        <Setter Property="Severity" Value="Success" />
+            <!-- Bildirim + Tek Tıkla Geri Al (Undo) Çubuğu. // Status Feedback and Instant Undo Banner. -->
+            <Border CornerRadius="10" Padding="14,10" Margin="0,0,0,14"
+                    BorderThickness="1"
+                    Visibility="{Binding HasStatusMessage, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource SomniaBadgeSuccessTintBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentTasksBrush}" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsErrorStatus}" Value="True">
-                                <Setter Property="Severity" Value="Warning" />
+                                <Setter Property="Background" Value="{DynamicResource SomniaBadgeWarningTintBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentNotesBrush}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </ui:InfoBar.Style>
-            </ui:InfoBar>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="13" FontWeight="Medium"
+                               TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <ui:Button Grid.Column="1" Appearance="Secondary" Icon="{ui:SymbolIcon ArrowUndo24}"
+                               Content="Geri Al" Padding="10,4" Margin="10,0,0,0"
+                               Command="{Binding UndoDeleteCommand}"
+                               Visibility="{Binding CanUndoDelete, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <ui:Button Grid.Column="2" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss24}"
+                               Padding="5" BorderThickness="0" Margin="6,0,0,0" ToolTip="Kapat"
+                               Click="DismissStatus_Click" />
+                </Grid>
+            </Border>
 
-            <!-- Yeni Klasör Oluşturma Kartı. // New Folder Creation Card. -->
-            <ui:CardControl Icon="{ui:SymbolIcon FolderAdd24}" Margin="0,0,0,14">
-                <ui:CardControl.Header>
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource SomniaNotesFolders}" FontWeight="Medium" />
-                        <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaNotesFolderName}" FontSize="12" />
-                    </StackPanel>
-                </ui:CardControl.Header>
-                <StackPanel Orientation="Horizontal">
-                    <ui:TextBox x:Name="FolderNameTextBox" Width="220" PlaceholderText="{DynamicResource SomniaNotesFolderName}" ClearButtonEnabled="False" />
-                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Add24}" Content="{DynamicResource SomniaNotesAddFolder}" Margin="8,0,0,0" Click="CreateFolder_Click" />
-                </StackPanel>
-            </ui:CardControl>
-
-            <Grid Margin="0,0,0,24">
+            <!-- Ana 2 Sütunlu Çalışma Alanı: Sol Klasör/Filtre Rayı + Sağ Hızlı Oluşturucu & Masonry Kanvas. -->
+            <!-- Main 2-Column Workspace: Left Folder/Filter Rail + Right Quick Composer & Masonry Canvas. -->
+            <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="204" />
                     <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Sol Klasör ve Filtre Menüsü. // Left Folders and Filter Sidebar. -->
+                <!-- SOL RAY: Filtreler, Canlı Sayaçlar ve Klasör Yönetimi. // LEFT RAIL: Filters, Live Counters & Folders. -->
                 <ui:Card Grid.Column="0" Padding="10" VerticalAlignment="Top">
                     <StackPanel>
-                        <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Document24}" Content="{DynamicResource SomniaNotesAllNotes}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,2" Click="ShowAll_Click" />
-                        <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Pin24}" Content="{DynamicResource SomniaNotesPinned}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,2" Click="ShowPinned_Click" />
-                        <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Archive24}" Content="{DynamicResource SomniaNotesArchived}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,6" Click="ShowArchived_Click" />
+                        <!-- Tüm Notlar -->
+                        <ui:Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                   Padding="10,8" Margin="0,0,0,3" BorderThickness="0" Click="ShowAll_Click">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAllFilterActive}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Symbol="Document24" FontSize="16" Margin="0,0,9,0" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource SomniaNotesAllNotes}" FontWeight="Medium" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding ActiveNotesCount}" FontSize="11" Opacity="0.7" VerticalAlignment="Center" />
+                            </Grid>
+                        </ui:Button>
+
+                        <!-- Sabitlenenler -->
+                        <ui:Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                   Padding="10,8" Margin="0,0,0,3" BorderThickness="0" Click="ShowPinned_Click">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPinnedFilterActive}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Symbol="Pin24" FontSize="16" Margin="0,0,9,0" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource SomniaNotesPinned}" FontWeight="Medium" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding PinnedNotesCount}" FontSize="11" Opacity="0.7" VerticalAlignment="Center" />
+                            </Grid>
+                        </ui:Button>
+
+                        <!-- Arşiv -->
+                        <ui:Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                   Padding="10,8" Margin="0,0,0,6" BorderThickness="0" Click="ShowArchived_Click">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsArchivedFilterActive}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Symbol="Archive24" FontSize="16" Margin="0,0,9,0" />
+                                <TextBlock Grid.Column="1" Text="{DynamicResource SomniaNotesArchived}" FontWeight="Medium" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding ArchivedNotesCount}" FontSize="11" Opacity="0.7" VerticalAlignment="Center" />
+                            </Grid>
+                        </ui:Button>
+
                         <Separator Margin="4,4,4,8" />
-                        <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaNotesFolders}" FontSize="11" FontWeight="SemiBold" Margin="8,0,0,6" />
-                        <ItemsControl ItemsSource="{Binding Folders}">
+
+                        <ui:TextBlock Appearance="Secondary" Text="KLASÖRLER" FontSize="11" FontWeight="SemiBold" Margin="8,0,0,6" />
+
+                        <ItemsControl ItemsSource="{Binding FolderNavItems}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Folder24}" Content="{Binding Name}" Tag="{Binding Id}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,2" Click="SelectFolder_Click" />
+                                    <Grid Margin="0,0,0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:Button Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                   Padding="10,7" BorderThickness="0" Tag="{Binding}" Click="SelectFolder_Click">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:SymbolIcon Symbol="Folder24" FontSize="15" Margin="0,0,8,0" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Text="{Binding NoteCount}" FontSize="11" Opacity="0.65" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </ui:Button>
+                                        <ui:Button Grid.Column="1" Appearance="Transparent" Padding="5" BorderThickness="0"
+                                                   Opacity="0.6" Tag="{Binding}" ToolTip="Klasörü sil (notlar korunur)"
+                                                   Visibility="{Binding CanDelete, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                   Click="DeleteFolder_Click">
+                                            <ui:SymbolIcon Symbol="Delete24" FontSize="13" />
+                                        </ui:Button>
+                                    </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <!-- Kompakt satır içi yeni klasör ekleme kutusu. // Compact inline new folder input. -->
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox x:Name="FolderNameTextBox" Grid.Column="0"
+                                        PlaceholderText="Yeni klasör..."
+                                        FontSize="12"
+                                        ClearButtonEnabled="False"
+                                        KeyDown="FolderNameTextBox_KeyDown" />
+                            <ui:Button Grid.Column="1" Appearance="Secondary" Padding="7" Margin="6,0,0,0"
+                                       ToolTip="{DynamicResource SomniaNotesAddFolder}" Click="CreateFolder_Click">
+                                <ui:SymbolIcon Symbol="Add24" FontSize="14" />
+                            </ui:Button>
+                        </Grid>
                     </StackPanel>
                 </ui:Card>
 
-                <!-- Sağ Arama ve Not Görünümleri. // Right Search and Notes Views. -->
-                <Grid Grid.Column="2">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                <!-- SAĞ KANVAS: Hızlı Oluşturucu, Arama/Sıralama/Görünüm, Etiketler ve Masonry Kartlar. -->
+                <!-- RIGHT CANVAS: Quick Composer, Search/Sort/View Bar, Tag Chips, and Masonry Cards. -->
+                <StackPanel Grid.Column="2">
+                    <!-- 1. Hızlı Not Oluşturucu ("Not alın..." — Kapalı Durum). // 1. Quick Composer (Collapsed). -->
+                    <Border
+                        CornerRadius="12"
+                        Padding="14,10"
+                        Margin="0,0,0,14"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        Cursor="IBeam"
+                        MouseLeftButtonUp="CollapsedComposer_MouseLeftButtonUp"
+                        Visibility="{Binding IsQuickComposerExpanded, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Grid.Column="0" Symbol="Edit24" FontSize="17" Opacity="0.65" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <ui:TextBlock Grid.Column="1" Appearance="Secondary" Text="Not alın..." FontSize="14" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon TaskListSquareLtr24}"
+                                           Padding="7" BorderThickness="0" ToolTip="Yeni kontrol listesi"
+                                           Click="OpenQuickChecklist_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                    <ui:TextBox Grid.Row="0" Icon="{ui:SymbolIcon Search24}" PlaceholderText="{DynamicResource SomniaNotesSearch}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="True" Margin="0,0,0,12" />
+                    <!-- 1b. Hızlı Not Oluşturucu (Genişletilmiş Durum). // 1b. Quick Composer (Expanded). -->
+                    <Border
+                        CornerRadius="12"
+                        Padding="16,14"
+                        Margin="0,0,0,14"
+                        Background="{Binding QuickColor, Converter={StaticResource SomniaHexColorTintBrushConverter}}"
+                        BorderBrush="{Binding QuickColor, Converter={StaticResource SomniaHexColorBorderBrushConverter}}"
+                        BorderThickness="1.25"
+                        Visibility="{Binding IsQuickComposerExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel>
+                            <!-- Başlık + Sabitle -->
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBox x:Name="QuickTitleTextBox" Grid.Column="0"
+                                            Text="{Binding QuickTitle, UpdateSourceTrigger=PropertyChanged}"
+                                            PlaceholderText="Başlık..."
+                                            FontSize="15" FontWeight="SemiBold"
+                                            ClearButtonEnabled="False"
+                                            KeyDown="QuickComposer_KeyDown" />
+                                <ui:Button Grid.Column="1" Margin="8,0,0,0" Padding="8"
+                                           Command="{Binding ToggleQuickPinCommand}" ToolTip="Sabitle">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                            <Setter Property="Appearance" Value="Secondary" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding QuickIsPinned}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                    <ui:SymbolIcon Symbol="Pin24" FontSize="15" />
+                                </ui:Button>
+                            </Grid>
 
-                    <TabControl Grid.Row="1">
-                        <TabItem Header="{DynamicResource SomniaNotesGrid}">
-                            <ItemsControl ItemsSource="{Binding VisibleNotes}" Margin="0,12,0,0">
+                            <!-- Normal Metin Gövdesi -->
+                            <ui:TextBox x:Name="QuickContentTextBox"
+                                        Text="{Binding QuickContent, UpdateSourceTrigger=PropertyChanged}"
+                                        PlaceholderText="Notunuzu yazın... (Hızlı kaydetmek için Ctrl+Enter)"
+                                        AcceptsReturn="True"
+                                        TextWrapping="Wrap"
+                                        MinHeight="72"
+                                        MaxHeight="200"
+                                        VerticalScrollBarVisibility="Auto"
+                                        Margin="0,0,0,10"
+                                        KeyDown="QuickComposer_KeyDown"
+                                        Visibility="{Binding QuickIsChecklist, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}" />
+
+                            <!-- Etkileşimli Kontrol Listesi Gövdesi -->
+                            <StackPanel Margin="0,0,0,10"
+                                        Visibility="{Binding QuickIsChecklist, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <ItemsControl ItemsSource="{Binding QuickChecklistItems}" Margin="0,0,0,6">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <ui:TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" FontSize="13" />
+                                                <ui:Button Grid.Column="2" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss24}"
+                                                           Padding="5" BorderThickness="0" Margin="4,0,0,0" ToolTip="Maddeyi kaldır"
+                                                           Command="{Binding DataContext.RemoveQuickChecklistItemCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                           CommandParameter="{Binding}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:TextBox x:Name="QuickChecklistInputTextBox" Grid.Column="0"
+                                                Text="{Binding QuickChecklistInput, UpdateSourceTrigger=PropertyChanged}"
+                                                PlaceholderText="Madde ekleyin ve Enter'a basın..."
+                                                ClearButtonEnabled="False"
+                                                KeyDown="QuickChecklistInput_KeyDown" />
+                                    <ui:Button Grid.Column="1" Appearance="Secondary" Icon="{ui:SymbolIcon Add24}"
+                                               Content="Ekle" Margin="6,0,0,0"
+                                               Command="{Binding AddQuickChecklistItemCommand}" />
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Alt Meta & Renk & Kaydet Çubuğu -->
+                            <Grid Margin="0,2,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Renk noktaları + Etiket + Klasör -->
+                                <WrapPanel Grid.Row="0" VerticalAlignment="Center" Margin="0,0,0,10">
+                                    <ItemsControl ItemsSource="{Binding ColorOptions}" VerticalAlignment="Center" Margin="0,0,10,4">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Width="22" Height="22" Margin="0,0,5,0" Padding="0"
+                                                        Cursor="Hand" ToolTip="{Binding Name}"
+                                                        Command="{Binding DataContext.SelectQuickColorCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                        CommandParameter="{Binding AccentHex}">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border CornerRadius="11"
+                                                                    Background="{Binding AccentHex, Converter={StaticResource SomniaHexColorBrushConverter}, ConverterParameter=swatch}"
+                                                                    BorderBrush="{DynamicResource TextFillColorSecondaryBrush}"
+                                                                    BorderThickness="1" />
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <ui:TextBox Width="130" Margin="0,0,8,4" FontSize="12"
+                                                Text="{Binding QuickTag, UpdateSourceTrigger=PropertyChanged}"
+                                                PlaceholderText="Etiket (ör. İş)" ClearButtonEnabled="False" />
+
+                                    <ComboBox Width="135" Margin="0,0,0,4"
+                                              ItemsSource="{Binding Folders}"
+                                              DisplayMemberPath="Name"
+                                              SelectedValuePath="Id"
+                                              SelectedValue="{Binding QuickFolderId, Mode=TwoWay}" />
+                                </WrapPanel>
+
+                                <!-- Mod değiştir + Kapat / Kaydet -->
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:Button Grid.Column="0" Appearance="Transparent" Icon="{ui:SymbolIcon TaskListSquareLtr24}"
+                                               Command="{Binding ToggleQuickChecklistModeCommand}">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                <Setter Property="Content" Value="Listeye Dönüştür" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding QuickIsChecklist}" Value="True">
+                                                        <Setter Property="Content" Value="Metne Dönüştür" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                    </ui:Button>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <ui:Button Appearance="Secondary" Content="Vazgeç" Margin="0,0,8,0"
+                                                   Command="{Binding CollapseQuickComposerCommand}" />
+                                        <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Checkmark24}" Content="Kaydet"
+                                                   Command="{Binding SaveQuickNoteCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. Arama + Sıralama + Izgara/Liste Geçiş Çubuğu. // 2. Search + Sort + Grid/List Toolbar. -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ui:TextBox x:Name="SearchTextBox" Grid.Column="0"
+                                    Icon="{ui:SymbolIcon Search24}"
+                                    PlaceholderText="Notlarda, etiketlerde ve kontrol listelerinde ara... (Ctrl+F)"
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                    ClearButtonEnabled="True" />
+
+                        <ComboBox Grid.Column="1" Width="158" Margin="8,0,8,0"
+                                  ItemsSource="{Binding SortOptions}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Mode"
+                                  SelectedValue="{Binding SortMode, Mode=TwoWay}" />
+
+                        <!-- Görünüm Seçici: Masonry Izgara / Kompakt Liste. // View Switcher: Masonry Grid / Compact List. -->
+                        <Border Grid.Column="2" CornerRadius="8" Padding="2"
+                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:Button Padding="8,6" BorderThickness="0" ToolTip="Masonry Izgara Görünümü"
+                                           Command="{Binding SetGridViewCommand}">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                            <Setter Property="Appearance" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsGridView}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                    <ui:SymbolIcon Symbol="Grid24" FontSize="15" />
+                                </ui:Button>
+                                <ui:Button Padding="8,6" BorderThickness="0" ToolTip="Kompakt Liste Görünümü"
+                                           Command="{Binding SetListViewCommand}">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                            <Setter Property="Appearance" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsListView}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                    <ui:SymbolIcon Symbol="TextBulletListLtr24" FontSize="15" />
+                                </ui:Button>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 3. Dinamik Etiket Filtre Çipleri. // 3. Dynamic Tag Filter Chips. -->
+                    <ItemsControl ItemsSource="{Binding TagChips}" Margin="0,0,0,12"
+                                  Visibility="{Binding HasTagChips, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ui:Button Margin="0,0,6,6" Padding="10,4" FontSize="12"
+                                           Command="{Binding DataContext.SelectTagCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                           CommandParameter="{Binding Name}">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                            <Setter Property="Appearance" Value="Secondary" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource SomniaAccentNotesTintBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="Tag24" FontSize="12" Margin="0,0,5,0" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                                        <TextBlock Text="{Binding Count, StringFormat={} ({0})}" Opacity="0.65" />
+                                    </StackPanel>
+                                </ui:Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- 4A. MASONRY IZGARA GÖRÜNÜMÜ (Sabitlenenler & Diğerleri). // 4A. MASONRY GRID VIEW (Pinned & Others). -->
+                    <StackPanel Visibility="{Binding IsGridView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <!-- Sabitlenenler Bölümü -->
+                        <StackPanel Visibility="{Binding HasPinnedCards, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,0,0,18">
+                            <ui:TextBlock Appearance="Secondary" Text="SABİTLENENLER" FontSize="11" FontWeight="SemiBold" Margin="2,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding PinnedCards}" ItemTemplate="{StaticResource NoteCardTemplate}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <UniformGrid Columns="3" />
+                                        <somniaControls:MasonryPanel MinColumnWidth="225" MaxColumns="3" Spacing="12" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <ui:Card Margin="0,0,10,10" Padding="14" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                                 Tag="{Binding}" MouseDoubleClick="NoteCard_MouseDoubleClick">
-                                            <Grid>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="*" />
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
-                                                <Border Grid.Row="0" Height="4" CornerRadius="2" Margin="0,0,0,10"
-                                                        Background="{Binding Color, Converter={StaticResource SomniaHexColorBrushConverter}}" />
-                                                <ui:TextBlock Grid.Row="1" Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <StackPanel Grid.Row="2" Margin="0,6,0,0">
-                                                    <ui:TextBlock Appearance="Secondary" Text="{Binding Content}"
-                                                                  TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="96"
-                                                                  Visibility="{Binding Content, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}" />
-                                                    <!-- Kontrol listesi maddeleri kart önizlemesi ve doğrudan tikleme. -->
-                                                    <!-- Inline interactive checklist items preview on note cards. -->
-                                                    <ItemsControl ItemsSource="{Binding ChecklistItems}" Margin="0,6,0,0">
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate>
-                                                                <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}"
-                                                                          Tag="{Binding}"
-                                                                          Click="ChecklistItem_Click"
-                                                                          Margin="0,2,0,2">
-                                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12">
-                                                                        <TextBlock.Style>
-                                                                            <Style TargetType="TextBlock">
-                                                                                <Style.Triggers>
-                                                                                    <DataTrigger Binding="{Binding IsChecked}" Value="True">
-                                                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
-                                                                                        <Setter Property="Opacity" Value="0.55" />
-                                                                                    </DataTrigger>
-                                                                                </Style.Triggers>
-                                                                            </Style>
-                                                                        </TextBlock.Style>
-                                                                    </TextBlock>
-                                                                </CheckBox>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </StackPanel>
-                                                <DockPanel Grid.Row="3" Margin="0,10,0,8">
-                                                    <Border CornerRadius="6" Padding="7,2" Background="{DynamicResource SomniaAccentNotesTintBrush}"
-                                                            Visibility="{Binding Tag, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}">
-                                                        <TextBlock Text="{Binding Tag}" FontSize="11" Foreground="{DynamicResource SomniaAccentNotesBrush}" />
-                                                    </Border>
-                                                    <ui:TextBlock Appearance="Secondary" HorizontalAlignment="Right" FontSize="11" VerticalAlignment="Center"
-                                                                  Text="{Binding UpdatedAt, Converter={StaticResource SomniaDateConverter}}" />
-                                                </DockPanel>
-                                                <WrapPanel Grid.Row="4">
-                                                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Edit24}" Tag="{Binding}" ToolTip="{DynamicResource SomniaNotesEdit}" Padding="8,6" Click="EditNote_Click" />
-                                                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Pin24}" Tag="{Binding}" ToolTip="{DynamicResource SomniaNotesTogglePin}" Padding="8,6" Margin="6,0,0,0" Click="TogglePin_Click" />
-                                                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Archive24}" Tag="{Binding}" ToolTip="{DynamicResource SomniaNotesToggleArchive}" Padding="8,6" Margin="6,0,0,0" Click="ToggleArchive_Click" />
-                                                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Delete24}" Tag="{Binding}" ToolTip="{DynamicResource SomniaNotesDelete}" Padding="8,6" Margin="6,0,0,0" Click="DeleteNote_Click" />
-                                                </WrapPanel>
-                                            </Grid>
-                                        </ui:Card>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </TabItem>
-                        <TabItem Header="{DynamicResource SomniaNotesList}">
-                            <ItemsControl ItemsSource="{Binding VisibleNotes}" Margin="0,12,0,0">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <ui:CardControl Margin="0,0,0,8" Icon="{ui:SymbolIcon Notebook24}">
-                                            <ui:CardControl.Header>
-                                                <StackPanel>
-                                                    <ui:TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                                    <ui:TextBlock Appearance="Secondary" Text="{Binding Content}" TextTrimming="CharacterEllipsis"
-                                                                  Visibility="{Binding Content, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}" />
-                                                    <ui:TextBlock Appearance="Secondary" FontSize="11" Margin="0,2,0,0"
-                                                                  Text="{Binding UpdatedAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=datetime}" />
-                                                </StackPanel>
-                                            </ui:CardControl.Header>
-                                            <StackPanel Orientation="Horizontal">
-                                                <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Edit24}" Tag="{Binding}" ToolTip="{DynamicResource SomniaNotesEdit}" Click="EditNote_Click" />
-                                                <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Pin24}" Tag="{Binding}" ToolTip="{DynamicResource SomniaNotesTogglePin}" Margin="6,0,0,0" Click="TogglePin_Click" />
-                                                <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon Delete24}" Tag="{Binding}" ToolTip="{DynamicResource SomniaNotesDelete}" Margin="6,0,0,0" Click="DeleteNote_Click" />
-                                            </StackPanel>
-                                        </ui:CardControl>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </TabItem>
-                        <TabItem Header="{DynamicResource SomniaNotesTable}">
-                            <DataGrid ItemsSource="{Binding VisibleNotes}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,12,0,0" MouseDoubleClick="EditSelectedNote">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{DynamicResource SomniaNotesTitleField}" Binding="{Binding Title}" Width="*" />
-                                    <DataGridTextColumn Header="{DynamicResource SomniaNotesTagField}" Binding="{Binding Tag}" Width="140" />
-                                    <DataGridTextColumn Header="Güncelleme" Binding="{Binding UpdatedAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=numeric}" Width="110" />
-                                    <DataGridCheckBoxColumn Header="{DynamicResource SomniaNotesPinned}" Binding="{Binding IsPinned}" Width="Auto" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </TabItem>
-                    </TabControl>
+                        </StackPanel>
 
-                    <TextBlock Grid.Row="2" Text="{DynamicResource SomniaNotesEmpty}" HorizontalAlignment="Center" Margin="0,24,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding VisibleNotes.Count}" Value="0">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Grid>
+                        <!-- Diğer Notlar Bölümü -->
+                        <StackPanel Visibility="{Binding HasOtherCards, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <ui:TextBlock Appearance="Secondary" Text="DİĞERLERİ" FontSize="11" FontWeight="SemiBold" Margin="2,0,0,8"
+                                          Visibility="{Binding ShowSectionHeaders, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            <ItemsControl ItemsSource="{Binding OtherCards}" ItemTemplate="{StaticResource NoteCardTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <somniaControls:MasonryPanel MinColumnWidth="225" MaxColumns="3" Spacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- 4B. KOMPAKT LİSTE GÖRÜNÜMÜ. // 4B. COMPACT LIST VIEW. -->
+                    <ItemsControl ItemsSource="{Binding AllVisibleCards}"
+                                  Visibility="{Binding IsListView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="10" Margin="0,0,0,8" Padding="14,10"
+                                        Background="{Binding Color, Converter={StaticResource SomniaHexColorTintBrushConverter}}"
+                                        BorderBrush="{Binding Color, Converter={StaticResource SomniaHexColorBorderBrushConverter}}"
+                                        BorderThickness="1"
+                                        Cursor="Hand"
+                                        Tag="{Binding}"
+                                        MouseLeftButtonUp="NoteCard_MouseLeftButtonUp">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="4" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" CornerRadius="2" Margin="0,2,0,2"
+                                                Background="{Binding Color, Converter={StaticResource SomniaHexColorBrushConverter}}" />
+                                        <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayTitle}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <Border CornerRadius="5" Padding="6,1" Margin="8,0,0,0"
+                                                        Background="{DynamicResource SomniaBadgeNeutralTintBrush}">
+                                                    <TextBlock Text="{Binding FolderName}" FontSize="10.5" Opacity="0.85" />
+                                                </Border>
+                                                <Border CornerRadius="5" Padding="6,1" Margin="6,0,0,0"
+                                                        Background="{DynamicResource SomniaAccentNotesTintBrush}"
+                                                        Visibility="{Binding HasTag, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                    <TextBlock Text="{Binding Tag}" FontSize="10.5" Foreground="{DynamicResource SomniaAccentNotesBrush}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <ui:TextBlock Appearance="Secondary" Text="{Binding Content}" FontSize="12.5"
+                                                          TextTrimming="CharacterEllipsis" Margin="0,3,0,0"
+                                                          Visibility="{Binding HasContent, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            <ui:TextBlock Appearance="Tertiary" FontSize="11" Margin="0,3,0,0">
+                                                <Run Text="{Binding UpdatedAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=datetime, Mode=OneWay}" />
+                                                <Run Text="  " />
+                                                <Run Text="{Binding ChecklistProgressText, Mode=OneWay}" />
+                                            </ui:TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:Button Appearance="Transparent" Padding="6" BorderThickness="0"
+                                                       Tag="{Binding Note}" ToolTip="{Binding PinTooltip}" Click="TogglePin_Click">
+                                                <ui:SymbolIcon Symbol="Pin24" FontSize="14" />
+                                            </ui:Button>
+                                            <ui:Button Appearance="Transparent" Padding="6" BorderThickness="0"
+                                                       Tag="{Binding Note}" ToolTip="Renk değiştir" Click="CardColorPicker_Click">
+                                                <ui:SymbolIcon Symbol="Color24" FontSize="14" />
+                                            </ui:Button>
+                                            <ui:Button Appearance="Transparent" Padding="6" BorderThickness="0"
+                                                       Tag="{Binding Note}" ToolTip="İçeriği kopyala" Click="CopyNote_Click">
+                                                <ui:SymbolIcon Symbol="Copy24" FontSize="14" />
+                                            </ui:Button>
+                                            <ui:Button Appearance="Transparent" Padding="6" BorderThickness="0"
+                                                       Tag="{Binding Note}" ToolTip="{Binding ArchiveTooltip}" Click="ToggleArchive_Click">
+                                                <ui:SymbolIcon Symbol="Archive24" FontSize="14" />
+                                            </ui:Button>
+                                            <ui:Button Appearance="Transparent" Padding="6" BorderThickness="0"
+                                                       Tag="{Binding Note}" ToolTip="{DynamicResource SomniaNotesDelete}" Click="DeleteNote_Click">
+                                                <ui:SymbolIcon Symbol="Delete24" FontSize="14" />
+                                            </ui:Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- 5. Anlamlı Boş Durum Kartı. // 5. Purposeful Empty State Card. -->
+                    <ui:Card Padding="32,28" Margin="0,10,0,0"
+                             Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                            <Border Width="52" Height="52" CornerRadius="14" HorizontalAlignment="Center" Margin="0,0,0,12"
+                                    Background="{DynamicResource SomniaAccentNotesTintBrush}">
+                                <ui:SymbolIcon Symbol="Notebook24" FontSize="26"
+                                               Foreground="{DynamicResource SomniaAccentNotesBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="{Binding EmptyTitle}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <ui:TextBlock Appearance="Secondary" Text="{Binding EmptySubtitle}" FontSize="13"
+                                          TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,16" />
+                            <WrapPanel HorizontalAlignment="Center">
+                                <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon NoteAdd24}" Content="İlk Notu Oluştur"
+                                           Margin="0,0,8,4" Command="{Binding ExpandQuickComposerCommand}"
+                                           Visibility="{Binding HasActiveFilters, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}" />
+                                <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowUpload24}" Content="Keep'ten İçe Aktar"
+                                           Margin="0,0,0,4" Click="ImportKeep_Click"
+                                           Visibility="{Binding HasActiveFilters, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}" />
+                                <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowReset24}" Content="Filtreleri Temizle"
+                                           Command="{Binding ClearFiltersCommand}"
+                                           Visibility="{Binding HasActiveFilters, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </ui:Card>
+                </StackPanel>
             </Grid>
         </StackPanel>
     </ScrollViewer>

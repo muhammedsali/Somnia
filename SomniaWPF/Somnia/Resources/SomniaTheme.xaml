@@ -64,4 +64,6 @@
     <converters:SomniaBoolInverseVisibilityConverter x:Key="SomniaBoolInverseVisibilityConverter" />
     <converters:SomniaStringNotEmptyVisibilityConverter x:Key="SomniaStringNotEmptyVisibilityConverter" />
     <converters:SomniaHexColorBrushConverter x:Key="SomniaHexColorBrushConverter" />
+    <converters:SomniaHexColorTintBrushConverter x:Key="SomniaHexColorTintBrushConverter" />
+    <converters:SomniaHexColorBorderBrushConverter x:Key="SomniaHexColorBorderBrushConverter" />
 </ResourceDictionary>
