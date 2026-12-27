@@ -259,6 +259,9 @@ public partial class TaskbarWidgetControl : UserControl
             if (textWidthChanged || Math.Abs(currentPrayerWidth - _lastPrayerLogicalWidth) > 1.0)
             {
                 _lastPrayerLogicalWidth = currentPrayerWidth;
+                // Ezan paneli solda olduğundan genişlik değişiminde albüm kapağını tam piksele hizala.
+                // Re-snap album cover to physical pixels whenever left prayer panel width changes.
+                _songCover.SnapAfterLayout();
                 _mainWindow?.taskbarWindow?.RequestPositionRefresh();
             }
         }
@@ -313,9 +316,9 @@ public partial class TaskbarWidgetControl : UserControl
             ? _cachedPrayerHeaderWidth
             : Math.Max(_cachedPrayerHeaderWidth, _cachedPrayerRemainingWidth);
 
-        // Hilal ikonu (17 + 6 margin) + metin genişliği + iç boşluk (6 + 8) + güvenlik payı.
-        // Crescent icon (17 + 6 margin) + text width + horizontal padding (6 + 8) + safety margin.
-        return 24 + textWidth + 18;
+        // Hilal ikonu (17 + 6 margin) + metin genişliği + iç boşluk (6 + 6) + güvenlik payı.
+        // Crescent icon (17 + 6 margin) + text width + horizontal padding (6 + 6) + safety margin.
+        return 24 + textWidth + 16;
     }
 
     public void ReorderControls()
@@ -833,18 +836,18 @@ public partial class TaskbarWidgetControl : UserControl
             }
         }
 
-        // Ezan vakti panelinin (ve gerekirse ayırıcı çizginin) piksel genişliğini ekle.
-        // Add logical width for the prayer time panel (and separator when combined with media).
+        // Soldaki ezan vakti panelinin (ve gerekirse ayırıcı çizginin) piksel genişliğini ekle.
+        // Add logical width for the left prayer time panel (and separator when combined with media on the right).
         if (prayerVisible)
         {
             double prayerWidth = ComputePrayerSectionLogicalWidth();
             if (mediaVisible)
             {
-                logicalWidth += 15 + prayerWidth; // ayırıcı çizgi (1 + 8 + 6) + ezan paneli. // separator + prayer panel.
+                logicalWidth += 17 + prayerWidth; // ayırıcı çizgi (1 + 6 + 10) + ezan paneli. // separator + prayer panel.
             }
             else
             {
-                logicalWidth = prayerWidth + 10; // sol/sağ dış boşluk. // outer left/right margin.
+                logicalWidth = prayerWidth + 8; // sol/sağ dış boşluk. // outer left/right margin.
             }
         }
 

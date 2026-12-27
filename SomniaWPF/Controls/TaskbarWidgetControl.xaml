@@ -30,7 +30,54 @@
                         <ScaleTransform ScaleX="0.9" ScaleY="0.9" />
                     </Grid.RenderTransform>
                     <StackPanel Name="MainStackPanel" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Width="Auto" Margin="4,0,-100,0">
-                        <!-- Medya bölümü: kapak, şarkı/sanatçı ve oynatma kontrolleri. // Media section: cover, title/artist, and playback controls. -->
+                        <!-- Sol: Görev çubuğu ezan vakti canlı geri sayım paneli (şarkı değişse bile sabit kalır). -->
+                        <!-- Left: Bottom-left taskbar live prayer countdown panel (stays anchored regardless of song title width). -->
+                        <Border x:Name="PrayerTimePanel"
+                                Background="Transparent"
+                                CornerRadius="5"
+                                Padding="6,2,6,2"
+                                VerticalAlignment="Center"
+                                Cursor="Hand"
+                                Visibility="Collapsed"
+                                MouseLeftButtonUp="PrayerTimePanel_MouseLeftButtonUp"
+                                ToolTipService.InitialShowDelay="500"
+                                ToolTipService.Placement="RelativePoint"
+                                ToolTipService.VerticalOffset="-16">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:SymbolIcon x:Name="PrayerMoonIcon"
+                                               Symbol="WeatherMoon20"
+                                               FontSize="17"
+                                               Margin="0,0,6,0"
+                                               VerticalAlignment="Center"
+                                               Foreground="#2DD4BF" />
+                                <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                                    <TextBlock x:Name="PrayerHeaderText"
+                                               Text=""
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               LineHeight="17" />
+                                    <TextBlock x:Name="PrayerRemainingText"
+                                               Text=""
+                                               FontSize="11"
+                                               FontWeight="Normal"
+                                               Opacity="0.72"
+                                               Margin="0,-1,0,0"
+                                               LineHeight="15" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ezan vakti ile medya bölümü arasındaki dikey ayırıcı çizgi. // Subtle vertical divider between prayer time and media. -->
+                        <Border x:Name="PrayerSeparator"
+                                Width="1"
+                                Height="22"
+                                Margin="6,0,10,0"
+                                VerticalAlignment="Center"
+                                Opacity="0.22"
+                                Visibility="Collapsed" />
+
+                        <!-- Sağ: Medya bölümü (albüm kapağı, şarkı/sanatçı ve oynatma kontrolleri). -->
+                        <!-- Right: Media section (album art, title/artist, and playback controls). -->
                         <StackPanel x:Name="MediaSectionStackPanel" Orientation="Horizontal" VerticalAlignment="Center" Width="Auto">
                             <Grid x:Name="SongImageBorder" Width="36" Height="36" Panel.ZIndex="2" >
                                 <!-- its own grid, so FantCover can put the cover and the player icon on whole pixels together: SetVerticalMode turns SongImageBorder -->
@@ -86,51 +133,6 @@
                                 <ui:Button Name="NextButton" Appearance="Transparent" Icon="{ui:SymbolIcon Next20, Filled=True}" Height="32" Width="32" Padding="0" BorderThickness="0" Margin="0,0,0,-1" Click="Next_Click"/>
                             </StackPanel>
                         </StackPanel>
-
-                        <!-- Medya ve ezan vakti arasındaki dikey ayırıcı çizgi. // Subtle vertical divider between media and prayer time. -->
-                        <Border x:Name="PrayerSeparator"
-                                Width="1"
-                                Height="22"
-                                Margin="8,0,6,0"
-                                VerticalAlignment="Center"
-                                Opacity="0.22"
-                                Visibility="Collapsed" />
-
-                        <!-- Sol alt görev çubuğu ezan vakti canlı geri sayım paneli. // Bottom-left taskbar live prayer countdown panel. -->
-                        <Border x:Name="PrayerTimePanel"
-                                Background="Transparent"
-                                CornerRadius="5"
-                                Padding="6,2,8,2"
-                                VerticalAlignment="Center"
-                                Cursor="Hand"
-                                Visibility="Collapsed"
-                                MouseLeftButtonUp="PrayerTimePanel_MouseLeftButtonUp"
-                                ToolTipService.InitialShowDelay="500"
-                                ToolTipService.Placement="RelativePoint"
-                                ToolTipService.VerticalOffset="-16">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:SymbolIcon x:Name="PrayerMoonIcon"
-                                               Symbol="WeatherMoon20"
-                                               FontSize="17"
-                                               Margin="0,0,6,0"
-                                               VerticalAlignment="Center"
-                                               Foreground="#2DD4BF" />
-                                <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-                                    <TextBlock x:Name="PrayerHeaderText"
-                                               Text=""
-                                               FontSize="13"
-                                               FontWeight="SemiBold"
-                                               LineHeight="17" />
-                                    <TextBlock x:Name="PrayerRemainingText"
-                                               Text=""
-                                               FontSize="11"
-                                               FontWeight="Normal"
-                                               Opacity="0.72"
-                                               Margin="0,-1,0,0"
-                                               LineHeight="15" />
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
 
                     </StackPanel>
                 </Grid>
