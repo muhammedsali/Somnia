@@ -96,6 +96,24 @@ public sealed class PrayerTrackingService(
         return BuildDaySummary(date, logs, extras);
     }
 
+    public async Task<IReadOnlyList<PrayerDayLogSnapshot>> GetLogsInRangeAsync(
+        DateOnly from,
+        DateOnly through,
+        CancellationToken cancellationToken = default)
+    {
+        if (through < from)
+        {
+            throw new ArgumentOutOfRangeException(nameof(through), "End date must not precede start date.");
+        }
+
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await context.PrayerLogs
+            .AsNoTracking()
+            .Where(l => l.Date >= from && l.Date <= through)
+            .Select(l => new PrayerDayLogSnapshot(l.Date, l.PrayerSlot, l.Status, l.SunnahCompleted))
+            .ToArrayAsync(cancellationToken);
+    }
+
     public async Task<PrayerCompletionStatus> TogglePrayerAsync(
         DateOnly date,
         DailyPrayerSlot slot,

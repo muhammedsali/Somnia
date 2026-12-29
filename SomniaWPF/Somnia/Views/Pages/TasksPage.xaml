@@ -3,117 +3,513 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-    xmlns:contracts="clr-namespace:SomniaWPF.Somnia.Contracts"
+    xmlns:vm="clr-namespace:SomniaWPF.Somnia.ViewModels"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     Background="Transparent">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1000" Margin="20,16,20,32">
-            <!-- Başlık ve Tamamlanma Özeti. // Header and Completion Summary. -->
-            <Grid Margin="0,0,0,12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource SomniaTasksTitle}" FontSize="26" FontWeight="SemiBold" />
-                    <ui:TextBlock Appearance="Secondary" Margin="0,4,0,0"
-                                  Text="Öncelikli görevlerinizi takip edin, son tarih belirleyin ve Google Tasks ile eşitleyin." />
-                </StackPanel>
-                <Border Grid.Column="1" VerticalAlignment="Center" CornerRadius="10" Padding="14,8"
-                        Background="{DynamicResource SomniaAccentTasksTintBrush}">
-                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource SomniaAccentTasksBrush}">
-                        <Run Text="{Binding CompletedCount, Mode=OneWay}" />
-                        <Run Text=" / " />
-                        <Run Text="{Binding TotalCount, Mode=OneWay}" />
-                        <Run Text=" tamamlandı" />
-                    </TextBlock>
-                </Border>
-            </Grid>
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
-            <ProgressBar Value="{Binding CompletionPercent}" Maximum="100" Height="5" Margin="0,0,0,16"
-                         Foreground="{DynamicResource SomniaAccentTasksBrush}" />
-
-            <!-- Yeni Görev Ekleme Kartı. // New Task Form Card. -->
-            <ui:Card Padding="16" Margin="0,0,0,14">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource SomniaTasksNewTask}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" />
-                    <WrapPanel>
-                        <ui:TextBox x:Name="TitleTextBox" Width="230" PlaceholderText="{DynamicResource SomniaNotesTitleField}" ClearButtonEnabled="False" Margin="0,0,8,8" />
-                        <ui:TextBox x:Name="NotesTextBox" Width="210" PlaceholderText="Açıklama (isteğe bağlı)" ClearButtonEnabled="False" Margin="0,0,8,8" />
-                        <ui:TextBox x:Name="CategoryTextBox" Width="130" PlaceholderText="{DynamicResource SomniaTasksCategoryField}" ClearButtonEnabled="False" Margin="0,0,8,8" />
-                        <ui:TextBox x:Name="PriorityTextBox" Width="80" PlaceholderText="{DynamicResource SomniaTasksPriorityField}" ClearButtonEnabled="False" Margin="0,0,8,8" />
-                        <DatePicker x:Name="DueDatePicker" Width="145" Margin="0,0,8,8" />
-                        <ui:TextBox x:Name="DueTimeTextBox" Width="90" PlaceholderText="18:00" ClearButtonEnabled="False" Margin="0,0,8,8" />
-                        <CheckBox x:Name="TopPriorityCheckBox" Content="{DynamicResource SomniaTasksTopPriority}" VerticalAlignment="Center" Margin="0,0,10,8" />
-                        <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Add24}" Content="{DynamicResource SomniaTasksNewTask}" Click="CreateTask_Click" Margin="0,0,0,8" />
-                    </WrapPanel>
-                </StackPanel>
-            </ui:Card>
-
-            <!-- Filtre Çubuğu. // Filter Bar. -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                <ui:Button Appearance="Secondary" Content="{DynamicResource SomniaTasksAll}" Tag="{x:Static contracts:TaskFilter.All}" Click="Filter_Click" />
-                <ui:Button Appearance="Secondary" Content="{DynamicResource SomniaTasksPending}" Tag="{x:Static contracts:TaskFilter.Pending}" Margin="8,0,0,0" Click="Filter_Click" />
-                <ui:Button Appearance="Secondary" Content="{DynamicResource SomniaTasksCompleted}" Tag="{x:Static contracts:TaskFilter.Completed}" Margin="8,0,0,0" Click="Filter_Click" />
-            </StackPanel>
-
-            <!-- Görev Listesi. // Task List. -->
-            <ItemsControl ItemsSource="{Binding Tasks}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <ui:Card Margin="0,0,0,8" Padding="14">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <CheckBox Grid.Column="0" IsChecked="{Binding IsCompleted, Mode=OneWay}" Tag="{Binding}" VerticalAlignment="Center" Margin="0,0,12,0" Click="ToggleCompleted_Click" />
-
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <ui:TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <Border CornerRadius="6" Padding="7,2" Margin="8,0,0,0"
-                                                Background="{DynamicResource SomniaBadgeWarningTintBrush}"
-                                                Visibility="{Binding IsTopPriority, Converter={StaticResource BoolToVisibleCollapsedConverter}}">
-                                            <TextBlock Text="Öncelikli" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SomniaAccentNotesBrush}" />
-                                        </Border>
-                                        <Border CornerRadius="6" Padding="7,2" Margin="6,0,0,0"
-                                                Background="{DynamicResource SomniaAccentTasksTintBrush}"
-                                                Visibility="{Binding Category, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}">
-                                            <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource SomniaAccentTasksBrush}" />
-                                        </Border>
-                                    </StackPanel>
-                                    <ui:TextBlock Appearance="Secondary" Text="{Binding Notes}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"
-                                                  Visibility="{Binding Notes, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}" />
-                                </StackPanel>
-
-                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="12,0" FontSize="12"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                           Text="{Binding DueAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=datetime}" />
-
-                                <ui:Button Grid.Column="3" Appearance="Transparent" Icon="{ui:SymbolIcon Delete24}" Tag="{Binding}" ToolTip="Sil"
-                                           VerticalAlignment="Center" Click="DeleteTask_Click" />
-                            </Grid>
-                        </ui:Card>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <TextBlock Text="{DynamicResource SomniaTasksEmpty}" HorizontalAlignment="Center" Margin="0,24,0,40" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Visibility" Value="Collapsed" />
+        <!-- Outlook To Do Görev Satırı Şablonu (Tablo & Liste görünümü, dairesel tik ve yıldız). -->
+        <!-- Outlook To Do Task Row Template (circular radio check, due date, and star importance). -->
+        <DataTemplate x:Key="OutlookTaskRowTemplate">
+            <Border Padding="10,9" BorderThickness="0,0,0,1"
+                    BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="Transparent" />
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding Tasks.Count}" Value="0">
-                                <Setter Property="Visibility" Value="Visible" />
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SomniaOutlookSelectedRowBrush}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </TextBlock.Style>
-            </TextBlock>
+                </Border.Style>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="34" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="82" />
+                        <ColumnDefinition Width="34" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Dairesel Tamamlandı Düğmesi (○ -> mavi ✔). // Circular Check Button (hollow ○ -> filled blue ✔). -->
+                    <ui:Button Grid.Column="0" Width="22" Height="22" Padding="0" CornerRadius="11"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               ToolTip="{Binding ToggleCompletedTooltip}"
+                               AutomationProperties.Name="{Binding ToggleCompletedTooltip}"
+                               Command="{Binding DataContext.ToggleTaskCompletedCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                               CommandParameter="{Binding Id}">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaOutlookCheckCircleBorderBrush}" />
+                                <Setter Property="BorderThickness" Value="1.5" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                        <ui:SymbolIcon Symbol="Checkmark24" FontSize="12"
+                                       Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                                       Visibility="{Binding IsCompleted, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </ui:Button>
+
+                    <!-- Görev Adı ve İsteğe Bağlı Kategori/Not (tıklayınca detay panelini açar). -->
+                    <!-- Task Title and Optional Category/Notes (clicks open slide-over detail editor). -->
+                    <ui:Button Grid.Column="1" Appearance="Transparent" BorderThickness="0" Padding="4,2"
+                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" VerticalAlignment="Center"
+                               Command="{Binding DataContext.OpenTaskDetailsCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                               CommandParameter="{Binding Id}">
+                        <StackPanel>
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                    <Setter Property="Opacity" Value="0.68" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Border CornerRadius="5" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                        Background="{DynamicResource SomniaBadgeNeutralTintBrush}"
+                                        Visibility="{Binding HasCategory, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <ui:TextBlock Appearance="Secondary" Text="{Binding Category}" FontSize="10.5" />
+                                </Border>
+                            </WrapPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="{Binding Notes}" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                                          Margin="0,2,0,0"
+                                          Visibility="{Binding HasNotes, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+                    </ui:Button>
+
+                    <!-- Son Tarih Sütunu. // Due Date Column. -->
+                    <TextBlock Grid.Column="2" Text="{Binding DueDateDisplay}" FontSize="12" VerticalAlignment="Center" Margin="6,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SomniaExpenseBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Önem Derecesi Yıldız Düğmesi. // Importance Star Toggle Button. -->
+                    <ui:Button Grid.Column="3" Appearance="Transparent" BorderThickness="0" Padding="6"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               ToolTip="{Binding ToggleImportantTooltip}"
+                               AutomationProperties.Name="{Binding ToggleImportantTooltip}"
+                               Command="{Binding DataContext.ToggleTaskImportantCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                               CommandParameter="{Binding Id}">
+                        <ui:SymbolIcon Symbol="Star24" FontSize="16">
+                            <ui:SymbolIcon.Style>
+                                <Style TargetType="ui:SymbolIcon">
+                                    <Setter Property="Opacity" Value="0.48" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsImportant}" Value="True">
+                                            <Setter Property="Filled" Value="True" />
+                                            <Setter Property="Opacity" Value="1.0" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                    </ui:Button>
+
+                    <!-- Sil Düğmesi. // Delete Button. -->
+                    <ui:Button Grid.Column="4" Appearance="Transparent" BorderThickness="0" Padding="5"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="Sil"
+                               Icon="{ui:SymbolIcon Delete24}" Opacity="0.65"
+                               Command="{Binding DataContext.DeleteTaskItemCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                               CommandParameter="{Binding Id}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="1000" Margin="16,12,16,28">
+            <ui:InfoBar
+                Title="Görevler"
+                Message="{Binding StatusMessage}"
+                IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
+                Severity="Success"
+                IsClosable="True"
+                Margin="0,0,0,10" />
+
+            <!-- Outlook To Do 2 Panelli Çalışma Alanı (Sol Listeler + Ana Tablo/Liste + Sağ Detay). -->
+            <!-- Outlook To Do 2-Pane Workspace (Left Lists + Main Table/List + Optional Right Details). -->
+            <Grid MinHeight="580">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="222" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Sol Kenar Çubuğu: Akıllı Listeler + Özel Listeler + "+ Yeni liste". -->
+                <!-- Left Sidebar: Smart Lists + Custom Lists + "+ New List". -->
+                <Border Grid.Column="0" CornerRadius="12" Padding="8,10"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Arama kutusu. // To Do search input. -->
+                        <ui:TextBox Grid.Row="0" PlaceholderText="To Do içinde ara..." Margin="2,0,2,10"
+                                    Icon="{ui:SymbolIcon Search24}"
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <!-- Akıllı Listeler (Günüm, Önemli, Planlanan, Görevler). // Smart Lists. -->
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding SmartLists}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:Button Margin="0,1" Padding="10,8" CornerRadius="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                               Command="{Binding DataContext.SelectListCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                               CommandParameter="{Binding}">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                <Setter Property="Appearance" Value="Transparent" />
+                                                <Setter Property="BorderThickness" Value="0" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SomniaOutlookSelectedRowBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ui:SymbolIcon Grid.Column="0" Symbol="{Binding IconSymbol}" FontSize="15" Margin="0,0,10,0"
+                                                           Foreground="{DynamicResource SomniaOutlookAccentBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <ui:TextBlock Grid.Column="2" Appearance="Secondary" Text="{Binding PendingCount}" FontSize="12" FontWeight="SemiBold"
+                                                          VerticalAlignment="Center"
+                                                          Visibility="{Binding HasCount, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        </Grid>
+                                    </ui:Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Grid.Row="2" Height="1" Margin="8,8" Background="{DynamicResource SomniaOutlookGridLineBrush}" />
+
+                        <!-- Özel Kullanıcı Listeleri. // User Custom Lists. -->
+                        <ItemsControl Grid.Row="3" ItemsSource="{Binding CustomLists}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:Button Grid.Column="0" Padding="10,8" CornerRadius="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                   Command="{Binding DataContext.SelectListCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Transparent" />
+                                                    <Setter Property="BorderThickness" Value="0" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaOutlookSelectedRowBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <ui:SymbolIcon Grid.Column="0" Symbol="{Binding IconSymbol}" FontSize="15" Margin="0,0,10,0"
+                                                               Foreground="{DynamicResource SomniaOutlookAccentBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                <ui:TextBlock Grid.Column="2" Appearance="Secondary" Text="{Binding PendingCount}" FontSize="12" FontWeight="SemiBold"
+                                                              VerticalAlignment="Center"
+                                                              Visibility="{Binding HasCount, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            </Grid>
+                                        </ui:Button>
+                                        <ui:Button Grid.Column="1" Appearance="Transparent" BorderThickness="0" Padding="5" ToolTip="Listeyi sil"
+                                                   Icon="{ui:SymbolIcon Dismiss24}" Opacity="0.5" VerticalAlignment="Center"
+                                                   Command="{Binding DataContext.DeleteCustomListCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding Name}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Alt: "+ Yeni liste" Hızlı Ekleme Kutusu. // Bottom: "+ New List" Inline Input. -->
+                        <Grid Grid.Row="4" Margin="2,10,2,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox x:Name="NewListTextBox" Grid.Column="0" PlaceholderText="+ Yeni liste" ClearButtonEnabled="False"
+                                        Text="{Binding NewListName, UpdateSourceTrigger=PropertyChanged}"
+                                        KeyDown="NewListTextBox_KeyDown" />
+                            <ui:Button Grid.Column="1" Appearance="Transparent" Padding="7,6" Margin="4,0,0,0" ToolTip="Liste oluştur"
+                                       Icon="{ui:SymbolIcon Add24}" Command="{Binding CreateCustomListCommand}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Ana Görev Alanı: Başlık + Tablo/Liste + "+ Görev ekle" + Yapılacaklar + Açılır "Tamamlandı". -->
+                <!-- Main Tasks Pane: Header + Table/List + "+ Add Task" + Pending + Collapsible "Completed". -->
+                <StackPanel Grid.Column="2">
+                    <!-- Üst Başlık: Aktif Liste Adı + Tablo/Liste Sekmeleri + Sırala. -->
+                    <!-- Top Header: Active List Title + Table/List Switcher + Sort Dropdown. -->
+                    <Grid Margin="2,2,2,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="{Binding ActiveListIcon}" FontSize="20" Margin="0,0,10,0"
+                                           Foreground="{DynamicResource SomniaOutlookAccentBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ActiveListTitle}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+                            <!-- Tablo / Liste Görünüm Geçişi (Outlook alt çizgili). // Table / List Switcher. -->
+                            <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                                <ui:Button Padding="10,6" Margin="0,0,4,0" FontSize="12.5" Content="Tablo"
+                                           Command="{Binding SelectViewModeCommand}" CommandParameter="{x:Static vm:TaskViewLayoutMode.Table}">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                            <Setter Property="Appearance" Value="Transparent" />
+                                            <Setter Property="BorderThickness" Value="0,0,0,2" />
+                                            <Setter Property="BorderBrush" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsTableView}" Value="True">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                </ui:Button>
+
+                                <ui:Button Padding="10,6" FontSize="12.5" Content="Liste"
+                                           Command="{Binding SelectViewModeCommand}" CommandParameter="{x:Static vm:TaskViewLayoutMode.List}">
+                                    <ui:Button.Style>
+                                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                            <Setter Property="Appearance" Value="Transparent" />
+                                            <Setter Property="BorderThickness" Value="0,0,0,2" />
+                                            <Setter Property="BorderBrush" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsListView}" Value="True">
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:Button.Style>
+                                </ui:Button>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:TextBlock Appearance="Secondary" Text="Sırala:" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox Width="136"
+                                      ItemsSource="{Binding SortChoices}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Option"
+                                      SelectedValue="{Binding SortOption, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Tek Satır "+ Görev ekle" Çubuğu (Enter ile anında ekler). // Inline "+ Add Task" Bar. -->
+                    <Border CornerRadius="10" Padding="10,8" Margin="0,0,0,12"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ui:SymbolIcon Grid.Column="0" Symbol="Add24" FontSize="17" Margin="4,0,8,0"
+                                           Foreground="{DynamicResource SomniaOutlookAccentBrush}" VerticalAlignment="Center" />
+
+                            <ui:TextBox x:Name="QuickTaskTextBox" Grid.Column="1" PlaceholderText="Görev ekle" ClearButtonEnabled="False"
+                                        BorderThickness="0" Background="Transparent"
+                                        Text="{Binding QuickTaskTitle, UpdateSourceTrigger=PropertyChanged}"
+                                        KeyDown="QuickTaskTextBox_KeyDown" />
+
+                            <DatePicker Grid.Column="2" Width="122" Margin="6,0" VerticalAlignment="Center"
+                                        ToolTip="Son tarih (isteğe bağlı)"
+                                        SelectedDate="{Binding QuickTaskDueDate, Mode=TwoWay}" />
+
+                            <ui:Button Grid.Column="3" Appearance="Transparent" BorderThickness="0" Padding="7" Margin="2,0,6,0"
+                                       ToolTip="Önemli olarak işaretle"
+                                       Command="{Binding ToggleQuickImportantCommand}">
+                                <ui:SymbolIcon Symbol="Star24" FontSize="16" Foreground="{DynamicResource SomniaOutlookAccentBrush}">
+                                    <ui:SymbolIcon.Style>
+                                        <Style TargetType="ui:SymbolIcon">
+                                            <Setter Property="Opacity" Value="0.45" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding QuickTaskImportant}" Value="True">
+                                                    <Setter Property="Filled" Value="True" />
+                                                    <Setter Property="Opacity" Value="1.0" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ui:SymbolIcon.Style>
+                                </ui:SymbolIcon>
+                            </ui:Button>
+
+                            <ui:Button Grid.Column="4" Appearance="Primary" Padding="12,6" Content="Ekle"
+                                       Command="{Binding QuickAddTaskCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Görev Tablosu / Listesi Kutusu. // Task Table / List Container. -->
+                    <Border CornerRadius="10" ClipToBounds="True"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <StackPanel>
+                            <!-- Tablo Sütun Başlıkları (Tablo modunda görünür: Adı | Son Tarih | Önem derecesi). -->
+                            <!-- Table Column Headers (visible in Table view: Title | Due Date | Importance). -->
+                            <Border Padding="10,8"
+                                    Background="{DynamicResource SomniaOutlookTableHeaderBrush}"
+                                    BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Visibility="{Binding IsTableView, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="82" />
+                                        <ColumnDefinition Width="34" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:TextBlock Grid.Column="1" Appearance="Secondary" Text="Adı" FontSize="12" FontWeight="SemiBold" Margin="4,0,0,0" />
+                                    <ui:TextBlock Grid.Column="2" Appearance="Secondary" Text="Son Tarih" FontSize="12" FontWeight="SemiBold" Margin="6,0" />
+                                    <ui:TextBlock Grid.Column="3" Appearance="Secondary" Text="Önem" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Bekleyen / Aktif Görevler. // Active Uncompleted Tasks. -->
+                            <ItemsControl ItemsSource="{Binding PendingTaskItems}"
+                                          ItemTemplate="{StaticResource OutlookTaskRowTemplate}" />
+
+                            <!-- Açılır "Tamamlandı N" Bölümü (Outlook To Do imza deneyimi!). -->
+                            <!-- Collapsible "Tamamlandı N" Section (Signature Outlook To Do experience!). -->
+                            <StackPanel Visibility="{Binding HasCompletedInActiveList, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Border Background="{DynamicResource SomniaOutlookTableHeaderBrush}"
+                                        BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}"
+                                        BorderThickness="0,0,0,1">
+                                    <ui:Button Appearance="Transparent" BorderThickness="0" Padding="12,9"
+                                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                               Command="{Binding ToggleCompletedSectionCommand}">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ui:SymbolIcon FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <ui:SymbolIcon.Style>
+                                                    <Style TargetType="ui:SymbolIcon">
+                                                        <Setter Property="Symbol" Value="ChevronRight24" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCompletedSectionExpanded}" Value="True">
+                                                                <Setter Property="Symbol" Value="ChevronDown24" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:SymbolIcon.Style>
+                                            </ui:SymbolIcon>
+                                            <TextBlock Text="Tamamlandı" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <ui:TextBlock Appearance="Secondary" Text="{Binding ActiveCompletedCount}" FontSize="12.5" FontWeight="Medium"
+                                                          Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </ui:Button>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding CompletedTaskItems}"
+                                              ItemTemplate="{StaticResource OutlookTaskRowTemplate}"
+                                              Visibility="{Binding IsCompletedSectionExpanded, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+
+                            <!-- Boş Liste Mesajı. // Empty List Message. -->
+                            <ui:TextBlock Appearance="Secondary" HorizontalAlignment="Center" Margin="0,32,0,32"
+                                          Text="Bu listede henüz görev yok. Yukarıdaki '+ Görev ekle' alanından hemen ekleyebilirsin."
+                                          Visibility="{Binding IsActiveListEmpty, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Sağ Görev Detay / Düzenleme Paneli (Bir göreve tıklanınca açılır). -->
+                <!-- Right Slide-Over Task Detail Panel (Opens on clicking a task title). -->
+                <ui:Card Grid.Column="3" Width="270" Margin="12,0,0,0" Padding="14" VerticalAlignment="Top"
+                         Visibility="{Binding IsDetailPaneOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Görev Detayı" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ui:Button Grid.Column="1" Appearance="Transparent" Padding="5" ToolTip="Kapat"
+                                       Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CloseTaskDetailsCommand}" />
+                        </Grid>
+
+                        <TextBlock Text="Başlık" FontSize="12" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding EditingTitle, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" Margin="0,0,0,10" />
+
+                        <TextBlock Text="Notlar" FontSize="12" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding EditingNotes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                                    MinHeight="72" TextWrapping="Wrap" ClearButtonEnabled="False" Margin="0,0,0,10" />
+
+                        <TextBlock Text="Liste / Kategori" FontSize="12" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding EditingCategory, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" Margin="0,0,0,10" />
+
+                        <TextBlock Text="Son Tarih" FontSize="12" Margin="0,0,0,4" />
+                        <DatePicker SelectedDate="{Binding EditingDueDate, Mode=TwoWay}" Margin="0,0,0,10" />
+
+                        <CheckBox Content="Önemli olarak işaretle" IsChecked="{Binding EditingImportant, Mode=TwoWay}" Margin="0,0,0,14" />
+
+                        <ui:Button Appearance="Primary" Icon="{ui:SymbolIcon Save24}" Content="Değişiklikleri Kaydet"
+                                   HorizontalAlignment="Stretch" Command="{Binding SaveTaskDetailsCommand}" />
+                    </StackPanel>
+                </ui:Card>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </Page>

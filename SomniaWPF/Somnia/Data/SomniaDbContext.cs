@@ -25,6 +25,8 @@ public sealed class SomniaDbContext(DbContextOptions<SomniaDbContext> options) :
 
     public DbSet<SomniaTaskEntity> Tasks => Set<SomniaTaskEntity>();
 
+    public DbSet<TaskListEntity> TaskLists => Set<TaskListEntity>();
+
     public DbSet<CalendarEventEntity> CalendarEvents => Set<CalendarEventEntity>();
 
     public DbSet<SomniaPreferenceEntity> SomniaPreferences => Set<SomniaPreferenceEntity>();
@@ -132,6 +134,13 @@ public sealed class SomniaDbContext(DbContextOptions<SomniaDbContext> options) :
             entity.Property(task => task.IsDeleted).HasDefaultValue(false);
             entity.HasIndex(task => task.DueAt);
             entity.HasIndex(task => task.GoogleTaskId);
+        });
+
+        modelBuilder.Entity<TaskListEntity>(entity =>
+        {
+            entity.HasKey(list => list.Id);
+            entity.Property(list => list.Name).IsRequired().HasMaxLength(120);
+            entity.HasIndex(list => list.Name).IsUnique();
         });
 
         modelBuilder.Entity<CalendarEventEntity>(entity =>

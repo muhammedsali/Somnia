@@ -547,6 +547,28 @@ namespace SomniaWPF.Somnia.Data.Migrations
                     b.ToTable("Tasks");
                 });
 
+            modelBuilder.Entity("SomniaWPF.Somnia.Data.Entities.TaskListEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("TaskLists");
+                });
+
             modelBuilder.Entity("SomniaWPF.Somnia.Data.Entities.WaterDayGoalEntity", b =>
                 {
                     b.Property<DateOnly>("LocalDate")

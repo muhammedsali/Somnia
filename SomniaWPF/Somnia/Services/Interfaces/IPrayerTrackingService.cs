@@ -22,6 +22,11 @@ public interface IPrayerTrackingService
         DateOnly date,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<PrayerDayLogSnapshot>> GetLogsInRangeAsync(
+        DateOnly from,
+        DateOnly through,
+        CancellationToken cancellationToken = default);
+
     Task<PrayerCompletionStatus> TogglePrayerAsync(
         DateOnly date,
         DailyPrayerSlot slot,

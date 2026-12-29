@@ -44,10 +44,12 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
     private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
     private readonly IPrayerTimesService prayerTimesService;
     private readonly IPrayerTrackingService? prayerTrackingService;
+    private readonly ICalendarGridCalculator gridCalculator;
     private readonly Func<DateTime> clock;
     private readonly DispatcherTimer? countdownTimer;
     private PrayerTimesSnapshot? lastSnapshot;
     private PrayerTrackingOverview? lastTrackingOverview;
+    private IReadOnlyList<PrayerDayLogSnapshot> loadedMonthLogs = [];
     private bool suppressSave;
     private bool disposed;
 
@@ -55,12 +57,19 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
         IPrayerTimesService prayerTimesService,
         bool enableTimer = true,
         IPrayerTrackingService? prayerTrackingService = null,
-        Func<DateTime>? clock = null)
+        Func<DateTime>? clock = null,
+        ICalendarGridCalculator? gridCalculator = null)
     {
         this.prayerTimesService = prayerTimesService ?? throw new ArgumentNullException(nameof(prayerTimesService));
         this.prayerTrackingService = prayerTrackingService;
+        this.gridCalculator = gridCalculator ?? new Services.CalendarGridCalculator();
         this.clock = clock ?? (() => DateTime.Now);
-        selectedDate = DateOnly.FromDateTime(this.clock());
+        DateOnly initialToday = DateOnly.FromDateTime(this.clock());
+        selectedDate = initialToday;
+        calendarDisplayYear = initialToday.Year;
+        calendarDisplayMonth = initialToday.Month;
+        miniCalendarYear = initialToday.Year;
+        miniCalendarMonth = initialToday.Month;
 
         Cities = prayerTimesService.GetCities();
         NotifyLeadOptions =
@@ -99,6 +108,8 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
 
     public bool IsTrackingTab => ActiveTab == PrayerPageTab.Tracking;
 
+    public bool IsMonthlyCalendarTab => ActiveTab == PrayerPageTab.MonthlyCalendar;
+
     public bool IsAnalyticsTab => ActiveTab == PrayerPageTab.Analytics;
 
     public bool IsQazaTab => ActiveTab == PrayerPageTab.Qaza;
@@ -108,6 +119,7 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
     partial void OnActiveTabChanged(PrayerPageTab value)
     {
         OnPropertyChanged(nameof(IsTrackingTab));
+        OnPropertyChanged(nameof(IsMonthlyCalendarTab));
         OnPropertyChanged(nameof(IsAnalyticsTab));
         OnPropertyChanged(nameof(IsQazaTab));
         OnPropertyChanged(nameof(IsScheduleTab));
@@ -195,6 +207,55 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private IReadOnlyList<PrayerSlotTrackingCard> trackingSlots = [];
+
+    // Outlook To Do tarzı bölünmüş vakit listesi: Kılınacaklar (üstte) ve açılır "Kılındı N" (altta).
+    // Outlook To Do style split prayer lists: pending slots on top and collapsible "Completed N" below.
+    [ObservableProperty]
+    private IReadOnlyList<PrayerSlotTrackingCard> pendingTrackingSlots = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<PrayerSlotTrackingCard> completedTrackingSlots = [];
+
+    [ObservableProperty]
+    private bool hasPendingPrayers = true;
+
+    [ObservableProperty]
+    private bool hasCompletedPrayers;
+
+    [ObservableProperty]
+    private bool isCompletedPrayersExpanded = true;
+
+    // Outlook tarzı Sol Mini Takvim + 12 Aylık Yıl Seçici ve Aylık Namaz Izgarası.
+    // Outlook-style Left Mini Calendar + 12-Month Year Picker and Monthly Prayer Grid.
+    [ObservableProperty]
+    private int calendarDisplayYear;
+
+    [ObservableProperty]
+    private int calendarDisplayMonth;
+
+    [ObservableProperty]
+    private string monthDisplayTitle = string.Empty;
+
+    [ObservableProperty]
+    private int miniCalendarYear;
+
+    [ObservableProperty]
+    private int miniCalendarMonth;
+
+    [ObservableProperty]
+    private bool isMiniMonthPickerOpen;
+
+    [ObservableProperty]
+    private string miniCalendarHeaderText = string.Empty;
+
+    [ObservableProperty]
+    private IReadOnlyList<MiniCalendarDayCell> miniCalendarDays = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<MiniCalendarMonthOption> miniCalendarMonths = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<PrayerMonthGridDayCell> prayerMonthCells = [];
 
     [ObservableProperty]
     private IReadOnlyList<PrayerExtraRecord> extraPrayers = [];
@@ -345,6 +406,19 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
             SelectedDate,
             today,
             cancellationToken);
+
+        // Aylık ızgara ve sol mini takvimdeki tüm günleri kapsayacak şekilde kayıtları çek.
+        // Fetch logs spanning both the monthly grid and the left mini calendar range.
+        CalendarMonthGridBounds mainBounds = gridCalculator.GetMonthGridBounds(CalendarDisplayYear, CalendarDisplayMonth);
+        CalendarMonthGridBounds miniBounds = gridCalculator.GetMonthGridBounds(MiniCalendarYear, MiniCalendarMonth);
+        DateOnly fetchFrom = mainBounds.GridStart < miniBounds.GridStart ? mainBounds.GridStart : miniBounds.GridStart;
+        DateOnly fetchThrough = mainBounds.GridEnd > miniBounds.GridEnd ? mainBounds.GridEnd : miniBounds.GridEnd;
+
+        loadedMonthLogs = await prayerTrackingService.GetLogsInRangeAsync(
+            fetchFrom,
+            fetchThrough,
+            cancellationToken);
+
         ApplyTrackingOverview(overview);
     }
 
@@ -352,11 +426,98 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SelectTab(PrayerPageTab tab) => ActiveTab = tab;
 
+    // Açılır "Kılındı (N)" bölümünü açıp kapatır. // Expands or collapses the Completed prayers group.
+    [RelayCommand]
+    private void ToggleCompletedPrayers() => IsCompletedPrayersExpanded = !IsCompletedPrayersExpanded;
+
+    // Sol mini takvimde "Aralık 2026" <-> "2027 (Oca..Ara)" 12 ay seçici arasında geçiş yapar.
+    // Flips mini calendar between day view and 12-month year picker.
+    [RelayCommand]
+    private void ToggleMiniMonthPicker()
+    {
+        IsMiniMonthPickerOpen = !IsMiniMonthPickerOpen;
+        RebuildCalendarGrids(DateOnly.FromDateTime(clock()));
+    }
+
+    [RelayCommand]
+    private async Task MiniPreviousAsync()
+    {
+        if (IsMiniMonthPickerOpen)
+        {
+            MiniCalendarYear = Math.Max(2000, MiniCalendarYear - 1);
+            RebuildCalendarGrids(DateOnly.FromDateTime(clock()));
+            return;
+        }
+
+        DateOnly prev = new DateOnly(MiniCalendarYear, MiniCalendarMonth, 1).AddMonths(-1);
+        MiniCalendarYear = prev.Year;
+        MiniCalendarMonth = prev.Month;
+        await RefreshTrackingAsync();
+    }
+
+    [RelayCommand]
+    private async Task MiniNextAsync()
+    {
+        if (IsMiniMonthPickerOpen)
+        {
+            MiniCalendarYear = Math.Min(2100, MiniCalendarYear + 1);
+            RebuildCalendarGrids(DateOnly.FromDateTime(clock()));
+            return;
+        }
+
+        DateOnly next = new DateOnly(MiniCalendarYear, MiniCalendarMonth, 1).AddMonths(1);
+        MiniCalendarYear = next.Year;
+        MiniCalendarMonth = next.Month;
+        await RefreshTrackingAsync();
+    }
+
+    [RelayCommand]
+    private async Task SelectMiniMonthAsync(MiniCalendarMonthOption? option)
+    {
+        if (option is null)
+        {
+            return;
+        }
+
+        CalendarDisplayYear = option.Year;
+        CalendarDisplayMonth = option.Month;
+        MiniCalendarYear = option.Year;
+        MiniCalendarMonth = option.Month;
+        IsMiniMonthPickerOpen = false;
+        await RefreshTrackingAsync();
+    }
+
+    [RelayCommand]
+    private async Task PreviousMonthAsync()
+    {
+        DateOnly prev = new DateOnly(CalendarDisplayYear, CalendarDisplayMonth, 1).AddMonths(-1);
+        CalendarDisplayYear = prev.Year;
+        CalendarDisplayMonth = prev.Month;
+        MiniCalendarYear = prev.Year;
+        MiniCalendarMonth = prev.Month;
+        await RefreshTrackingAsync();
+    }
+
+    [RelayCommand]
+    private async Task NextMonthAsync()
+    {
+        DateOnly next = new DateOnly(CalendarDisplayYear, CalendarDisplayMonth, 1).AddMonths(1);
+        CalendarDisplayYear = next.Year;
+        CalendarDisplayMonth = next.Month;
+        MiniCalendarYear = next.Year;
+        MiniCalendarMonth = next.Month;
+        await RefreshTrackingAsync();
+    }
+
     // Bir önceki güne geçer. // Moves selected tracking date one day back.
     [RelayCommand]
     private async Task PreviousDayAsync()
     {
         SelectedDate = SelectedDate.AddDays(-1);
+        CalendarDisplayYear = SelectedDate.Year;
+        CalendarDisplayMonth = SelectedDate.Month;
+        MiniCalendarYear = SelectedDate.Year;
+        MiniCalendarMonth = SelectedDate.Month;
         await RefreshTrackingAsync();
     }
 
@@ -371,23 +532,44 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
         }
 
         SelectedDate = SelectedDate.AddDays(1);
+        CalendarDisplayYear = SelectedDate.Year;
+        CalendarDisplayMonth = SelectedDate.Month;
+        MiniCalendarYear = SelectedDate.Year;
+        MiniCalendarMonth = SelectedDate.Month;
         await RefreshTrackingAsync();
     }
 
-    // Hızla bugüne döner. // Jumps selected date back to today.
+    // Hızla bugüne döner. // Jumps selected date and calendars back to today.
     [RelayCommand]
     private async Task GoToTodayAsync()
     {
-        SelectedDate = DateOnly.FromDateTime(clock());
+        DateOnly today = DateOnly.FromDateTime(clock());
+        SelectedDate = today;
+        CalendarDisplayYear = today.Year;
+        CalendarDisplayMonth = today.Month;
+        MiniCalendarYear = today.Year;
+        MiniCalendarMonth = today.Month;
+        IsMiniMonthPickerOpen = false;
         await RefreshTrackingAsync();
     }
 
-    // Matris veya ısı haritasından belirli bir günü seçer. // Selects a specific calendar date from matrix or heatmap.
+    // Mini takvim, aylık ızgara veya ısı haritasından belirli bir günü seçer.
+    // Selects a specific date from mini calendar, monthly grid, or heatmap.
     [RelayCommand]
     private async Task SelectDateAsync(DateOnly date)
     {
         DateOnly today = DateOnly.FromDateTime(clock());
-        SelectedDate = date > today ? today : date;
+        if (date > today)
+        {
+            ShowFeedback("Gelecek günler için namaz işareti eklenemez; geçmiş veya bugünü seçebilirsin.");
+            return;
+        }
+
+        SelectedDate = date;
+        CalendarDisplayYear = date.Year;
+        CalendarDisplayMonth = date.Month;
+        MiniCalendarYear = date.Year;
+        MiniCalendarMonth = date.Month;
         ActiveTab = PrayerPageTab.Tracking;
         await RefreshTrackingAsync();
     }
@@ -857,6 +1039,15 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
             .Select(slotRecord => BuildTrackingCard(slotRecord, dayTimesSnapshot, isSelectedToday: selected == today, isFriday))
             .ToArray();
 
+        // Outlook To Do bölünmesi: henüz kılınmayanlar üstte, kılınanlar açılır "Kılındı" grubunda.
+        // Outlook To Do split: unprayed slots on top, completed slots inside collapsible "Kılındı" group.
+        PendingTrackingSlots = TrackingSlots.Where(s => !s.IsCompleted).ToArray();
+        CompletedTrackingSlots = TrackingSlots.Where(s => s.IsCompleted).ToArray();
+        HasPendingPrayers = PendingTrackingSlots.Count > 0;
+        HasCompletedPrayers = CompletedTrackingSlots.Count > 0;
+
+        RebuildCalendarGrids(today);
+
         ExtraPrayers = overview.SelectedDay.Extras;
         SelectedDayCompletedCount = overview.SelectedDay.CompletedCount;
         SelectedDayCompletionPercent = overview.SelectedDay.CompletionPercent;
@@ -974,6 +1165,95 @@ public partial class PrayerTimesViewModel : ObservableObject, IDisposable
         BulkQazaPreviewText = totalDays <= 0
             ? "Eklemek istediğiniz yıl, ay veya gün sayısını girin."
             : $"Toplam {totalDays} gün • Her vakte +{totalDays} (toplam +{totalDays * 6} kaza) eklenecek.";
+    }
+
+    // Sol mini takvim, 12 aylık yıl seçici ve tam Outlook aylık namaz ızgarasını günceller.
+    // Rebuilds left mini calendar, 12-month year picker, and full Outlook monthly prayer grid.
+    private void RebuildCalendarGrids(DateOnly today)
+    {
+        MonthDisplayTitle = gridCalculator.FormatMonthYearTitle(CalendarDisplayYear, CalendarDisplayMonth);
+        MiniCalendarHeaderText = IsMiniMonthPickerOpen
+            ? MiniCalendarYear.ToString(CultureInfo.InvariantCulture)
+            : gridCalculator.FormatMonthYearTitle(MiniCalendarYear, MiniCalendarMonth);
+
+        Dictionary<DateOnly, Dictionary<DailyPrayerSlot, PrayerCompletionStatus>> statusByDate = [];
+        foreach (PrayerDayLogSnapshot log in loadedMonthLogs)
+        {
+            if (!PrayerTrackingMetadata.IsCompletedStatus(log.Status))
+            {
+                continue;
+            }
+
+            if (!statusByDate.TryGetValue(log.Date, out var map))
+            {
+                map = [];
+                statusByDate[log.Date] = map;
+            }
+
+            map[log.Slot] = log.Status;
+        }
+
+        HashSet<DateOnly> perfectDays = statusByDate
+            .Where(kvp => kvp.Value.Count >= 5)
+            .Select(kvp => kvp.Key)
+            .ToHashSet();
+
+        MiniCalendarDays = gridCalculator.BuildMiniCalendarDays(
+            MiniCalendarYear,
+            MiniCalendarMonth,
+            today,
+            SelectedDate,
+            perfectDays);
+
+        MiniCalendarMonths = gridCalculator.BuildMonthPickerOptions(
+            MiniCalendarYear,
+            CalendarDisplayYear,
+            CalendarDisplayMonth,
+            today);
+
+        CalendarMonthGridBounds bounds = gridCalculator.GetMonthGridBounds(CalendarDisplayYear, CalendarDisplayMonth);
+        int cellCount = bounds.TotalWeeks * 7;
+        PrayerMonthGridDayCell[] cells = new PrayerMonthGridDayCell[cellCount];
+
+        for (int i = 0; i < cellCount; i++)
+        {
+            DateOnly day = bounds.GridStart.AddDays(i);
+            bool isFuture = day > today;
+            statusByDate.TryGetValue(day, out var dayMap);
+
+            PrayerMonthCellDot[] dots = PrayerTrackingMetadata.AllDailySlots
+                .Select(slot =>
+                {
+                    PrayerCompletionStatus st = dayMap is not null && dayMap.TryGetValue(slot, out PrayerCompletionStatus found)
+                        ? found
+                        : PrayerCompletionStatus.NotPrayed;
+                    string initial = slot switch
+                    {
+                        DailyPrayerSlot.Sabah => "S",
+                        DailyPrayerSlot.Ogle => "Ö",
+                        DailyPrayerSlot.Ikindi => "İ",
+                        DailyPrayerSlot.Aksam => "A",
+                        DailyPrayerSlot.Yatsi => "Y",
+                        _ => "?"
+                    };
+                    string tip = $"{PrayerTrackingMetadata.GetDisplayName(slot)}: {PrayerTrackingMetadata.GetStatusLabel(st)}";
+                    return new PrayerMonthCellDot(slot, initial, st, tip);
+                })
+                .ToArray();
+
+            int completed = dayMap?.Count ?? 0;
+            cells[i] = new PrayerMonthGridDayCell(
+                day,
+                gridCalculator.FormatGridCellDateLabel(day, CalendarDisplayMonth),
+                IsCurrentMonth: day.Year == CalendarDisplayYear && day.Month == CalendarDisplayMonth,
+                IsToday: day == today,
+                IsSelected: day == SelectedDate,
+                IsFuture: isFuture,
+                CompletedCount: completed,
+                Dots: dots);
+        }
+
+        PrayerMonthCells = cells;
     }
 
     private static int ParseNonNegativeInt(string? text) =>

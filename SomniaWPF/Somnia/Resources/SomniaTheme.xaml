@@ -52,6 +52,17 @@
     <SolidColorBrush x:Key="SomniaPrayerHeatmapLevel3Brush" Color="#D910B981" />
     <SolidColorBrush x:Key="SomniaPrayerHeatmapExcusedBrush" Color="#66A78BFA" />
 
+    <!-- Outlook tarzı Takvim ve To Do vurgu, seçim ve ızgara yüzey tokenları. -->
+    <!-- Outlook-style Calendar and To Do accent, selection, and subtle grid surface tokens. -->
+    <SolidColorBrush x:Key="SomniaOutlookAccentBrush" Color="#3B82F6" />
+    <SolidColorBrush x:Key="SomniaOutlookAccentTintBrush" Color="#243B82F6" />
+    <SolidColorBrush x:Key="SomniaOutlookSelectedRowBrush" Color="#1C3B82F6" />
+    <SolidColorBrush x:Key="SomniaOutlookGridLineBrush" Color="#2694A3B8" />
+    <SolidColorBrush x:Key="SomniaOutlookOutOfMonthBrush" Color="#0C94A3B8" />
+    <SolidColorBrush x:Key="SomniaOutlookSidebarSurfaceBrush" Color="#140F172A" />
+    <SolidColorBrush x:Key="SomniaOutlookTableHeaderBrush" Color="#1294A3B8" />
+    <SolidColorBrush x:Key="SomniaOutlookCheckCircleBorderBrush" Color="#9960A5FA" />
+
     <SolidColorBrush x:Key="SomniaAccentGoogleBrush" Color="#60A5FA" />
     <SolidColorBrush x:Key="SomniaAccentGoogleTintBrush" Color="#2460A5FA" />
 

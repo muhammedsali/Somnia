@@ -108,6 +108,114 @@ public sealed class TasksService(IDbContextFactory<SomniaDbContext> dbContextFac
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    // Görevin önem derecesi (yıldız / Önemli) durumunu günceller.
+    // Updates the task's importance (starred / Önemli) flag in SQLite.
+    public async Task SetImportantByIdAsync(
+        int taskId,
+        bool isImportant,
+        CancellationToken cancellationToken = default)
+    {
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        SomniaTaskEntity task = await context.Tasks.SingleOrDefaultAsync(
+                candidate => candidate.Id == taskId && !candidate.IsDeleted,
+                cancellationToken)
+            ?? throw new KeyNotFoundException($"Task '{taskId}' was not found.");
+        task.IsTopPriority = isImportant;
+        task.UpdatedAt = DateTime.UtcNow;
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    // Kullanıcının oluşturduğu özel görev listelerini ve görevlerdeki kategorileri birleştirerek döndürür.
+    // Returns persisted custom task list names merged with distinct non-empty task categories.
+    public async Task<IReadOnlyList<string>> GetCustomListsAsync(CancellationToken cancellationToken = default)
+    {
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        List<string> storedLists = await context.TaskLists
+            .OrderBy(list => list.CreatedAt)
+            .ThenBy(list => list.Id)
+            .Select(list => list.Name)
+            .ToListAsync(cancellationToken);
+
+        List<string> taskCategories = await context.Tasks
+            .Where(task => !task.IsDeleted && task.Category != "")
+            .Select(task => task.Category)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        List<string> merged = [];
+        HashSet<string> seen = new(StringComparer.CurrentCultureIgnoreCase);
+        foreach (string name in storedLists.Concat(taskCategories))
+        {
+            string trimmed = name.Trim();
+            if (!string.IsNullOrWhiteSpace(trimmed) && seen.Add(trimmed))
+            {
+                merged.Add(trimmed);
+            }
+        }
+
+        return merged;
+    }
+
+    // Sol menüye yeni özel görev listesi ekler. // Creates a new custom task list in SQLite.
+    public async Task<string> CreateCustomListAsync(string name, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        string trimmed = name.Trim();
+
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        bool exists = (await context.TaskLists
+            .Select(list => list.Name)
+            .ToListAsync(cancellationToken))
+            .Any(existing => string.Equals(existing, trimmed, StringComparison.CurrentCultureIgnoreCase));
+
+        if (!exists)
+        {
+            context.TaskLists.Add(new TaskListEntity
+            {
+                Name = trimmed,
+                CreatedAt = DateTime.UtcNow
+            });
+            await context.SaveChangesAsync(cancellationToken);
+        }
+
+        return trimmed;
+    }
+
+    // Özel görev listesini siler; içindeki görevler kaybolmadan genel Görevler listesine aktarılır.
+    // Deletes a custom list while preserving its tasks inside the general Tasks list.
+    public async Task DeleteCustomListAsync(string name, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return;
+        }
+
+        string trimmed = name.Trim();
+        await using SomniaDbContext context = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        List<TaskListEntity> matchingLists = (await context.TaskLists.ToListAsync(cancellationToken))
+            .Where(list => string.Equals(list.Name, trimmed, StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+        if (matchingLists.Count > 0)
+        {
+            context.TaskLists.RemoveRange(matchingLists);
+        }
+
+        List<SomniaTaskEntity> matchingTasks = (await context.Tasks
+                .Where(task => !task.IsDeleted && task.Category != "")
+                .ToListAsync(cancellationToken))
+            .Where(task => string.Equals(task.Category, trimmed, StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+        DateTime now = DateTime.UtcNow;
+        foreach (SomniaTaskEntity task in matchingTasks)
+        {
+            task.Category = string.Empty;
+            task.UpdatedAt = now;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     // Görevi siler; Google Tasks ile eşleşmişse senkronizasyon için yumuşak silme uygular.
     // Deletes a task; soft-deletes if linked to Google Tasks so remote deletion propagates on sync.
     public async Task DeleteByIdAsync(int taskId, CancellationToken cancellationToken = default)

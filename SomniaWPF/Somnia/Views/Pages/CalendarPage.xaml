@@ -4,179 +4,470 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:contracts="clr-namespace:SomniaWPF.Somnia.Contracts"
+    xmlns:somniaControls="clr-namespace:SomniaWPF.Somnia.Views.Controls"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     Background="Transparent">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="1000" Margin="20,16,20,32">
-            <!-- Başlık ve Türkçe Hafta Gezinme Çubuğu. // Header and Turkish Week Navigation Bar. -->
-            <Grid Margin="0,0,0,18">
+        <StackPanel MaxWidth="1000" Margin="16,12,16,28">
+            <!-- Outlook Üst Araç Çubuğu: Yeni etkinlik, Gün/Çalışma Haftası/Hafta/Ay ve Bugün navigasyonu. -->
+            <!-- Outlook Top Command Ribbon: New Event, Day/Work Week/Week/Month switcher, and Today navigation. -->
+            <Border CornerRadius="10" Padding="12,9" Margin="0,0,0,12"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Yeni etkinlik düğmesi. // New Event button. -->
+                    <ui:Button Grid.Column="0" Appearance="Primary" Padding="12,7"
+                               Icon="{ui:SymbolIcon Add24}" Content="Yeni etkinlik"
+                               Click="NewEvent_Click" />
+
+                    <!-- Görünüm modu seçici (Gün | Çalışma haftası | Hafta | Ay). -->
+                    <!-- Calendar view mode switcher (Day | Work Week | Week | Month). -->
+                    <WrapPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0">
+                        <ui:Button Padding="10,6" Margin="2,0" FontSize="12.5" Content="Gün"
+                                   Command="{Binding SelectDisplayModeCommand}" CommandParameter="{x:Static contracts:CalendarDisplayMode.Day}">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDayMode}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SomniaOutlookAccentTintBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
+
+                        <ui:Button Padding="10,6" Margin="2,0" FontSize="12.5" Content="Çalışma haftası"
+                                   Command="{Binding SelectDisplayModeCommand}" CommandParameter="{x:Static contracts:CalendarDisplayMode.WorkWeek}">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWorkWeekMode}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SomniaOutlookAccentTintBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
+
+                        <ui:Button Padding="10,6" Margin="2,0" FontSize="12.5" Content="Hafta"
+                                   Command="{Binding SelectDisplayModeCommand}" CommandParameter="{x:Static contracts:CalendarDisplayMode.Week}">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWeekMode}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SomniaOutlookAccentTintBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
+
+                        <ui:Button Padding="10,6" Margin="2,0" FontSize="12.5" Content="Ay"
+                                   Command="{Binding SelectDisplayModeCommand}" CommandParameter="{x:Static contracts:CalendarDisplayMode.Month}">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMonthMode}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource SomniaOutlookAccentTintBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
+                    </WrapPanel>
+
+                    <!-- Bugün ve dönem ileri/geri gezgini. // Today and period navigator. -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button Appearance="Secondary" Padding="10,6" Icon="{ui:SymbolIcon CalendarLtr24}" Content="Bugün"
+                                   Command="{Binding GoTodayCommand}" />
+                        <ui:Button Appearance="Transparent" Padding="6,6" Margin="6,0,0,0" ToolTip="Önceki dönem"
+                                   Icon="{ui:SymbolIcon ChevronLeft24}" Command="{Binding NavigatePreviousCommand}" />
+                        <ui:Button Appearance="Transparent" Padding="6,6" ToolTip="Sonraki dönem"
+                                   Icon="{ui:SymbolIcon ChevronRight24}" Command="{Binding NavigateNextCommand}" />
+                        <TextBlock Text="{Binding HeaderTitle}" FontSize="15.5" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Margin="8,0,4,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Outlook 2 Panelli Takvim Çalışma Alanı (Sol Mini Takvim + Ana Izgara + Kayar Düzenleyici). -->
+            <!-- Outlook 2-Pane Calendar Workspace (Left Mini Calendar + Main Grid + Slide-Over Event Editor). -->
+            <Grid>
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Margin="0,0,14,0">
-                    <TextBlock Text="{DynamicResource SomniaCalendarTitle}" FontSize="26" FontWeight="SemiBold" />
-                    <ui:TextBlock Appearance="Secondary" Margin="0,4,0,0" TextWrapping="Wrap"
-                                  Text="Haftalık etkinliklerinizi ve tekrarlayan rutinlerinizi planlayın; Google Calendar ile eşitleyin." />
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ChevronLeft24}" Content="{DynamicResource SomniaCalendarPrevious}" Click="PreviousWeek_Click" />
-                    <TextBlock Text="{Binding WeekRangeDisplay}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0" />
-                    <ui:Button Appearance="Secondary" Content="Bugün" Margin="0,0,8,0" Click="Today_Click" />
-                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ChevronRight24}" Content="{DynamicResource SomniaCalendarNext}" Click="NextWeek_Click" />
-                </StackPanel>
-            </Grid>
 
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="370" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Sol Etkinlik Listesi. // Left Events List. -->
+                <!-- Sol Kenar Çubuğu: Mini Takvim (Ay/Yıl Seçicili), Takvim Filtreleri ve Seçili Gün Ajandası. -->
+                <!-- Left Sidebar: Mini Calendar (with Year/Month Picker), Calendar Filters, and Selected Day Agenda. -->
                 <StackPanel Grid.Column="0">
-                    <ItemsControl ItemsSource="{Binding Occurrences}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <ui:CardAction Margin="0,0,0,10" Padding="14" IsChevronVisible="True" Tag="{Binding}" Click="EditEvent_Click">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                    <somniaControls:OutlookMiniCalendar Margin="0,0,0,12" />
 
-                                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" Margin="0,0,12,0"
-                                                Background="{DynamicResource SomniaAccentCalendarTintBrush}">
-                                            <ui:SymbolIcon Symbol="CalendarLtr24" FontSize="20" Foreground="{DynamicResource SomniaAccentCalendarBrush}"
-                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
+                    <!-- Takvim Türü Filtreleri. // Calendar Event-Type Filters. -->
+                    <Border CornerRadius="10" Padding="12" Margin="0,0,0,12"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Takvimler" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8" />
+                            <CheckBox Content="Toplantı" IsChecked="{Binding ShowMeetings, Mode=TwoWay}" Margin="0,0,0,6" />
+                            <CheckBox Content="Odak Bloğu" IsChecked="{Binding ShowFocusBlocks, Mode=TwoWay}" Margin="0,0,0,6" />
+                            <CheckBox Content="Rutin" IsChecked="{Binding ShowRoutines, Mode=TwoWay}" />
+                        </StackPanel>
+                    </Border>
 
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <StackPanel Orientation="Horizontal">
-                                                <ui:TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
-                                                <Border CornerRadius="6" Padding="7,2" Margin="8,0,0,0"
-                                                        Background="{DynamicResource SomniaAccentCalendarTintBrush}">
-                                                    <TextBlock Text="{Binding EventType, Converter={StaticResource SomniaEventTypeConverter}}"
-                                                               FontSize="11" Foreground="{DynamicResource SomniaAccentCalendarBrush}" />
-                                                </Border>
+                    <!-- Seçili Gün Ajandası. // Selected Day Quick Agenda. -->
+                    <Border CornerRadius="10" Padding="12"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding SelectedDayHeading}" FontSize="12.5" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <ui:Button Grid.Column="1" Appearance="Transparent" Padding="4" ToolTip="Bu güne etkinlik ekle"
+                                           Icon="{ui:SymbolIcon Add24}" Click="NewEventForSelectedDay_Click" />
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding SelectedDayEvents}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ui:Button Margin="0,0,0,6" Padding="8,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                   Appearance="Secondary" Tag="{Binding}" Click="EditEvent_Click">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <ui:TextBlock Appearance="Secondary" FontSize="11">
+                                                    <Run Text="{Binding StartAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time, Mode=OneWay}" />
+                                                    <Run Text=" – " />
+                                                    <Run Text="{Binding EndAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time, Mode=OneWay}" />
+                                                </ui:TextBlock>
                                             </StackPanel>
-                                            <ui:TextBlock Appearance="Secondary" FontSize="12" Margin="0,3,0,0" Text="{Binding Location}" />
-                                            <ui:TextBlock Appearance="Secondary" FontSize="11" Margin="0,2,0,0"
-                                                          Text="{Binding Frequency, Converter={StaticResource SomniaRecurrenceConverter}}">
-                                                <ui:TextBlock.Style>
-                                                    <Style TargetType="ui:TextBlock">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Frequency}" Value="{x:Static contracts:RecurrenceFrequency.None}">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </ui:TextBlock.Style>
-                                            </ui:TextBlock>
-                                        </StackPanel>
+                                        </ui:Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
 
-                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,0,0,0">
-                                            <TextBlock FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Right"
-                                                       Text="{Binding StartAt, Converter={StaticResource SomniaDateConverter}}" />
-                                            <ui:TextBlock Appearance="Secondary" FontSize="12" HorizontalAlignment="Right">
-                                                <Run Text="{Binding StartAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time, Mode=OneWay}" />
-                                                <Run Text=" – " />
-                                                <Run Text="{Binding EndAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time, Mode=OneWay}" />
-                                            </ui:TextBlock>
-                                        </StackPanel>
-                                    </Grid>
-                                </ui:CardAction>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <ui:TextBlock Appearance="Secondary" Text="{DynamicResource SomniaCalendarEmpty}" HorizontalAlignment="Center" Margin="0,28,0,0">
-                        <ui:TextBlock.Style>
-                            <Style TargetType="ui:TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Occurrences.Count}" Value="0">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ui:TextBlock.Style>
-                    </ui:TextBlock>
+                            <ui:TextBlock Appearance="Secondary" Text="Seçili günde etkinlik yok." FontSize="11.5" Margin="0,2,0,0">
+                                <ui:TextBlock.Style>
+                                    <Style TargetType="ui:TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedDayEvents.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:TextBlock.Style>
+                            </ui:TextBlock>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
-                <!-- Sağ Etkinlik Düzenleyici Kartı. // Right Event Editor Card. -->
-                <ui:Card Grid.Column="2" Padding="18" VerticalAlignment="Top">
+                <!-- Ana Takvim Alanı: Aylık Izgara (Varsayılan) veya Gün/Hafta Sütunları. -->
+                <!-- Main Calendar Canvas: Monthly Grid (Default) or Day/WorkWeek/Week Columns. -->
+                <Grid Grid.Column="2">
+                    <!-- AYLIK GÖRÜNÜM (Outlook Ay Izgarası: Pazartesi..Pazar). // MONTH VIEW (Outlook Monthly Grid). -->
+                    <Border CornerRadius="10" ClipToBounds="True"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}"
+                            BorderThickness="1"
+                            Visibility="{Binding IsMonthMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <StackPanel>
+                            <!-- 7 Gün Başlık Satırı. // 7 Weekday Header Row. -->
+                            <Border Background="{DynamicResource SomniaOutlookTableHeaderBrush}"
+                                    BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}"
+                                    BorderThickness="0,0,0,1" Padding="0,8">
+                                <UniformGrid Columns="7">
+                                    <ui:TextBlock Appearance="Secondary" Text="Pazartesi" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                    <ui:TextBlock Appearance="Secondary" Text="Salı" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                    <ui:TextBlock Appearance="Secondary" Text="Çarşamba" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                    <ui:TextBlock Appearance="Secondary" Text="Perşembe" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                    <ui:TextBlock Appearance="Secondary" Text="Cuma" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                    <ui:TextBlock Appearance="Secondary" Text="Cumartesi" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                    <ui:TextBlock Appearance="Secondary" Text="Pazar" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                </UniformGrid>
+                            </Border>
+
+                            <!-- 5 veya 6 Haftalık Gün Hücreleri. // 5 or 6 Week Day Cells. -->
+                            <ItemsControl ItemsSource="{Binding MonthCells}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border MinHeight="96" Padding="6,6,6,6" Cursor="Hand"
+                                                Tag="{Binding Date}"
+                                                MouseLeftButtonUp="MonthCell_MouseLeftButtonUp">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource SomniaOutlookGridLineBrush}" />
+                                                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaOutlookOutOfMonthBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaOutlookSelectedRowBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                            <Setter Property="BorderThickness" Value="1" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                            <Setter Property="BorderThickness" Value="1.5" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <StackPanel>
+                                                <!-- Hücre Sol Üst Tarih Rozeti (Bugün için mavi daire). // Top-Left Date Badge (Blue Circle on Today). -->
+                                                <Border HorizontalAlignment="Left" MinWidth="24" Height="24" CornerRadius="12" Padding="5,0" Margin="0,0,0,5">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="Transparent" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding DateLabel}" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="FontWeight" Value="Medium" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                                                                        <Setter Property="Opacity" Value="0.48" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                        <Setter Property="FontWeight" Value="Bold" />
+                                                                        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+
+                                                <!-- Hücre İçi Etkinlik Çipleri. // Inline Event Chips inside Day Cell. -->
+                                                <ItemsControl ItemsSource="{Binding VisibleEvents}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <ui:Button Margin="0,0,0,3" Padding="5,3" CornerRadius="5" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                       BorderThickness="0"
+                                                                       Background="{DynamicResource SomniaOutlookAccentTintBrush}"
+                                                                       Tag="{Binding}" Click="EditEvent_Click">
+                                                                <TextBlock FontSize="11" TextTrimming="CharacterEllipsis"
+                                                                           Foreground="{DynamicResource SomniaOutlookAccentBrush}">
+                                                                    <Run Text="{Binding StartAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time, Mode=OneWay}" FontWeight="SemiBold" />
+                                                                    <Run Text=" " />
+                                                                    <Run Text="{Binding Title, Mode=OneWay}" />
+                                                                </TextBlock>
+                                                            </ui:Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <ui:TextBlock Appearance="Secondary" Text="{Binding OverflowLabel}" FontSize="10.5" Margin="3,1,0,0"
+                                                              Visibility="{Binding HasOverflow, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- GÜN / ÇALIŞMA HAFTASI / HAFTA SÜTUN GÖRÜNÜMÜ. // DAY / WORK WEEK / WEEK COLUMN VIEW. -->
+                    <Border CornerRadius="10" ClipToBounds="True"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}"
+                            BorderThickness="1"
+                            Visibility="{Binding IsColumnMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ItemsControl ItemsSource="{Binding DayColumns}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding DataContext.ColumnModeColumns, RelativeSource={RelativeSource AncestorType=Page}}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border MinHeight="480" Padding="8"
+                                            BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}"
+                                            BorderThickness="0,0,1,0">
+                                        <StackPanel>
+                                            <!-- Sütun Gün Başlığı. // Column Day Header. -->
+                                            <Border Padding="4,4,4,10" Margin="0,0,0,8"
+                                                    BorderBrush="{DynamicResource SomniaOutlookGridLineBrush}"
+                                                    BorderThickness="0,0,0,1">
+                                                <StackPanel HorizontalAlignment="Center">
+                                                    <ui:TextBlock Appearance="Secondary" Text="{Binding ShortDayName}" FontSize="11.5" HorizontalAlignment="Center" />
+                                                    <Border Width="30" Height="30" CornerRadius="15" Margin="0,4,0,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="Transparent" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                        <Setter Property="Background" Value="{DynamicResource SomniaOutlookAccentBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding DayNumberText}" FontSize="14" FontWeight="SemiBold"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Günün Etkinlikleri. // Day Events. -->
+                                            <ItemsControl ItemsSource="{Binding Events}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <ui:Button Margin="0,0,0,6" Padding="8,7" CornerRadius="8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                   Background="{DynamicResource SomniaOutlookAccentTintBrush}"
+                                                                   BorderBrush="{DynamicResource SomniaOutlookAccentBrush}"
+                                                                   Tag="{Binding}" Click="EditEvent_Click">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                                <ui:TextBlock Appearance="Secondary" FontSize="11" Margin="0,2,0,0">
+                                                                    <Run Text="{Binding StartAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time, Mode=OneWay}" />
+                                                                    <Run Text=" – " />
+                                                                    <Run Text="{Binding EndAt, Converter={StaticResource SomniaDateConverter}, ConverterParameter=time, Mode=OneWay}" />
+                                                                </ui:TextBlock>
+                                                                <ui:TextBlock Appearance="Secondary" Text="{Binding Location}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                                                            </StackPanel>
+                                                        </ui:Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <ui:Button Appearance="Transparent" Padding="6,5" HorizontalAlignment="Stretch"
+                                                       Icon="{ui:SymbolIcon Add24}" Content="Ekle" FontSize="11.5"
+                                                       Tag="{Binding Date}" Click="AddEventOnDate_Click" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </Grid>
+
+                <!-- Sağ Kayar Etkinlik Düzenleyici Paneli (Yalnızca etkinlik eklerken/düzenlerken açılır). -->
+                <!-- Right Slide-Over Event Editor Drawer (Visible only when creating or editing an event). -->
+                <ui:Card Grid.Column="3" Width="300" Margin="12,0,0,0" Padding="16" VerticalAlignment="Top"
+                         Visibility="{Binding IsEditorOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="620">
-                        <StackPanel Margin="0,0,12,0">
+                        <StackPanel Margin="0,0,6,0">
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{DynamicResource SomniaCalendarNewEvent}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <ui:Button Grid.Column="1" Appearance="Secondary" Icon="{ui:SymbolIcon Add24}" Content="Temizle" Click="NewEvent_Click" />
+                                <TextBlock Text="{DynamicResource SomniaCalendarNewEvent}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <ui:Button Grid.Column="1" Appearance="Transparent" Padding="6" ToolTip="Kapat"
+                                           Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CloseEditorCommand}" />
                             </Grid>
 
-                            <TextBlock Text="{DynamicResource SomniaNotesTitleField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaNotesTitleField}" FontSize="12" Margin="0,0,0,4" />
                             <ui:TextBox x:Name="TitleTextBox" ClearButtonEnabled="False" Margin="0,0,0,8" />
 
-                            <TextBlock Text="Açıklama (İsteğe bağlı)" Margin="0,0,0,4" />
+                            <TextBlock Text="Açıklama (İsteğe bağlı)" FontSize="12" Margin="0,0,0,4" />
                             <ui:TextBox x:Name="DescriptionTextBox" ClearButtonEnabled="False" Margin="0,0,0,8" />
 
-                            <TextBlock Text="{DynamicResource SomniaCalendarEventTypeField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaCalendarEventTypeField}" FontSize="12" Margin="0,0,0,4" />
                             <ComboBox x:Name="EventTypeComboBox" SelectedIndex="0" SelectedValuePath="Tag" Margin="0,0,0,8">
                                 <ComboBoxItem Content="{DynamicResource SomniaCalendarMeeting}" Tag="Meeting" />
                                 <ComboBoxItem Content="{DynamicResource SomniaCalendarFocusBlock}" Tag="FocusBlock" />
                                 <ComboBoxItem Content="{DynamicResource SomniaCalendarRoutine}" Tag="Routine" />
                             </ComboBox>
 
-                            <TextBlock Text="{DynamicResource SomniaCalendarLocationField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaCalendarLocationField}" FontSize="12" Margin="0,0,0,4" />
                             <ui:TextBox x:Name="LocationTextBox" ClearButtonEnabled="False" Margin="0,0,0,8" />
 
-                            <TextBlock Text="{DynamicResource SomniaCalendarStartDateField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaCalendarStartDateField}" FontSize="12" Margin="0,0,0,4" />
                             <DatePicker x:Name="StartDatePicker" Margin="0,0,0,8" />
 
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="8" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{DynamicResource SomniaCalendarStartTimeField}" Margin="0,0,0,4" />
-                                    <ui:TextBox x:Name="StartTimeTextBox" PlaceholderText="10:00" ClearButtonEnabled="False" />
+                                    <TextBlock Text="{DynamicResource SomniaCalendarStartTimeField}" FontSize="12" Margin="0,0,0,4" />
+                                    <ui:TextBox x:Name="StartTimeTextBox" Text="10:00" PlaceholderText="10:00" ClearButtonEnabled="False" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{DynamicResource SomniaCalendarDurationField}" Margin="0,0,0,4" />
-                                    <ui:TextBox x:Name="DurationTextBox" PlaceholderText="60" ClearButtonEnabled="False" />
+                                    <TextBlock Text="{DynamicResource SomniaCalendarDurationField}" FontSize="12" Margin="0,0,0,4" />
+                                    <ui:TextBox x:Name="DurationTextBox" Text="60" PlaceholderText="60" ClearButtonEnabled="False" />
                                 </StackPanel>
                             </Grid>
 
-                            <TextBlock Text="{DynamicResource SomniaCalendarFrequencyField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaCalendarFrequencyField}" FontSize="12" Margin="0,0,0,4" />
                             <ComboBox x:Name="FrequencyComboBox" SelectedIndex="0" SelectedValuePath="Tag" Margin="0,0,0,8">
                                 <ComboBoxItem Content="{DynamicResource SomniaCalendarFrequencyNone}" Tag="{x:Static contracts:RecurrenceFrequency.None}" />
                                 <ComboBoxItem Content="{DynamicResource SomniaCalendarFrequencyDaily}" Tag="{x:Static contracts:RecurrenceFrequency.Daily}" />
                                 <ComboBoxItem Content="{DynamicResource SomniaCalendarFrequencyWeekly}" Tag="{x:Static contracts:RecurrenceFrequency.Weekly}" />
                             </ComboBox>
 
-                            <TextBlock Text="{DynamicResource SomniaCalendarIntervalField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaCalendarIntervalField}" FontSize="12" Margin="0,0,0,4" />
                             <ui:TextBox x:Name="IntervalTextBox" Text="1" ClearButtonEnabled="False" Margin="0,0,0,8" />
 
-                            <TextBlock Text="{DynamicResource SomniaCalendarWeekdaysField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaCalendarWeekdaysField}" FontSize="12" Margin="0,0,0,4" />
                             <WrapPanel Margin="0,0,0,8">
-                                <CheckBox x:Name="MondayCheckBox" Content="Pzt" Margin="0,0,8,4" />
-                                <CheckBox x:Name="TuesdayCheckBox" Content="Sal" Margin="0,0,8,4" />
-                                <CheckBox x:Name="WednesdayCheckBox" Content="Çar" Margin="0,0,8,4" />
-                                <CheckBox x:Name="ThursdayCheckBox" Content="Per" Margin="0,0,8,4" />
-                                <CheckBox x:Name="FridayCheckBox" Content="Cum" Margin="0,0,8,4" />
-                                <CheckBox x:Name="SaturdayCheckBox" Content="Cmt" Margin="0,0,8,4" />
-                                <CheckBox x:Name="SundayCheckBox" Content="Paz" Margin="0,0,0,4" />
+                                <CheckBox x:Name="MondayCheckBox" Content="Pzt" Margin="0,0,6,4" />
+                                <CheckBox x:Name="TuesdayCheckBox" Content="Sal" Margin="0,0,6,4" />
+                                <CheckBox x:Name="WednesdayCheckBox" Content="Çar" Margin="0,0,6,4" />
+                                <CheckBox x:Name="ThursdayCheckBox" Content="Per" Margin="0,0,6,4" />
+                                <CheckBox x:Name="FridayCheckBox" Content="Cum" Margin="0,0,6,4" />
+                                <CheckBox x:Name="SaturdayCheckBox" Content="Cmt" Margin="0,0,6,4" />
+                                <CheckBox x:Name="SundayCheckBox" Content="Paz" Margin="0,0,6,4" />
                             </WrapPanel>
 
-                            <TextBlock Text="{DynamicResource SomniaCalendarEndDateField}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource SomniaCalendarEndDateField}" FontSize="12" Margin="0,0,0,4" />
                             <DatePicker x:Name="EndDatePicker" Margin="0,0,0,14" />
 
                             <StackPanel Orientation="Horizontal">

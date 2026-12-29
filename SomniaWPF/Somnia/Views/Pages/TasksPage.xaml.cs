@@ -1,14 +1,14 @@
-using System.Globalization;
-using System.Windows;
+// Copyright (c) 2024-2026 The Somnia Authors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 using System.Windows.Controls;
-using SomniaWPF.Somnia.Contracts;
-using SomniaWPF.Somnia.Data.Entities;
-using SomniaWPF.Somnia.Services;
+using System.Windows.Input;
 using SomniaWPF.Somnia.ViewModels;
 
 namespace SomniaWPF.Somnia.Views.Pages;
 
-// Görevler sayfası arka plan kodu. // Code-behind for Tasks page.
+// Outlook To Do tarzı Görevler sayfası arka plan kodu; yalnızca klavye Enter kısayollarını ViewModel'e iletir.
+// Code-behind for Outlook To Do Tasks page; routes Enter key shortcuts cleanly to ViewModel commands.
 public partial class TasksPage : Page
 {
     public TasksPage()
@@ -16,129 +16,23 @@ public partial class TasksPage : Page
         InitializeComponent();
     }
 
-    private TasksViewModel ViewModel => (TasksViewModel)DataContext;
+    private TasksViewModel? ViewModel => DataContext as TasksViewModel;
 
-    private async void Filter_Click(object sender, RoutedEventArgs e)
+    private void QuickTaskTextBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: TaskFilter filter })
+        if (e.Key == Key.Enter && ViewModel is not null)
         {
-            return;
-        }
-
-        try
-        {
-            ViewModel.Filter = filter;
-            await ViewModel.LoadAsync();
-        }
-        catch (Exception exception)
-        {
-            ShowOperationError(exception);
+            e.Handled = true;
+            _ = ViewModel.QuickAddTaskCommand.ExecuteAsync(null);
         }
     }
 
-    private async void CreateTask_Click(object sender, RoutedEventArgs e)
+    private void NewListTextBox_KeyDown(object sender, KeyEventArgs e)
     {
-        try
+        if (e.Key == Key.Enter && ViewModel is not null)
         {
-            DateTime? dueAt = null;
-            bool hasDate = DueDatePicker.SelectedDate is not null;
-            bool hasTime = !string.IsNullOrWhiteSpace(DueTimeTextBox.Text);
-
-            if (hasTime && !hasDate)
-            {
-                throw new FormatException("Saat girdiğinizde bir son tarih de seçin.");
-            }
-
-            if (hasDate)
-            {
-                TimeOnly dueTime = new(18, 0);
-                if (hasTime &&
-                    !TimeOnly.TryParse(
-                        DueTimeTextBox.Text,
-                        SomniaFormatters.TurkishCulture,
-                        DateTimeStyles.None,
-                        out dueTime))
-                {
-                    throw new FormatException("Geçerli bir saat girin (ör. 18:00).");
-                }
-
-                dueAt = DateTime.SpecifyKind(DueDatePicker.SelectedDate!.Value.Date + dueTime.ToTimeSpan(), DateTimeKind.Local);
-            }
-
-            int priority = 0;
-            if (!string.IsNullOrWhiteSpace(PriorityTextBox.Text) &&
-                !int.TryParse(PriorityTextBox.Text, NumberStyles.Integer, SomniaFormatters.TurkishCulture, out priority))
-            {
-                throw new FormatException("Geçerli bir öncelik sayısı girin.");
-            }
-
-            await ViewModel.CreateAsync(new TaskDraft
-            {
-                Title = TitleTextBox.Text,
-                Notes = NotesTextBox.Text,
-                Category = CategoryTextBox.Text,
-                Priority = priority,
-                IsTopPriority = TopPriorityCheckBox.IsChecked == true,
-                DueAt = dueAt
-            });
-            TitleTextBox.Clear();
-            NotesTextBox.Clear();
-            CategoryTextBox.Clear();
-            PriorityTextBox.Clear();
-            DueDatePicker.SelectedDate = null;
-            DueTimeTextBox.Clear();
-            TopPriorityCheckBox.IsChecked = false;
+            e.Handled = true;
+            _ = ViewModel.CreateCustomListCommand.ExecuteAsync(null);
         }
-        catch (Exception exception)
-        {
-            ShowOperationError(exception);
-        }
-    }
-
-    private async void ToggleCompleted_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: SomniaTaskEntity task })
-        {
-            return;
-        }
-
-        try
-        {
-            await ViewModel.SetCompletedAsync(task.Id, !task.IsCompleted);
-        }
-        catch (Exception exception)
-        {
-            ShowOperationError(exception);
-        }
-    }
-
-    private async void DeleteTask_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: SomniaTaskEntity task })
-        {
-            return;
-        }
-
-        try
-        {
-            await ViewModel.DeleteAsync(task.Id);
-        }
-        catch (Exception exception)
-        {
-            ShowOperationError(exception);
-        }
-    }
-
-    private void ShowOperationError(Exception exception)
-    {
-        string details = exception is ArgumentException or FormatException or InvalidOperationException
-            ? exception.Message
-            : exception.Message;
-        MessageBox.Show(
-            Window.GetWindow(this),
-            $"{FindResource("SomniaWorkspaceOperationFailed")}{Environment.NewLine}{details}",
-            FindResource("SomniaTasksTitle").ToString(),
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
     }
 }
