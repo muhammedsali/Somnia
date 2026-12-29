@@ -3,12 +3,17 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/muhammedsali/Somnia/releases/latest">
+    <img src="https://img.shields.io/github/v/release/muhammedsali/Somnia?style=for-the-badge&logo=github&color=38BDF8&label=Download" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/muhammedsali/Somnia/releases">
+    <img src="https://img.shields.io/github/downloads/muhammedsali/Somnia/total?style=for-the-badge&color=2DD4BF&label=Downloads" alt="Total Downloads" />
+  </a>
   <a href="https://github.com/muhammedsali/Somnia/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/muhammedsali/Somnia/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%20Build%20%26%20Tests" alt="CI Build & Tests" />
   </a>
   <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Windows 11" />
-  <img src="https://img.shields.io/badge/SQLite-Local--First-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite Local-First" />
   <img src="https://img.shields.io/badge/Tests-159%20Passing-10B981?style=for-the-badge&logo=xunit&logoColor=white" alt="159 Tests Passing" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="License GPL-3.0" />
@@ -98,21 +103,15 @@ Built with deep domain care for accuracy and calm habit building (no guilt-tripp
 
 ## 🚀 Installation
 
-### Option 1 — One-Click Windows Installer (Recommended)
-1. Clone or download this repository.
-2. Double-click **`Somnia-Kurulum.bat`**, or run in PowerShell:
+### Option 1 — Direct Download from GitHub Releases (Recommended — No .NET SDK Required)
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\Install-Somnia.ps1
-```
+> **⬇️ [Download Somnia Latest Release (Windows 10/11 x64)](https://github.com/muhammedsali/Somnia/releases/latest)**
 
-What the installer sets up automatically:
-- Publishes a self-contained single-file `win-x64` Release binary to `%LOCALAPPDATA%\Programs\Somnia`
-- Creates **Start Menu** and **Desktop** shortcuts with the Somnia aurora icon
-- Registers a standard uninstaller in **Windows Settings → Installed Apps** (`installer\Uninstall-Somnia.ps1`)
-- Configures silent background system-tray startup at Windows logon (`--background`)
+Choose whichever fits you best:
+- **`Somnia-v2.0.0-win-x64-Setup.zip`** *(Recommended)* — Extract and double-click **`Somnia-Kurulum.bat`** to install Somnia to `%LOCALAPPDATA%\Programs\Somnia` with **Start Menu & Desktop shortcuts**, a standard **Windows Apps & Features uninstaller**, and silent system-tray startup (`--background`).
+- **`Somnia-v2.0.0-win-x64.exe`** *(Portable)* — Single-file self-contained executable. Double-click to run immediately with zero installation.
 
-### Option 2 — Build & Run from Source
+### Option 2 — Install or Build from Source
 
 **Prerequisites:** Windows 10/11 (`x64`) and [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
@@ -121,13 +120,12 @@ What the installer sets up automatically:
 git clone https://github.com/muhammedsali/Somnia.git
 cd Somnia
 
-# Build the desktop application
+# One-click Release build & install
+powershell -ExecutionPolicy Bypass -File .\installer\Install-Somnia.ps1
+
+# Or build & run tests directly
 dotnet build .\SomniaWPF\Somnia.csproj
-
-# Run all 159 xUnit tests
 dotnet test .\Somnia.Tests\Somnia.Tests.csproj
-
-# Launch Somnia
 dotnet run --project .\SomniaWPF\Somnia.csproj
 ```
 

@@ -3,12 +3,17 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/muhammedsali/Somnia/releases/latest">
+    <img src="https://img.shields.io/github/v/release/muhammedsali/Somnia?style=for-the-badge&logo=github&color=38BDF8&label=%C4%B0ndir" alt="Son Sürüm" />
+  </a>
+  <a href="https://github.com/muhammedsali/Somnia/releases">
+    <img src="https://img.shields.io/github/downloads/muhammedsali/Somnia/total?style=for-the-badge&color=2DD4BF&label=%C4%B0ndirmeler" alt="Toplam İndirme" />
+  </a>
   <a href="https://github.com/muhammedsali/Somnia/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/muhammedsali/Somnia/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%20Derleme%20%26%20Test" alt="CI Derleme ve Test" />
   </a>
   <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/Windows-11-0078D4?style=for-the-badge&logo=windows11&logoColor=white" alt="Windows 11" />
-  <img src="https://img.shields.io/badge/SQLite-Local--First-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite Local-First" />
   <img src="https://img.shields.io/badge/Testler-159%20Ba%C5%9Far%C4%B1l%C4%B1-10B981?style=for-the-badge&logo=xunit&logoColor=white" alt="159 Başarılı Test" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/Lisans-GPL--3.0-blue?style=for-the-badge" alt="Lisans GPL-3.0" />
@@ -97,21 +102,15 @@ Uygulama içindeki **Modül Kataloğu** üzerinden istediğin modülü tek tıkl
 
 ## 🚀 Windows Kurulumu
 
-### Yöntem 1 — Tek Tıkla Windows Kurulumu (Önerilen)
-1. Depoyu klonlayın veya ZIP olarak indirin.
-2. Kök dizindeki **`Somnia-Kurulum.bat`** dosyasına çift tıklayın veya PowerShell'de çalıştırın:
+### Yöntem 1 — GitHub Releases'tan Hazır İndir (Önerilen — .NET SDK Gerektirmez)
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\Install-Somnia.ps1
-```
+> **⬇️ [Somnia Son Sürümü İndir (Windows 10/11 64-bit)](https://github.com/muhammedsali/Somnia/releases/latest)**
 
-Kurulum betiği otomatik olarak:
-- Kendi kendine yeten `win-x64` Release tek dosyasını `%LOCALAPPDATA%\Programs\Somnia` dizinine kurar,
-- **Başlat Menüsü** ve **Masaüstü** kısayollarını Somnia ikonuyla oluşturur,
-- Windows **Ayarlar → Yüklü Uygulamalar** listesine kaldırıcıyla (`installer\Uninstall-Somnia.ps1`) birlikte kaydeder,
-- Windows açılışında sistem tepsisinde sessizce başlamayı yapılandırır (`--background`).
+İhtiyacına göre iki hazır paketten birini seç:
+- **`Somnia-v2.0.0-win-x64-Setup.zip`** *(Önerilen)* — ZIP'i aç ve **`Somnia-Kurulum.bat`** dosyasına çift tıkla; `%LOCALAPPDATA%\Programs\Somnia` dizinine kurar, **Başlat Menüsü + Masaüstü kısayolu**, Windows **Yüklü Uygulamalar kaldırıcısı** ve sessiz sistem tepsisi otomatik başlangıcını (`--background`) otomatik ayarlar.
+- **`Somnia-v2.0.0-win-x64.exe`** *(Taşınabilir / Portable)* — Kurulum gerektirmeyen tek dosya çalışma sürümü; indir ve doğrudan çift tıklayarak çalıştır.
 
-### Yöntem 2 — Kaynak Koddan Derleme ve Çalıştırma
+### Yöntem 2 — Kaynak Koddan Kurulum veya Derleme
 
 **Gereksinimler:** Windows 10/11 (`x64`) ve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
@@ -120,13 +119,12 @@ Kurulum betiği otomatik olarak:
 git clone https://github.com/muhammedsali/Somnia.git
 cd Somnia
 
-# Uygulamayı derle
+# Tek tıkla Release derle ve kur
+powershell -ExecutionPolicy Bypass -File .\installer\Install-Somnia.ps1
+
+# Veya doğrudan derle ve 159 testi çalıştır
 dotnet build .\SomniaWPF\Somnia.csproj
-
-# 159 xUnit testinin tamamını çalıştır
 dotnet test .\Somnia.Tests\Somnia.Tests.csproj
-
-# Somnia'yı başlat
 dotnet run --project .\SomniaWPF\Somnia.csproj
 ```
 
