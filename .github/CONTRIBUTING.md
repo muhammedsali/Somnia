@@ -1,22 +1,29 @@
-# How to contribute
-Any help towards improving Somnia is greatly appreciated — whether it's new features, bug fixes, or translations!
+# Contributing to Somnia / Somnia'ya Katkıda Bulunma
 
-## Developing
-To start developing, load the repository into Visual Studio (or your IDE of choice), make sure that Somnia is closed (because it's a singleton app), and start writing!
-Make sure to create a new [fork](https://github.com/unchihugo/Somnia/fork) of this repository when starting. You can then edit any code in your fork (using branches if needed). 
+Thank you for your interest in contributing to **Somnia**! Bug reports, feature ideas, UI improvements, tests, and translations are all welcome.
 
-Once you're ready with the updates, submit a [pull request](https://github.com/unchihugo/Somnia/compare) describing what's changed, and be sure to tag any issues (if applicable) your pull request is taking care of!
+## Development Setup
 
-AI usage: AI tools may be used to assist with programming, provided that you design the solution yourself and carefully review the generated code for issues and redundancy. Heavy reliance on AI without clear knowledge of what's going on with your changes will not be merged, but having a strong understanding of it will.
+1. **Prerequisites:** Windows 10/11 (`x64`) and [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+2. Fork [muhammedsali/Somnia](https://github.com/muhammedsali/Somnia/fork) and clone your fork locally.
+3. Make sure no running `Somnia.exe` instance is locking files while building.
+4. Build and run the test suite:
 
-## Translating
-You can translate here: https://hosted.weblate.org/engage/somnia/
+```powershell
+dotnet build .\SomniaWPF\Somnia.csproj
+dotnet test .\Somnia.Tests\Somnia.Tests.csproj
+```
 
-The majority of Somnia users (apart from English) come from China and India. If you could translate any of these two countries' languages, it would be greatly appreciated!
-Apart from those countries, the following are other popular ones that would greatly benefit from your help: Turkey, Mexico, several South American countries, and Russia. Of course, feel free to help contribute to languages not listed as well!
-  
-Somnia uses **Weblate** to manage translations, ensuring advanced translation tooling, automated merges to Somnia, and appropriate crediting when you update a language you have worked on.
+## Architecture & Code Guidelines
 
-<a href="https://hosted.weblate.org/engage/somnia/">
-<img src="https://hosted.weblate.org/widget/somnia/multi-auto.svg" alt="Translation status" />
-</a>
+- **SOLID & Clean Separation:** Keep domain contracts (`Somnia/Contracts`), SQLite entities & migrations (`Somnia/Data`), pure calculators & persistence services (`Somnia/Services`), ViewModels (`Somnia/ViewModels`), and WPF Views (`Somnia/Views`) in cleanly separated files.
+- **Theme Tokens Only:** Never hardcode hex colors (`Background="#..."` or `BorderBrush="#..."`) in page XAML; define semantic brushes in `SomniaWPF/Somnia/Resources/SomniaTheme.xaml`.
+- **Valid WPF-UI Icons:** Every `SymbolRegular` icon in XAML is verified automatically by `SomniaLocalizationTests.AllSomniaXamlSymbolIconsAreValid`.
+- **Tests Required:** Add xUnit unit or SQLite integration tests under `Somnia.Tests/Somnia/` for new behavior and bug fixes.
+- **Bilingual Comments:** Brief Turkish + English code comments (`// Türkçe açıklama. // English explanation.`) are encouraged for consistency across the codebase.
+
+## Submitting a Pull Request
+
+1. Create a focused feature/fix branch from `main`.
+2. Ensure `dotnet test .\Somnia.Tests\Somnia.Tests.csproj` passes with 0 failures.
+3. Open a [Pull Request](https://github.com/muhammedsali/Somnia/compare) describing what changed and why.

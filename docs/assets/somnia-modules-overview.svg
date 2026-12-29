@@ -1,0 +1,118 @@
+<svg width="1200" height="430" viewBox="0 0 1200 430" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="panelBg" x1="0" y1="0" x2="1200" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090E1A"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="frameStroke" x1="0" y1="0" x2="1200" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#2DD4BF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="428" rx="20" fill="url(#panelBg)" stroke="url(#frameStroke)" stroke-width="1.5"/>
+
+  <text x="36" y="44" fill="#F8FAFC" font-family="Segoe UI, -apple-system, sans-serif" font-size="20" font-weight="700">Somnia Ecosystem — 9 Native Modules + Taskbar &amp; 3-Theme Fluent Shell</text>
+  <text x="36" y="66" fill="#94A3B8" font-family="Segoe UI, -apple-system, sans-serif" font-size="13">100% Offline SQLite Engine  •  Opt-in DPAPI-Encrypted Google Two-Way Sync  •  RGB Wave / Dark / Light Themes</text>
+
+  <!-- Row 1 -->
+  <!-- 1. Prayer & Namaz -->
+  <g transform="translate(36, 90)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#2DD4BF" stroke-opacity="0.5"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#2DD4BF" fill-opacity="0.16"/>
+    <circle cx="33" cy="35" r="9" fill="#2DD4BF"/>
+    <circle cx="37" cy="32" r="7" fill="#131D33"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Prayer Times &amp; 5-Vakit Tracker</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">81 provinces offline Diyanet engine • One-tap</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">check, monthly grid, 28-day heatmap &amp; Qaza ledger</text>
+  </g>
+
+  <!-- 2. Outlook Calendar -->
+  <g transform="translate(420, 90)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#3B82F6" stroke-opacity="0.5"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#3B82F6" fill-opacity="0.18"/>
+    <rect x="24" y="26" width="18" height="16" rx="3" stroke="#60A5FA" stroke-width="2"/>
+    <line x1="24" y1="31" x2="42" y2="31" stroke="#60A5FA" stroke-width="2"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Outlook-Style Calendar</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Month / Week / Work Week / Day views • Left mini</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">calendar + 12-month picker &amp; Google RRULE sync</text>
+  </g>
+
+  <!-- 3. Outlook To Do Tasks -->
+  <g transform="translate(804, 90)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#10B981" stroke-opacity="0.5"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#10B981" fill-opacity="0.18"/>
+    <circle cx="33" cy="35" r="9" fill="#10B981"/>
+    <path d="M29 35 L32 38 L38 32" stroke="#0B1120" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Tasks (Microsoft To Do Style)</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Smart &amp; custom SQLite lists • Table/List views,</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">collapsible Completed group &amp; Google Tasks sync</text>
+  </g>
+
+  <!-- Row 2 -->
+  <!-- 4. Masonry Notes -->
+  <g transform="translate(36, 200)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#F59E0B" stroke-opacity="0.48"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#F59E0B" fill-opacity="0.16"/>
+    <rect x="24" y="25" width="18" height="20" rx="3" stroke="#F59E0B" stroke-width="2"/>
+    <line x1="28" y1="32" x2="38" y2="32" stroke="#F59E0B" stroke-width="1.8"/>
+    <line x1="28" y1="37" x2="36" y2="37" stroke="#F59E0B" stroke-width="1.8"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Masonry Notes &amp; Checklists</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Frosted color cards, inline checklists, instant Undo,</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Google Keep Takeout importer &amp; Drive MD sync</text>
+  </g>
+
+  <!-- 5. Finance -->
+  <g transform="translate(420, 200)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#A78BFA" stroke-opacity="0.48"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#A78BFA" fill-opacity="0.16"/>
+    <rect x="23" y="27" width="20" height="15" rx="3" stroke="#A78BFA" stroke-width="2"/>
+    <circle cx="38" cy="34.5" r="2" fill="#A78BFA"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Personal Finance &amp; Budgets</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Income, expenses, monthly balance overview and</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">per-category spending limits stored locally</text>
+  </g>
+
+  <!-- 6. Water Tracker -->
+  <g transform="translate(804, 200)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#06B6D4" stroke-opacity="0.48"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#06B6D4" fill-opacity="0.16"/>
+    <path d="M33 24 C33 24 25 34 25 39 C25 43.4 28.6 46 33 46 C37.4 46 41 43.4 41 39 C41 34 33 24 33 24 Z" stroke="#22D3EE" stroke-width="2" fill="none"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Hydration &amp; Water Tracker</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Progress ring, one-tap +200/+250/+500 ml presets,</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">custom daily targets &amp; consecutive goal streaks</text>
+  </g>
+
+  <!-- Row 3 -->
+  <!-- 7. Focus / Pomodoro -->
+  <g transform="translate(36, 310)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#F43F5E" stroke-opacity="0.48"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#F43F5E" fill-opacity="0.16"/>
+    <circle cx="33" cy="36" r="9" stroke="#FB7185" stroke-width="2"/>
+    <path d="M33 31 V36 L37 38" stroke="#FB7185" stroke-width="2" stroke-linecap="round"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Focus &amp; Pomodoro Timer</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Deep work &amp; break intervals with daily/weekly</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">focus minute logging directly into SQLite</text>
+  </g>
+
+  <!-- 8. Habits -->
+  <g transform="translate(420, 310)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#14B8A6" stroke-opacity="0.48"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#14B8A6" fill-opacity="0.16"/>
+    <path d="M26 35 L31 40 L41 29" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Habit &amp; Streak Tracker</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">Daily routines, 7-day rhythm strips, category tags</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">and consecutive streak records</text>
+  </g>
+
+  <!-- 9. Quick Links + Taskbar -->
+  <g transform="translate(804, 310)">
+    <rect width="360" height="92" rx="14" fill="#131D33" stroke="#FB923C" stroke-opacity="0.48"/>
+    <rect x="14" y="16" width="38" height="38" rx="10" fill="#FB923C" fill-opacity="0.16"/>
+    <path d="M35 25 L26 36 H33 L31 45 L40 34 H33 Z" fill="#FB923C"/>
+    <text x="64" y="33" fill="#F8FAFC" font-family="Segoe UI, sans-serif" font-size="15.5" font-weight="700">Quick Links &amp; Taskbar Widget</text>
+    <text x="64" y="53" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">1-click app/URL launcher + Windows 11 Taskbar</text>
+    <text x="64" y="70" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="12">live prayer countdown, media flyout &amp; audio switch</text>
+  </g>
+</svg>

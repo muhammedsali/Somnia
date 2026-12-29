@@ -1,52 +1,36 @@
-'MainWindow / Media Flyout':
+'prayer-tracker':
   - changed-files:
       - any-glob-to-any-file:
-          - 'SomniaWPF/MainWindow.{xaml,xaml.cs}'
-          - 'SomniaWPF/Pages/MediaFlyoutPage.{xaml,xaml.cs}'
+          - 'SomniaWPF/Somnia/**/*Prayer*'
+          - 'Somnia.Tests/Somnia/*Prayer*'
 
-'SettingsWindow':
+'calendar-and-tasks':
   - changed-files:
       - any-glob-to-any-file:
-          - 'SomniaWPF/SettingsWindow.{xaml,xaml.cs}'
-          - 'SomniaWPF/Pages/HomePage.{xaml,xaml.cs}'
-          - 'SomniaWPF/Pages/AboutPage.{xaml,xaml.cs}'
-          - 'SomniaWPF/Pages/SystemPage.{xaml,xaml.cs}'
+          - 'SomniaWPF/Somnia/**/*Calendar*'
+          - 'SomniaWPF/Somnia/**/*Task*'
+          - 'SomniaWPF/Somnia/Views/Controls/OutlookMiniCalendar*'
 
-'Lock Keys Flyout':
+'notes':
   - changed-files:
       - any-glob-to-any-file:
-          - 'SomniaWPF/Windows/LockWindow.{xaml,xaml.cs}'
-          - 'SomniaWPF/Pages/LockKeysPage.{xaml,xaml.cs}'
+          - 'SomniaWPF/Somnia/**/*Note*'
+          - 'SomniaWPF/Somnia/**/*Keep*'
 
-'Next Up Flyout':
+'google-sync':
   - changed-files:
       - any-glob-to-any-file:
-          - 'SomniaWPF/Windows/NextUpWindow.{xaml,xaml.cs}'
-          - 'SomniaWPF/Pages/NextUpPage.{xaml,xaml.cs}'
+          - 'SomniaWPF/Somnia/Sync/**'
 
-'TaskbarWindow':
-  - changed-files:
-      - any-glob-to-any-file: 'SomniaWPF/Windows/TaskbarWindow.{xaml,xaml.cs}'
-
-'Taskbar Widget':
+'taskbar-and-media':
   - changed-files:
       - any-glob-to-any-file:
-          - 'SomniaWPF/Pages/TaskbarWidgetPage.{xaml,xaml.cs}'
-          - 'SomniaWPF/Controls/TaskbarWidgetControl.{xaml,xaml.cs}'
+          - 'SomniaWPF/Controls/TaskbarWidgetControl*'
+          - 'SomniaWPF/Windows/TaskbarWindow*'
+          - 'SomniaWPF/MainWindow*'
 
-'Taskbar Visualizer':
-  - changed-files:
-      - any-glob-to-any-file:
-          - 'SomniaWPF/Pages/TaskbarVisualizerPage.{xaml,xaml.cs}'
-          - 'SomniaWPF/Controls/TaskbarVisualizerControl.{xaml,xaml.cs}'
-
-'Volume Flyout':
-  - changed-files:
-      - any-glob-to-any-file: 'SomniaWPF/Windows/VolumeMixerWindow.{xaml,xaml.cs}'
-
-# Add translations label to changes within Localization dictionaries except for en-US dictionary
 'translations':
-- all:
-  - changed-files:
-    - any-glob-to-any-file: 'SomniaWPF/Resources/Localization/*'
-    - all-globs-to-all-files: '!SomniaWPF/Resources/Localization/Dictionary-en-US.xaml'
+  - all:
+      - changed-files:
+          - any-glob-to-any-file: 'SomniaWPF/Resources/Localization/*'
+          - all-globs-to-all-files: '!SomniaWPF/Resources/Localization/Dictionary-en-US.xaml'
