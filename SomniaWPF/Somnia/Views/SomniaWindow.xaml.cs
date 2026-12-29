@@ -68,7 +68,8 @@ public partial class SomniaWindow : FluentWindow
                         runtime.GoogleSyncCoordinator,
                         new SomniaMediaBridge(),
                         clock: null,
-                        prayerTimesService: runtime.PrayerTimesService);
+                        prayerTimesService: runtime.PrayerTimesService,
+                        prayerTrackingService: runtime.PrayerTrackingService);
                     orbitViewModel.NavigationRequested += NavigateToPage;
                     orbitPage.DataContext = orbitViewModel;
                     await orbitViewModel.RefreshAsync();
@@ -123,9 +124,12 @@ public partial class SomniaWindow : FluentWindow
                     await quickLinksViewModel.LoadAsync();
                     break;
                 case PrayerTimesPage prayerTimesPage:
-                    PrayerTimesViewModel prayerTimesViewModel = new(runtime.PrayerTimesService);
+                    PrayerTimesViewModel prayerTimesViewModel = new(
+                        runtime.PrayerTimesService,
+                        enableTimer: true,
+                        prayerTrackingService: runtime.PrayerTrackingService);
                     prayerTimesPage.DataContext = prayerTimesViewModel;
-                    prayerTimesViewModel.Refresh();
+                    await prayerTimesViewModel.LoadAsync();
                     break;
                 case LocalDataPage localDataPage:
                     LocalDataViewModel localDataVm =

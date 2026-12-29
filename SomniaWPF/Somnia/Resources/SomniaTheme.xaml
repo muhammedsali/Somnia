@@ -26,9 +26,31 @@
     <SolidColorBrush x:Key="SomniaAccentQuickLinksBrush" Color="#FB923C" />
     <SolidColorBrush x:Key="SomniaAccentQuickLinksTintBrush" Color="#24FB923C" />
 
-    <!-- Ezan Vakitleri modülü vurgu renk tokenları. // Semantic accent tokens for the Prayer Times module. -->
+    <!-- Ezan Vakitleri ve Namaz Takibi modülü vurgu renk tokenları. // Semantic accent tokens for the Prayer Times & Tracking module. -->
     <SolidColorBrush x:Key="SomniaAccentPrayerBrush" Color="#2DD4BF" />
     <SolidColorBrush x:Key="SomniaAccentPrayerTintBrush" Color="#242DD4BF" />
+
+    <!-- Namaz Takibi durum renkleri (Vaktinde, Cemaatle, Kaza, Mazeretli) ve ısı haritası tonları. -->
+    <!-- Prayer Tracking status brushes (OnTime, Congregation, Qaza, Excused) and heatmap intensity tones. -->
+    <SolidColorBrush x:Key="SomniaPrayerOnTimeBrush" Color="#10B981" />
+    <SolidColorBrush x:Key="SomniaPrayerOnTimeTintBrush" Color="#2410B981" />
+    <SolidColorBrush x:Key="SomniaPrayerCardCompletedTintBrush" Color="#1610B981" />
+    <SolidColorBrush x:Key="SomniaPrayerCardCompletedBorderBrush" Color="#6610B981" />
+
+    <SolidColorBrush x:Key="SomniaPrayerCongregationBrush" Color="#F59E0B" />
+    <SolidColorBrush x:Key="SomniaPrayerCongregationTintBrush" Color="#26F59E0B" />
+
+    <SolidColorBrush x:Key="SomniaPrayerQazaBrush" Color="#38BDF8" />
+    <SolidColorBrush x:Key="SomniaPrayerQazaTintBrush" Color="#2438BDF8" />
+
+    <SolidColorBrush x:Key="SomniaPrayerExcusedBrush" Color="#A78BFA" />
+    <SolidColorBrush x:Key="SomniaPrayerExcusedTintBrush" Color="#24A78BFA" />
+
+    <SolidColorBrush x:Key="SomniaPrayerHeatmapLevel0Brush" Color="#1A94A3B8" />
+    <SolidColorBrush x:Key="SomniaPrayerHeatmapLevel1Brush" Color="#442DD4BF" />
+    <SolidColorBrush x:Key="SomniaPrayerHeatmapLevel2Brush" Color="#8410B981" />
+    <SolidColorBrush x:Key="SomniaPrayerHeatmapLevel3Brush" Color="#D910B981" />
+    <SolidColorBrush x:Key="SomniaPrayerHeatmapExcusedBrush" Color="#66A78BFA" />
 
     <SolidColorBrush x:Key="SomniaAccentGoogleBrush" Color="#60A5FA" />
     <SolidColorBrush x:Key="SomniaAccentGoogleTintBrush" Color="#2460A5FA" />

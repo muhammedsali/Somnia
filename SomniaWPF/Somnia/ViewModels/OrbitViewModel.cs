@@ -35,6 +35,7 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
     private readonly IHabitsService? habitsService;
     private readonly IQuickLinksService? quickLinksService;
     private readonly IPrayerTimesService? prayerTimesService;
+    private readonly IPrayerTrackingService? prayerTrackingService;
     private readonly IGoogleAuthService? googleAuthService;
     private readonly IGoogleSyncCoordinator? googleSyncCoordinator;
     private readonly IMediaSessionBridge? mediaSessionBridge;
@@ -55,7 +56,8 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
         IGoogleSyncCoordinator? googleSyncCoordinator = null,
         IMediaSessionBridge? mediaSessionBridge = null,
         Func<DateTime>? clock = null,
-        IPrayerTimesService? prayerTimesService = null)
+        IPrayerTimesService? prayerTimesService = null,
+        IPrayerTrackingService? prayerTrackingService = null)
     {
         this.orbitService = orbitService;
         this.notesService = notesService;
@@ -67,6 +69,7 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
         this.habitsService = habitsService;
         this.quickLinksService = quickLinksService;
         this.prayerTimesService = prayerTimesService;
+        this.prayerTrackingService = prayerTrackingService;
         this.googleAuthService = googleAuthService;
         this.googleSyncCoordinator = googleSyncCoordinator;
         this.mediaSessionBridge = mediaSessionBridge;
@@ -86,6 +89,11 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
         {
             this.prayerTimesService.SettingsChanged += OnPrayerSettingsChanged;
             RefreshPrayerSnapshot();
+        }
+
+        if (this.prayerTrackingService is not null)
+        {
+            this.prayerTrackingService.TrackingChanged += OnPrayerTrackingChanged;
         }
     }
 
@@ -197,6 +205,22 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
     // Ana sayfadaki Ezan Vakitleri modül kartının canlı özet metni. // Live summary text for the Prayer Times card on Home.
     [ObservableProperty]
     private string prayerLiveStatus = "Vakitler hazır";
+
+    // Ana sayfadaki hızlı 5 vakit namaz takip şeridi özellikleri. // Home quick 5-prayer tracking bar properties.
+    [ObservableProperty]
+    private IReadOnlyList<OrbitQuickPrayerChip> todayPrayerChips = [];
+
+    [ObservableProperty]
+    private int todayPrayersCompleted;
+
+    [ObservableProperty]
+    private string todayPrayerProgressLabel = "0 / 5";
+
+    [ObservableProperty]
+    private string todayPrayerNextSummary = string.Empty;
+
+    [ObservableProperty]
+    private bool showHomePrayerBar;
 
     [ObservableProperty]
     private bool isGoogleConnected;
@@ -438,6 +462,21 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
                     cancellationToken);
             }
 
+            if (prayerTrackingService is not null)
+            {
+                await LoadSummaryAsync(
+                    () => prayerTrackingService.GetDaySummaryAsync(today, cancellationToken),
+                    daySummary => ApplyHomePrayerTracking(daySummary),
+                    () =>
+                    {
+                        TodayPrayersCompleted = 0;
+                        TodayPrayerProgressLabel = "0 / 5";
+                        TodayPrayerChips = [];
+                        ShowHomePrayerBar = false;
+                    },
+                    cancellationToken);
+            }
+
             // Canlı Jarvis özet cümlesini gerçek veritabanı metriklerinden oluştur.
             // Build live Jarvis daily briefing directly from persisted SQLite metrics.
             DailyBriefing = SomniaFormatters.BuildDailyBriefing(
@@ -462,6 +501,24 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
                 TasksAvailable &&
                 CalendarAvailable);
         }
+    }
+
+    // Hızlı aksiyon: Ana Sayfa'dan tek tıkla günün namaz vaktini kılındı/kılınmadı işaretler.
+    // Quick action: toggles today's prayer completion directly from the Home dashboard.
+    [RelayCommand]
+    private async Task ToggleHomePrayerAsync(DailyPrayerSlot slot)
+    {
+        if (prayerTrackingService is null)
+        {
+            return;
+        }
+
+        DateOnly today = DateOnly.FromDateTime(clock());
+        await prayerTrackingService.TogglePrayerAsync(today, slot, today);
+        PrayerDaySummary updated = await prayerTrackingService.GetDaySummaryAsync(today);
+        ApplyHomePrayerTracking(updated);
+        RefreshPrayerSnapshot();
+        RebuildActiveModuleCards();
     }
 
     // Hızlı aksiyon: +250 ml Su ekler ve göstergeyi anında yeniler. // Quick action: adds 250 ml water and refreshes UI immediately.
@@ -627,6 +684,11 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
         {
             prayerTimesService.SettingsChanged -= OnPrayerSettingsChanged;
         }
+
+        if (prayerTrackingService is not null)
+        {
+            prayerTrackingService.TrackingChanged -= OnPrayerTrackingChanged;
+        }
     }
 
     private static bool CanOpenModule(string moduleId) =>
@@ -704,18 +766,96 @@ public partial class OrbitViewModel : ObservableObject, IDisposable
     {
         if (prayerTimesService is null)
         {
-            PrayerLiveStatus = "Ezan vakitlerini görüntüle";
+            PrayerLiveStatus = prayerTrackingService is not null
+                ? $"Bugün {TodayPrayersCompleted}/5 kılındı"
+                : "Ezan vakitlerini görüntüle";
+            TodayPrayerNextSummary = string.Empty;
             return;
         }
 
         try
         {
             PrayerTimesSnapshot snapshot = prayerTimesService.GetSnapshot(clock());
-            PrayerLiveStatus = $"{snapshot.NextPrayer.DisplayName} {snapshot.NextPrayer.FormattedTime} • {snapshot.CompactRemainingText}";
+            string nextSummary = $"{snapshot.NextPrayer.DisplayName} {snapshot.NextPrayer.FormattedTime} • {snapshot.CompactRemainingText}";
+            TodayPrayerNextSummary = nextSummary;
+            PrayerLiveStatus = prayerTrackingService is not null
+                ? $"{TodayPrayersCompleted}/5 kılındı • {snapshot.NextPrayer.DisplayName} {snapshot.NextPrayer.FormattedTime}"
+                : nextSummary;
         }
         catch
         {
             PrayerLiveStatus = "Ezan vakitlerini görüntüle";
+            TodayPrayerNextSummary = string.Empty;
+        }
+    }
+
+    private void ApplyHomePrayerTracking(PrayerDaySummary daySummary)
+    {
+        bool prayerModuleInstalled = Orbit is null ||
+            Orbit.InstalledModules.Any(m => m.Id.Equals("prayer", StringComparison.OrdinalIgnoreCase));
+
+        PrayerTimesSnapshot? snapshot = null;
+        if (prayerTimesService is not null)
+        {
+            try
+            {
+                snapshot = prayerTimesService.GetSnapshot(clock());
+            }
+            catch
+            {
+                snapshot = null;
+            }
+        }
+
+        TodayPrayersCompleted = daySummary.CompletedCount;
+        TodayPrayerProgressLabel = $"{daySummary.CompletedCount} / 5";
+        ShowHomePrayerBar = prayerModuleInstalled;
+
+        TodayPrayerChips = daySummary.Slots
+            .Select(slotRecord =>
+            {
+                PrayerName prayerName = PrayerTrackingMetadata.ToPrayerName(slotRecord.Slot);
+                PrayerTimeEntry? entry = snapshot?.TodayEntries.FirstOrDefault(e => e.Name == prayerName);
+                return new OrbitQuickPrayerChip(
+                    slotRecord.Slot,
+                    PrayerTrackingMetadata.GetDisplayName(slotRecord.Slot),
+                    entry?.FormattedTime ?? "--:--",
+                    slotRecord.Status,
+                    entry?.IsCurrent ?? false,
+                    entry?.IsNext ?? false);
+            })
+            .ToArray();
+    }
+
+    private void OnPrayerTrackingChanged()
+    {
+        if (disposed || prayerTrackingService is null)
+        {
+            return;
+        }
+
+        async Task ReloadAsync()
+        {
+            try
+            {
+                PrayerDaySummary summary = await prayerTrackingService.GetDaySummaryAsync(DateOnly.FromDateTime(clock()));
+                ApplyHomePrayerTracking(summary);
+                RefreshPrayerSnapshot();
+                RebuildActiveModuleCards();
+            }
+            catch
+            {
+                // Arka plan yenileme hatalarını sessizce yok say. // Ignore transient background refresh errors.
+            }
+        }
+
+        if (Application.Current?.Dispatcher is { } dispatcher)
+        {
+            _ = dispatcher.InvokeAsync(ReloadAsync);
+        }
+        else
+        {
+            _ = ReloadAsync();
         }
     }
 

@@ -35,6 +35,7 @@ public sealed class SomniaRuntime
         HabitsService = new HabitsService(dbContextFactory);
         QuickLinksService = new QuickLinksService(dbContextFactory);
         PrayerTimesService = Services.PrayerTimesService.Shared;
+        PrayerTrackingService = new PrayerTrackingService(dbContextFactory, new PrayerAnalyticsCalculator());
 
         IDataProtectionService protectionService = new DpapiDataProtectionService();
         GoogleAuthService = new GoogleAuthService(PreferencesService, googleAuthDirectory, protectionService);
@@ -69,6 +70,9 @@ public sealed class SomniaRuntime
 
     // Ezan vakitleri servisi (görev çubuğu ile paylaşılan tek kaynak). // Prayer times service shared with the taskbar widget.
     public IPrayerTimesService PrayerTimesService { get; }
+
+    // 5 vakit namaz takibi, istatistik ve kaza defteri servisi. // Daily 5-prayer tracking, analytics, and Qaza ledger service.
+    public IPrayerTrackingService PrayerTrackingService { get; }
 
     public IGoogleAuthService GoogleAuthService { get; }
 

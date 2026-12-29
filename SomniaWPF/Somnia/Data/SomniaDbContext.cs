@@ -38,6 +38,13 @@ public sealed class SomniaDbContext(DbContextOptions<SomniaDbContext> options) :
 
     public DbSet<QuickLinkEntity> QuickLinks => Set<QuickLinkEntity>();
 
+    // Namaz takibi, ek ibadet ve kaza defteri tabloları. // Prayer tracking, extra prayers, and Qaza ledger tables.
+    public DbSet<PrayerLogEntity> PrayerLogs => Set<PrayerLogEntity>();
+
+    public DbSet<PrayerExtraLogEntity> PrayerExtraLogs => Set<PrayerExtraLogEntity>();
+
+    public DbSet<PrayerQazaEntity> PrayerQazaBalances => Set<PrayerQazaEntity>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<OrbitModuleEntity>(entity =>
@@ -184,6 +191,26 @@ public sealed class SomniaDbContext(DbContextOptions<SomniaDbContext> options) :
             entity.Property(link => link.Target).IsRequired().HasMaxLength(1024);
             entity.Property(link => link.Category).IsRequired().HasMaxLength(64);
             entity.Property(link => link.Icon).IsRequired().HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<PrayerLogEntity>(entity =>
+        {
+            entity.HasKey(log => log.Id);
+            entity.HasIndex(log => new { log.Date, log.PrayerSlot }).IsUnique();
+            entity.HasIndex(log => log.Date);
+        });
+
+        modelBuilder.Entity<PrayerExtraLogEntity>(entity =>
+        {
+            entity.HasKey(log => log.Id);
+            entity.HasIndex(log => new { log.Date, log.ExtraKind }).IsUnique();
+            entity.HasIndex(log => log.Date);
+        });
+
+        modelBuilder.Entity<PrayerQazaEntity>(entity =>
+        {
+            entity.HasKey(qaza => qaza.PrayerSlot);
+            entity.Property(qaza => qaza.PrayerSlot).ValueGeneratedNever();
         });
     }
 }

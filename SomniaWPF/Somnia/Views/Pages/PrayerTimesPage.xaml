@@ -3,22 +3,27 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:SomniaWPF.Somnia.ViewModels"
+    xmlns:contracts="clr-namespace:SomniaWPF.Somnia.Contracts"
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     Background="Transparent"
     Unloaded="PrayerTimesPage_Unloaded">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </Page.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1000" Margin="20,16,20,32">
             <!-- Başlık ve Şehir Seçici. // Header and City Selector. -->
-            <Grid Margin="0,0,0,18">
+            <Grid Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource SomniaModulePrayer}" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock Text="Ezan Vakitleri ve Namaz Takibi" FontSize="26" FontWeight="SemiBold" />
                     <ui:TextBlock Appearance="Secondary" Margin="0,4,0,0" TextWrapping="Wrap"
-                                  Text="Diyanet İşleri Başkanlığı yöntemiyle 81 il için çevrimdışı ezan vakitleri, canlı geri sayım ve görev çubuğu göstergesi." />
+                                  Text="Tek tıkla 5 vakit namaz takibi, Diyanet uyumlu vakitler, seri istatistikleri ve kaza defteri." />
                 </StackPanel>
 
                 <!-- Şehir seçim kutusu. // City dropdown selector. -->
@@ -40,15 +45,15 @@
 
             <!-- Geri bildirim çubuğu. // Feedback InfoBar. -->
             <ui:InfoBar
-                Title="Ezan Vakitleri"
+                Title="Namaz Takibi"
                 Message="{Binding StatusMessage}"
                 IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
                 Severity="Success"
                 IsClosable="True"
                 Margin="0,0,0,14" />
 
-            <!-- Canlı Geri Sayım Hero Kartı. // Live Countdown Hero Card. -->
-            <Border CornerRadius="14" Padding="24,22" Margin="0,0,0,18"
+            <!-- Canlı Vakit + Bugünkü 5 Vakit Özet Hero Kartı. // Live Countdown + Today's 5-Prayer Progress Hero Card. -->
+            <Border CornerRadius="14" Padding="22,18" Margin="0,0,0,16"
                     Background="{DynamicResource SomniaHeroSurfaceBrush}"
                     BorderBrush="{DynamicResource SomniaHeroBorderBrush}"
                     BorderThickness="1">
@@ -56,382 +61,1418 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Sol: Sıradaki vakit bilgisi, Miladi/Hicri tarih ve ilerleme çubuğu. -->
-                    <!-- Left: Next prayer details, Gregorian/Hijri dates, and progress bar. -->
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                        <WrapPanel Margin="0,0,0,10">
-                            <Border CornerRadius="8" Padding="10,4" Margin="0,0,8,4"
+                    <!-- Sol: Sıradaki vakit bilgisi, Miladi/Hicri tarih ve vakit ilerleme çubuğu. -->
+                    <!-- Left: Next prayer details, Gregorian/Hijri dates, and live progress bar. -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,20,0">
+                        <WrapPanel Margin="0,0,0,8">
+                            <Border CornerRadius="8" Padding="9,3" Margin="0,0,6,4"
                                     Background="{DynamicResource SomniaAccentPrayerTintBrush}">
                                 <TextBlock Text="{Binding HeroBadgeText}" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{DynamicResource SomniaAccentPrayerBrush}" />
                             </Border>
-                            <Border CornerRadius="8" Padding="10,4" Margin="0,0,8,4"
+                            <Border CornerRadius="8" Padding="9,3" Margin="0,0,6,4"
                                     Background="{DynamicResource SomniaBadgeNeutralTintBrush}">
                                 <TextBlock Text="{Binding GregorianDateText}" FontSize="11" FontWeight="Medium" />
                             </Border>
-                            <Border CornerRadius="8" Padding="10,4" Margin="0,0,0,4"
+                            <Border CornerRadius="8" Padding="9,3" Margin="0,0,0,4"
                                     Background="{DynamicResource SomniaBadgeNeutralTintBrush}">
                                 <TextBlock Text="{Binding HijriDateText}" FontSize="11" FontWeight="Medium" />
                             </Border>
                         </WrapPanel>
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding NextPrayerName}" FontSize="32" FontWeight="Bold" />
-                            <TextBlock Text=" • " FontSize="28" FontWeight="Normal" Opacity="0.55" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding NextPrayerTimeText}" FontSize="32" FontWeight="Bold"
+                            <TextBlock Text="{Binding NextPrayerName}" FontSize="28" FontWeight="Bold" />
+                            <TextBlock Text=" • " FontSize="24" Opacity="0.5" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding NextPrayerTimeText}" FontSize="28" FontWeight="Bold"
                                        Foreground="{DynamicResource SomniaAccentPrayerBrush}" />
                         </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,14">
-                            <ui:SymbolIcon Symbol="Clock24" FontSize="15" Margin="0,0,6,0"
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,12">
+                            <ui:SymbolIcon Symbol="Clock24" FontSize="14" Margin="0,0,6,0"
                                            Foreground="{DynamicResource SomniaAccentPrayerBrush}"
                                            VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding CompactRemainingText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <ui:TextBlock Appearance="Secondary" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center"><Run Text="Şu anki vakit: " /><Run Text="{Binding CurrentPrayerName, Mode=OneWay}" FontWeight="SemiBold" /></ui:TextBlock>
+                            <TextBlock Text="{Binding CompactRemainingText}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ui:TextBlock Appearance="Secondary" FontSize="12.5" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Run Text="Şu anki vakit: " />
+                                <Run Text="{Binding CurrentPrayerName, Mode=OneWay}" FontWeight="SemiBold" />
+                            </ui:TextBlock>
                         </StackPanel>
 
-                        <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="6"
+                        <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="5"
                                      Foreground="{DynamicResource SomniaAccentPrayerBrush}" />
                     </StackPanel>
 
-                    <!-- Sağ: Dairesel ProgressRing ve Dijital Geri Sayım. // Right: Circular ProgressRing and Digital Countdown. -->
-                    <Grid Grid.Column="1" Width="156" Height="156" VerticalAlignment="Center">
-                        <Ellipse Width="150" Height="150" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" StrokeThickness="7" />
-                        <ui:ProgressRing Width="150" Height="150" IsIndeterminate="False"
+                    <!-- Orta-Sağ: Canlı Dijital Geri Sayım Halkası. // Center-Right: Live Digital Countdown Ring. -->
+                    <Grid Grid.Column="1" Width="118" Height="118" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <Ellipse Width="114" Height="114" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" StrokeThickness="6" />
+                        <ui:ProgressRing Width="114" Height="114" IsIndeterminate="False"
                                          Progress="{Binding ProgressPercent}"
                                          Foreground="{DynamicResource SomniaAccentPrayerBrush}" />
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding DigitalCountdownText}" FontSize="26" FontWeight="Bold"
+                            <TextBlock Text="{Binding DigitalCountdownText}" FontSize="19" FontWeight="Bold"
                                        HorizontalAlignment="Center" />
-                            <ui:TextBlock Appearance="Secondary" Text="kalan süre" FontSize="11"
-                                          HorizontalAlignment="Center" Margin="0,3,0,0" />
+                            <ui:TextBlock Appearance="Secondary" Text="kalan süre" FontSize="10.5"
+                                          HorizontalAlignment="Center" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
+
+                    <!-- Sağ: Bugünkü 5 Vakit İlerleme Halkası ve Seri Rozeti. // Right: Today's 5-Prayer Ring and Streak Badge. -->
+                    <Border Grid.Column="2" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1,0,0,0" Padding="18,0,0,0" VerticalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Grid Width="106" Height="106" HorizontalAlignment="Center">
+                                <Ellipse Width="102" Height="102" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" StrokeThickness="6" />
+                                <ui:ProgressRing Width="102" Height="102" IsIndeterminate="False"
+                                                 Progress="{Binding TodayCompletionPercent}"
+                                                 Foreground="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding TodayProgressLabel}" FontSize="22" FontWeight="Bold"
+                                               HorizontalAlignment="Center" />
+                                    <ui:TextBlock Appearance="Secondary" Text="bugün" FontSize="10.5"
+                                                  HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                            <Border CornerRadius="8" Padding="9,3" Margin="0,8,0,0" HorizontalAlignment="Center"
+                                    Background="{DynamicResource SomniaPrayerCongregationTintBrush}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Symbol="Sparkle24" FontSize="12" Margin="0,0,4,0"
+                                                   Foreground="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                    <TextBlock FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource SomniaPrayerCongregationBrush}">
+                                        <Run Text="{Binding CurrentStreakDays, Mode=OneWay}" />
+                                        <Run Text=" gün seri" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
 
-            <!-- Bugünün 6 Namaz Vakti Kartları. // Today's 6 Daily Prayer Cards. -->
-            <TextBlock Text="Bugünün Vakitleri" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
-            <ItemsControl ItemsSource="{Binding TodayCards}" Margin="-6,0,-6,18">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="3" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <ui:Card Margin="6" Padding="16" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
-                            <ui:Card.Style>
-                                <Style TargetType="ui:Card" BasedOn="{StaticResource {x:Type ui:Card}}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsNext}" Value="True">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentPrayerBrush}" />
-                                            <Setter Property="BorderThickness" Value="1.5" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding IsPassed}" Value="True">
-                                            <Setter Property="Opacity" Value="0.72" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ui:Card.Style>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+            <!-- 4 Bölümlü Sekme Çubuğu (Namaz Takibi / İstatistikler / Kaza Defteri / Vakitler & Ayarlar). -->
+            <!-- 4-Section Segmented Tab Bar (Prayer Tracking / Analytics / Qaza Ledger / Times & Settings). -->
+            <Border CornerRadius="10" Padding="4" Margin="0,0,0,16"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <UniformGrid Columns="4">
+                    <ui:Button Margin="2" Padding="10,9" HorizontalAlignment="Stretch"
+                               Icon="{ui:SymbolIcon CheckmarkCircle24}" Content="Namaz Takibi"
+                               Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:PrayerPageTab.Tracking}">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Appearance" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsTrackingTab}" Value="True">
+                                        <Setter Property="Appearance" Value="Primary" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
 
-                                <!-- Üst satır: İkon + Vakit adı + Durum rozeti. // Top row: Icon + Prayer name + Status badge. -->
-                                <Grid Grid.Row="0" Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0"
-                                            Background="{DynamicResource SomniaAccentPrayerTintBrush}">
-                                        <ui:SymbolIcon Symbol="{Binding IconSymbol}" FontSize="16"
-                                                       Foreground="{DynamicResource SomniaAccentPrayerBrush}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold"
+                    <ui:Button Margin="2" Padding="10,9" HorizontalAlignment="Stretch"
+                               Icon="{ui:SymbolIcon CheckmarkStarburst24}" Content="İstatistikler"
+                               Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:PrayerPageTab.Analytics}">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Appearance" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAnalyticsTab}" Value="True">
+                                        <Setter Property="Appearance" Value="Primary" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
+
+                    <ui:Button Margin="2" Padding="10,9" HorizontalAlignment="Stretch"
+                               Icon="{ui:SymbolIcon ArrowReset24}" Content="Kaza Defteri"
+                               Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:PrayerPageTab.Qaza}">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Appearance" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsQazaTab}" Value="True">
+                                        <Setter Property="Appearance" Value="Primary" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
+
+                    <ui:Button Margin="2" Padding="10,9" HorizontalAlignment="Stretch"
+                               Icon="{ui:SymbolIcon Clock24}" Content="Vakitler ve Ayarlar"
+                               Command="{Binding SelectTabCommand}" CommandParameter="{x:Static vm:PrayerPageTab.Schedule}">
+                        <ui:Button.Style>
+                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                <Setter Property="Appearance" Value="Transparent" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsScheduleTab}" Value="True">
+                                        <Setter Property="Appearance" Value="Primary" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:Button.Style>
+                    </ui:Button>
+                </UniformGrid>
+            </Border>
+
+            <!-- ================================================================================= -->
+            <!-- SEKME 1: 5 VAKİT NAMAZ TAKİBİ (VARSAYILAN) // TAB 1: DAILY 5-PRAYER TRACKING      -->
+            <!-- ================================================================================= -->
+            <StackPanel Visibility="{Binding IsTrackingTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <!-- Tarih Gezgini ve Günlük Hızlı İşlemler Çubuğu. // Date Navigator and Quick Day Actions Bar. -->
+                <ui:Card Padding="14,12" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                            <ui:Button Appearance="Secondary" Padding="8,6" ToolTip="Önceki gün"
+                                       Icon="{ui:SymbolIcon ChevronLeft24}"
+                                       Command="{Binding PreviousDayCommand}" />
+                            <TextBlock Text="{Binding SelectedDateDisplayText}" FontSize="15.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="12,0" />
+                            <ui:Button Appearance="Secondary" Padding="8,6" ToolTip="Sonraki gün"
+                                       Icon="{ui:SymbolIcon ChevronRight24}"
+                                       IsEnabled="{Binding CanGoNextDay}"
+                                       Command="{Binding NextDayCommand}" />
+                            <ui:Button Appearance="Transparent" Padding="10,6" Margin="6,0,0,0" Content="Bugüne Dön"
+                                       Visibility="{Binding IsSelectedDateToday, Converter={StaticResource SomniaBoolInverseVisibilityConverter}}"
+                                       Command="{Binding GoToTodayCommand}" />
+                        </WrapPanel>
+
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
+                            <ui:Button Appearance="Primary" Padding="11,7" Margin="0,0,6,0"
+                                       Icon="{ui:SymbolIcon CheckmarkCircle24}" Content="Tümünü İşaretle"
+                                       ToolTip="Eksik vakitleri vaktinde kılındı olarak işaretle"
+                                       Command="{Binding MarkAllOnTimeCommand}" />
+                            <ui:Button Appearance="Secondary" Padding="10,7" Margin="0,0,4,0"
+                                       Content="Mazeretli"
+                                       ToolTip="Günü seriyi bozmadan mazeretli olarak kaydet"
+                                       Command="{Binding MarkDayExcusedCommand}" />
+                            <ui:Button Appearance="Transparent" Padding="8,7"
+                                       Icon="{ui:SymbolIcon ArrowUndo24}"
+                                       ToolTip="Seçili günün işaretlerini temizle"
+                                       Command="{Binding ClearSelectedDayCommand}" />
+                        </WrapPanel>
+                    </Grid>
+                </ui:Card>
+
+                <!-- Seçili Gün İlerleme ve Empatik Mesaj Şeridi. // Selected Day Progress and Calm Encouragement Strip. -->
+                <Grid Margin="2,0,2,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBlock Grid.Column="0" Appearance="Secondary" FontSize="13"
+                                      Text="{Binding SelectedDayEncouragementText}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SomniaPrayerOnTimeBrush}">
+                            <Run Text="{Binding SelectedDayProgressLabel, Mode=OneWay}" />
+                            <Run Text=" vakit" />
+                        </TextBlock>
+                    </Grid>
+                    <ProgressBar Grid.Row="1" Value="{Binding SelectedDayCompletionPercent}" Maximum="100" Height="6"
+                                 Foreground="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                </Grid>
+
+                <!-- 5 Vakit İnteraktif Namaz Kartları (Sabah, Öğle, İkindi, Akşam, Yatsı). -->
+                <!-- 5 Interactive Daily Fard Prayer Cards (Sabah, Ogle, Ikindi, Aksam, Yatsi). -->
+                <ItemsControl ItemsSource="{Binding TrackingSlots}" Margin="0,0,0,10">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="12" Padding="16,13" Margin="0,0,0,10" BorderThickness="1.25">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrentTimeWindow}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsOnTime}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerCardCompletedTintBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerCardCompletedBorderBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsCongregation}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerCongregationTintBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsQaza}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerQazaTintBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsExcused}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerExcusedTintBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Satır 0: Kartın üst başlığının tamamına tek tıkla dokunarak kılındı/kılınmadı işaretleme. -->
+                                    <!-- Row 0: Full-width clickable prayer header button for effortless one-click toggle. -->
+                                    <ui:Button Grid.Row="0" Appearance="Transparent" BorderThickness="0" Padding="2"
+                                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                               ToolTip="{Binding PrimaryToggleTooltip}"
+                                               AutomationProperties.Name="{Binding PrimaryToggleTooltip}"
+                                               Command="{Binding DataContext.TogglePrayerSlotCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                               CommandParameter="{Binding Slot}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Dairesel durum göstergesi. // Circular completion indicator. -->
+                                            <Border Grid.Column="0" Width="44" Height="44" CornerRadius="22" Margin="0,0,14,0"
+                                                    VerticalAlignment="Center" BorderThickness="1.5">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOnTime}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsCongregation}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsQaza}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsExcused}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <ui:SymbolIcon Symbol="{Binding IconSymbol}" FontSize="20"
+                                                                   Foreground="{DynamicResource SomniaAccentPrayerBrush}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Visibility="{Binding IsNotPrayed, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                    <ui:SymbolIcon Symbol="Checkmark24" FontSize="21"
+                                                                   Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Visibility="{Binding IsCompleted, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Orta: Vakit Adı, Cuma/Aktif Rozetleri, Diyanet Vakit Saati ve Rekat Bilgisi. -->
+                                            <!-- Center: Prayer Name, Friday/Live Badges, Diyanet Time Window, and Rekat Guide. -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <WrapPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+                                                    <!-- Cuma Günü Öğle Vakti Rozeti. // Friday Dhuhr Badge. -->
+                                                    <Border CornerRadius="6" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                            Background="{DynamicResource SomniaPrayerCongregationTintBrush}"
+                                                            Visibility="{Binding IsFridayDhuhr, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                        <TextBlock Text="Cuma" FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                    </Border>
+
+                                                    <!-- Canlı Vakit Rozeti (Şu An / Sıradaki / Vakit Geçti). // Live Time Badge. -->
+                                                    <Border CornerRadius="6" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                            Visibility="{Binding TimeStatusBadge, Converter={StaticResource SomniaStringNotEmptyVisibilityConverter}}">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaBadgeNeutralTintBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsCurrentTimeWindow}" Value="True">
+                                                                        <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsNextTimeWindow}" Value="True">
+                                                                        <Setter Property="Background" Value="{DynamicResource SomniaBadgeWarningTintBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding TimeStatusBadge}" FontSize="11" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsCurrentTimeWindow}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsNextTimeWindow}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentNotesBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                </WrapPanel>
+
+                                                <WrapPanel Margin="0,4,0,0">
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+                                                        <ui:SymbolIcon Symbol="Clock24" FontSize="12.5" Margin="0,0,5,0" Opacity="0.78" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding TimeWindowText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <ui:TextBlock Appearance="Secondary" FontSize="12" VerticalAlignment="Center">
+                                                        <Run Text="•  " />
+                                                        <Run Text="{Binding RekatInfo, Mode=OneWay}" />
+                                                    </ui:TextBlock>
+                                                </WrapPanel>
+                                            </StackPanel>
+
+                                            <!-- Sağ: Net Durum Rozeti (Vaktinde / Cemaatle / Kaza / Mazeretli / Bekliyor). -->
+                                            <!-- Right: Clear Completion Status Pill. -->
+                                            <Border Grid.Column="2" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource SomniaBadgeNeutralTintBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOnTime}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerOnTimeTintBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsCongregation}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerCongregationTintBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsQaza}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerQazaTintBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsExcused}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaPrayerExcusedTintBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding StatusLabel}" FontSize="12" FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsOnTime}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsCongregation}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsQaza}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsExcused}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </Grid>
+                                    </ui:Button>
+
+                                    <!-- Satır 1: Satır İçi Durum ve Sünnet Seçim Çipleri (Dikey hizalı, her genişlikte ferah). -->
+                                    <!-- Row 1: Inline Status and Sunnah Selector Pills (Aligned cleanly across all widths). -->
+                                    <WrapPanel Grid.Row="1" Margin="60,8,0,0" VerticalAlignment="Center">
+                                        <ui:Button Padding="10,4" Margin="0,2,6,2" FontSize="12" Content="Vaktinde"
+                                                   Command="{Binding DataContext.SetPrayerSlotStatusCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding OnTimeCommandParam}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Secondary" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOnTime}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerOnTimeTintBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
+
+                                        <ui:Button Padding="10,4" Margin="0,2,6,2" FontSize="12" Content="Cemaatle"
+                                                   Command="{Binding DataContext.SetPrayerSlotStatusCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding CongregationCommandParam}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Secondary" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCongregation}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerCongregationTintBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
+
+                                        <ui:Button Padding="10,4" Margin="0,2,6,2" FontSize="12" Content="Kaza"
+                                                   Command="{Binding DataContext.SetPrayerSlotStatusCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding QazaCommandParam}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Secondary" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsQaza}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerQazaTintBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
+
+                                        <ui:Button Padding="10,4" Margin="0,2,10,2" FontSize="12" Content="Mazeretli"
+                                                   Command="{Binding DataContext.SetPrayerSlotStatusCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding ExcusedCommandParam}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Secondary" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsExcused}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerExcusedTintBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                        </ui:Button>
+
+                                        <ui:Button Padding="10,4" Margin="0,2,0,2" FontSize="12"
+                                                   ToolTip="Bu vaktin sünnetini de kıldığını işaretle"
+                                                   Command="{Binding DataContext.ToggleSunnahCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding Slot}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SunnahCompleted}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:SymbolIcon Symbol="Sparkle24" FontSize="12" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Sünnet" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </ui:Button>
+                                    </WrapPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Ek İbadetler (Vitir, Kuşluk, Teheccüd, Evvabin). // Optional Extra Prayers Strip. -->
+                <ui:Card Padding="16,14" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Vitir ve Nafile İbadetler (Opsiyonel)" FontSize="14.5" FontWeight="SemiBold" />
+                            <ui:TextBlock Grid.Column="1" Appearance="Secondary" FontSize="12" Text="Tek tıkla işaretle" />
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding ExtraPrayers}" Margin="-4,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:Button Margin="4" Padding="12,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                               Command="{Binding DataContext.ToggleExtraPrayerCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                               CommandParameter="{Binding Kind}">
+                                        <ui:Button.Style>
+                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                <Setter Property="Appearance" Value="Secondary" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:Button.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <ui:SymbolIcon Grid.Column="0" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <ui:SymbolIcon.Style>
+                                                    <Style TargetType="ui:SymbolIcon">
+                                                        <Setter Property="Symbol" Value="Sparkle24" />
+                                                        <Setter Property="Opacity" Value="0.6" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                                <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                                                                <Setter Property="Opacity" Value="1.0" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ui:SymbolIcon.Style>
+                                            </ui:SymbolIcon>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <ui:TextBlock Appearance="Secondary" Text="{Binding Subtitle}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </ui:Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ui:Card>
+
+                <!-- Son 7 Gün 5-Vakit Ritim Matrisi. // Interactive 7-Day x 5-Prayer Rhythm Matrix. -->
+                <ui:Card Padding="16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Son 7 Gün Vakit Ritmi" FontSize="16" FontWeight="SemiBold" />
+                                <ui:TextBlock Appearance="Secondary" FontSize="12" Margin="0,2,0,0"
+                                              Text="Kutucuklara tıklayarak geçmiş vakitleri doğrudan işaretleyebilir, gün başlığına tıklayarak o güne geçebilirsin." />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Gün başlık satırı. // Day header row. -->
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBlock Grid.Column="0" Appearance="Secondary" Text="Vakit" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding MatrixDayHeaders}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ui:Button Margin="3,0" Padding="4,5" HorizontalAlignment="Stretch"
+                                                   Command="{Binding DataContext.SelectDateCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding Date}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Appearance" Value="Transparent" />
+                                                    <Setter Property="BorderThickness" Value="1" />
+                                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelectedDay}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding ShortDayLabel}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                <ui:TextBlock Appearance="Secondary" Text="{Binding DayNumberLabel}" FontSize="11" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </ui:Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+
+                        <!-- 5 vakit satırı. // 5 prayer rows. -->
+                        <ItemsControl ItemsSource="{Binding MatrixRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" />
+                                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="7" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <ui:Button Margin="3,0" Height="32" Padding="0" CornerRadius="8" HorizontalAlignment="Stretch"
+                                                               ToolTip="{Binding StatusLabel}"
+                                                               Command="{Binding DataContext.ToggleMatrixCellCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                               CommandParameter="{Binding}">
+                                                        <ui:Button.Style>
+                                                            <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                                <Setter Property="Appearance" Value="Secondary" />
+                                                                <Setter Property="Background" Value="{DynamicResource SomniaBadgeNeutralTintBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.OnTime}">
+                                                                        <Setter Property="Background" Value="{DynamicResource SomniaPrayerOnTimeTintBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.Congregation}">
+                                                                        <Setter Property="Background" Value="{DynamicResource SomniaPrayerCongregationTintBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.Qaza}">
+                                                                        <Setter Property="Background" Value="{DynamicResource SomniaPrayerQazaTintBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.Excused}">
+                                                                        <Setter Property="Background" Value="{DynamicResource SomniaPrayerExcusedTintBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </ui:Button.Style>
+                                                        <ui:SymbolIcon FontSize="14">
+                                                            <ui:SymbolIcon.Style>
+                                                                <Style TargetType="ui:SymbolIcon">
+                                                                    <Setter Property="Symbol" Value="Checkmark24" />
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.OnTime}">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                            <Setter Property="Symbol" Value="Checkmark24" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.Congregation}">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                            <Setter Property="Symbol" Value="Sparkle24" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerCongregationBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.Qaza}">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                            <Setter Property="Symbol" Value="ArrowReset24" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerQazaBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Status}" Value="{x:Static contracts:PrayerCompletionStatus.Excused}">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                            <Setter Property="Symbol" Value="Clock24" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaPrayerExcusedBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </ui:SymbolIcon.Style>
+                                                        </ui:SymbolIcon>
+                                                    </ui:Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Matris renk açıklaması. // Compact status legend. -->
+                        <WrapPanel Margin="0,12,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                                <Border Width="10" Height="10" CornerRadius="3" Margin="0,0,6,0" Background="{DynamicResource SomniaPrayerOnTimeBrush}" VerticalAlignment="Center" />
+                                <ui:TextBlock Appearance="Secondary" Text="Vaktinde" FontSize="11.5" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                                <Border Width="10" Height="10" CornerRadius="3" Margin="0,0,6,0" Background="{DynamicResource SomniaPrayerCongregationBrush}" VerticalAlignment="Center" />
+                                <ui:TextBlock Appearance="Secondary" Text="Cemaatle" FontSize="11.5" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                                <Border Width="10" Height="10" CornerRadius="3" Margin="0,0,6,0" Background="{DynamicResource SomniaPrayerQazaBrush}" VerticalAlignment="Center" />
+                                <ui:TextBlock Appearance="Secondary" Text="Kaza" FontSize="11.5" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="10" Height="10" CornerRadius="3" Margin="0,0,6,0" Background="{DynamicResource SomniaPrayerExcusedBrush}" VerticalAlignment="Center" />
+                                <ui:TextBlock Appearance="Secondary" Text="Mazeretli" FontSize="11.5" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+
+            <!-- ================================================================================= -->
+            <!-- SEKME 2: İSTATİSTİKLER VE 28 GÜNLÜK ISI HARİTASI // TAB 2: ANALYTICS & HEATMAP    -->
+            <!-- ================================================================================= -->
+            <StackPanel Visibility="{Binding IsAnalyticsTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <!-- 4 KPI Özeti. // 4 KPI Summary Cards. -->
+                <UniformGrid Columns="4" Margin="-6,0,-6,14">
+                    <ui:Card Margin="6" Padding="16">
+                        <StackPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="Mevcut Seri" FontSize="12" FontWeight="Medium" />
+                            <TextBlock FontSize="28" FontWeight="Bold" Margin="0,6,0,2"
+                                       Foreground="{DynamicResource SomniaPrayerOnTimeBrush}">
+                                <Run Text="{Binding CurrentStreakDays, Mode=OneWay}" />
+                                <Run Text=" gün" FontSize="14" FontWeight="Normal" />
+                            </TextBlock>
+                            <ui:TextBlock Appearance="Secondary" Text="Ardışık tam gün" FontSize="11.5" />
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Margin="6" Padding="16">
+                        <StackPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="En İyi Seri" FontSize="12" FontWeight="Medium" />
+                            <TextBlock FontSize="28" FontWeight="Bold" Margin="0,6,0,2"
+                                       Foreground="{DynamicResource SomniaPrayerCongregationBrush}">
+                                <Run Text="{Binding BestStreakDays, Mode=OneWay}" />
+                                <Run Text=" gün" FontSize="14" FontWeight="Normal" />
+                            </TextBlock>
+                            <ui:TextBlock Appearance="Secondary" Text="Kişisel rekorun" FontSize="11.5" />
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Margin="6" Padding="16">
+                        <StackPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="{Binding ActiveWindowLabel}" FontSize="12" FontWeight="Medium" />
+                            <TextBlock Text="{Binding WindowCompletionLabel}" FontSize="28" FontWeight="Bold" Margin="0,6,0,2"
+                                       Foreground="{DynamicResource SomniaAccentPrayerBrush}" />
+                            <ui:TextBlock Appearance="Secondary" Text="{Binding WindowRatioLabel}" FontSize="11.5" />
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Margin="6" Padding="16">
+                        <StackPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="Cemaat ve Sünnet" FontSize="12" FontWeight="Medium" />
+                            <TextBlock FontSize="28" FontWeight="Bold" Margin="0,6,0,2"
+                                       Foreground="{DynamicResource SomniaPrayerQazaBrush}">
+                                <Run Text="{Binding CongregationCountInWindow, Mode=OneWay}" />
+                                <Run Text=" (" FontSize="14" FontWeight="Normal" /><Run Text="{Binding CongregationRateLabel, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" /><Run Text=")" FontSize="14" FontWeight="Normal" />
+                            </TextBlock>
+                            <ui:TextBlock Appearance="Secondary" FontSize="11.5">
+                                <Run Text="{Binding SunnahCountInWindow, Mode=OneWay}" />
+                                <Run Text=" vakit sünnetle" />
+                            </ui:TextBlock>
+                        </StackPanel>
+                    </ui:Card>
+                </UniformGrid>
+
+                <!-- Akıllı ve Empatik Değerlendirme Bandı. // Compassionate Insight Banner. -->
+                <Border CornerRadius="12" Padding="16,13" Margin="0,0,0,16"
+                        Background="{DynamicResource SomniaAccentPrayerTintBrush}"
+                        BorderBrush="{DynamicResource SomniaAccentPrayerBrush}"
+                        BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Sparkle24" FontSize="20" Margin="0,0,12,0"
+                                       Foreground="{DynamicResource SomniaAccentPrayerBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding AnalyticsInsightMessage}" FontSize="13.5" FontWeight="Medium"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 28 Günlük Devamlılık Isı Haritası + Vakit Bazlı Başarı. // 28-Day Heatmap + Per-Prayer Breakdown. -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Sol: 28 Günlük Isı Haritası. // Left: 28-Day Consistency Heatmap. -->
+                    <ui:Card Grid.Column="0" Padding="18" VerticalAlignment="Stretch" VerticalContentAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Son 28 Gün Isı Haritası" FontSize="16" FontWeight="SemiBold" />
+                            <ui:TextBlock Appearance="Secondary" FontSize="12" Margin="0,2,0,14"
+                                          Text="İncelemek veya düzenlemek için herhangi bir güne tıklayın." />
+
+                            <ItemsControl ItemsSource="{Binding HeatmapCells}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <ui:Button Margin="3" Height="46" Padding="0" CornerRadius="8" HorizontalAlignment="Stretch"
+                                                   ToolTip="{Binding Tooltip}"
+                                                   Command="{Binding DataContext.SelectDateCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding Date}">
+                                            <ui:Button.Style>
+                                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                                    <Setter Property="Background" Value="{DynamicResource SomniaPrayerHeatmapLevel0Brush}" />
+                                                    <Setter Property="BorderThickness" Value="1" />
+                                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IntensityLevel}" Value="1">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerHeatmapLevel1Brush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IntensityLevel}" Value="2">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerHeatmapLevel2Brush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IntensityLevel}" Value="3">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerHeatmapLevel3Brush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsExcusedDay}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaPrayerHeatmapExcusedBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                            <Setter Property="BorderThickness" Value="1.5" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ui:Button.Style>
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ShortLabel}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                                <TextBlock FontSize="10" Opacity="0.82" HorizontalAlignment="Center">
+                                                    <Run Text="{Binding CompletedCount, Mode=OneWay}" /><Run Text="/5" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </ui:Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Isı haritası yoğunluk skalası. // Heatmap intensity scale. -->
+                            <WrapPanel Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                    <Border Width="11" Height="11" CornerRadius="3" Margin="0,0,5,0" Background="{DynamicResource SomniaPrayerHeatmapLevel0Brush}" />
+                                    <ui:TextBlock Appearance="Secondary" Text="0/5" FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                    <Border Width="11" Height="11" CornerRadius="3" Margin="0,0,5,0" Background="{DynamicResource SomniaPrayerHeatmapLevel1Brush}" />
+                                    <ui:TextBlock Appearance="Secondary" Text="1-2/5" FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                    <Border Width="11" Height="11" CornerRadius="3" Margin="0,0,5,0" Background="{DynamicResource SomniaPrayerHeatmapLevel2Brush}" />
+                                    <ui:TextBlock Appearance="Secondary" Text="3-4/5" FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                    <Border Width="11" Height="11" CornerRadius="3" Margin="0,0,5,0" Background="{DynamicResource SomniaPrayerHeatmapLevel3Brush}" />
+                                    <ui:TextBlock Appearance="Secondary" Text="5/5" FontSize="11" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="11" Height="11" CornerRadius="3" Margin="0,0,5,0" Background="{DynamicResource SomniaPrayerHeatmapExcusedBrush}" />
+                                    <ui:TextBlock Appearance="Secondary" Text="Mazeretli" FontSize="11" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <!-- Sağ: Vakit Bazlı Başarı Çubukları. // Right: Per-Prayer Performance Breakdown. -->
+                    <ui:Card Grid.Column="2" Padding="18" VerticalAlignment="Stretch" VerticalContentAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Vakit Bazlı Performans" FontSize="16" FontWeight="SemiBold" />
+                            <ui:TextBlock Appearance="Secondary" FontSize="12" Margin="0,2,0,14"
+                                          Text="Her farz vaktin dönem içi eda oranı ve cemaat özeti." />
+
+                            <ItemsControl ItemsSource="{Binding SlotAnalytics}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,14">
+                                            <Grid Margin="0,0,0,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold" />
+                                                <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource SomniaPrayerOnTimeBrush}">
+                                                    <Run Text="{Binding RateLabel, Mode=OneWay}" />
+                                                    <Run Text="  (" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontWeight="Normal" /><Run Text="{Binding PerformedCount, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontWeight="Normal" /><Run Text="/" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontWeight="Normal" /><Run Text="{Binding EligibleDays, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontWeight="Normal" /><Run Text=")" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontWeight="Normal" />
+                                                </TextBlock>
+                                            </Grid>
+                                            <ProgressBar Value="{Binding CompletionRatePercent}" Maximum="100" Height="7"
+                                                         Foreground="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                                            <ui:TextBlock Appearance="Secondary" FontSize="11" Margin="0,4,0,0">
+                                                <Run Text="Vaktinde: " /><Run Text="{Binding OnTimeCount, Mode=OneWay}" />
+                                                <Run Text="  •  Cemaat: " /><Run Text="{Binding CongregationCount, Mode=OneWay}" />
+                                                <Run Text="  •  Kaza: " /><Run Text="{Binding QazaCount, Mode=OneWay}" />
+                                                <Run Text="  •  Sünnet: " /><Run Text="{Binding SunnahCount, Mode=OneWay}" />
+                                            </ui:TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ui:Card>
+                </Grid>
+            </StackPanel>
+
+            <!-- ================================================================================= -->
+            <!-- SEKME 3: KAZA NAMAZI DEFTERİ // TAB 3: QAZA (MISSED PRAYER) LEDGER                -->
+            <!-- ================================================================================= -->
+            <StackPanel Visibility="{Binding IsQazaTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <!-- Kaza Özet Kartları. // Qaza Summary KPI Cards. -->
+                <UniformGrid Columns="3" Margin="-6,0,-6,14">
+                    <ui:Card Margin="6" Padding="16">
+                        <StackPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="Kalan Toplam Kaza" FontSize="12" FontWeight="Medium" />
+                            <TextBlock Text="{Binding TotalQazaRemaining}" FontSize="30" FontWeight="Bold" Margin="0,6,0,2"
+                                       Foreground="{DynamicResource SomniaPrayerQazaBrush}" />
+                            <ui:TextBlock Appearance="Secondary" Text="5 farz + Vitir toplamı" FontSize="11.5" />
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Margin="6" Padding="16">
+                        <StackPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="Tamamlanan Kaza" FontSize="12" FontWeight="Medium" />
+                            <TextBlock Text="{Binding TotalQazaCompleted}" FontSize="30" FontWeight="Bold" Margin="0,6,0,2"
+                                       Foreground="{DynamicResource SomniaPrayerOnTimeBrush}" />
+                            <ui:TextBlock Appearance="Secondary" Text="Şimdiye kadar kıldıkların" FontSize="11.5" />
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ui:Card Margin="6" Padding="16">
+                        <StackPanel>
+                            <ui:TextBlock Appearance="Secondary" Text="Tahmini Bitiş Temposu" FontSize="12" FontWeight="Medium" />
+                            <TextBlock Text="{Binding QazaEstimatedCompletionText}" FontSize="14.5" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </ui:Card>
+                </UniformGrid>
+
+                <!-- 6 Vakit Kaza Kartları (Sabah, Öğle, İkindi, Akşam, Yatsı, Vitir). -->
+                <!-- 6-Slot Qaza Prayer Cards (Sabah, Ogle, Ikindi, Aksam, Yatsi, Vitir). -->
+                <ItemsControl ItemsSource="{Binding QazaItems}" Margin="-6,0,-6,16">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:Card Margin="6" Padding="16" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" CornerRadius="6" Padding="7,2"
+                                                Background="{DynamicResource SomniaPrayerOnTimeTintBrush}">
+                                            <TextBlock FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource SomniaPrayerOnTimeBrush}">
+                                                <Run Text="Kılınan: " /><Run Text="{Binding CompletedCount, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock FontSize="32" FontWeight="Bold" Margin="0,2,0,12">
+                                        <Run Text="{Binding RemainingCount, Mode=OneWay}" />
+                                        <Run Text=" kalan" FontSize="13" FontWeight="Normal" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </TextBlock>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:Button Grid.Column="0" Appearance="Primary" Padding="10,7" Margin="0,0,6,0"
+                                                   HorizontalAlignment="Stretch"
+                                                   Icon="{ui:SymbolIcon Checkmark24}" Content="Kaza Kıldım"
+                                                   Command="{Binding DataContext.CompleteQazaCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding Slot}" />
+                                        <ui:Button Grid.Column="1" Appearance="Secondary" Width="32" Height="32" Padding="0" Margin="0,0,4,0"
+                                                   Content="-" ToolTip="Borcu 1 azalt (düzeltme)"
+                                                   Command="{Binding DataContext.DecrementQazaCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding Slot}" />
+                                        <ui:Button Grid.Column="2" Appearance="Secondary" Width="32" Height="32" Padding="0"
+                                                   Content="+" ToolTip="Kaza borcuna 1 ekle"
+                                                   Command="{Binding DataContext.IncrementQazaCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                   CommandParameter="{Binding Slot}" />
+                                    </Grid>
+                                </StackPanel>
+                            </ui:Card>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Toplu Kaza Borcu Hesaplayıcı. // Bulk Qaza Calculator Expander. -->
+                <ui:CardExpander Icon="{ui:SymbolIcon CalendarLtr24}" IsExpanded="True">
+                    <ui:CardExpander.Header>
+                        <StackPanel>
+                            <TextBlock Text="Toplu Kaza Hesaplayıcı" FontSize="14.5" FontWeight="SemiBold" />
+                            <ui:TextBlock Appearance="Secondary" FontSize="12"
+                                          Text="Geçmiş dönem kaza borçlarını yıl, ay veya gün olarak girip 6 vakte (Sabah..Vitir) tek seferde ekleyin." />
+                        </StackPanel>
+                    </ui:CardExpander.Header>
+                    <StackPanel Margin="0,6,0,0">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <ui:TextBlock Appearance="Secondary" Text="Yıl (365 gün)" FontSize="12" Margin="0,0,0,4" />
+                                <ui:TextBox Text="{Binding BulkQazaYearsText, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <ui:TextBlock Appearance="Secondary" Text="Ay (30 gün)" FontSize="12" Margin="0,0,0,4" />
+                                <ui:TextBox Text="{Binding BulkQazaMonthsText, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <ui:TextBlock Appearance="Secondary" Text="Gün" FontSize="12" Margin="0,0,0,4" />
+                                <ui:TextBox Text="{Binding BulkQazaDaysText, UpdateSourceTrigger=PropertyChanged}" ClearButtonEnabled="False" />
+                            </StackPanel>
+                            <ui:Button Grid.Column="6" Appearance="Primary" VerticalAlignment="Bottom" Padding="14,8"
+                                       Icon="{ui:SymbolIcon Add24}" Content="Deftere Ekle"
+                                       Command="{Binding AddBulkQazaCommand}" />
+                        </Grid>
+                        <ui:TextBlock Appearance="Secondary" Text="{Binding BulkQazaPreviewText}" FontSize="12" />
+                    </StackPanel>
+                </ui:CardExpander>
+            </StackPanel>
+
+            <!-- ================================================================================= -->
+            <!-- SEKME 4: VAKİTLER, 7 GÜNLÜK TAKVİM VE AYARLAR // TAB 4: SCHEDULE & SETTINGS       -->
+            <!-- ================================================================================= -->
+            <StackPanel Visibility="{Binding IsScheduleTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <!-- Bugünün 6 Namaz Vakti Kartları. // Today's 6 Daily Prayer Cards. -->
+                <TextBlock Text="Bugünün 6 Vakti" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <ItemsControl ItemsSource="{Binding TodayCards}" Margin="-6,0,-6,18">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:Card Margin="6" Padding="16" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                                <ui:Card.Style>
+                                    <Style TargetType="ui:Card" BasedOn="{StaticResource {x:Type ui:Card}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsNext}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                <Setter Property="BorderThickness" Value="1.5" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsPassed}" Value="True">
+                                                <Setter Property="Opacity" Value="0.72" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Card.Style>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0"
+                                                Background="{DynamicResource SomniaAccentPrayerTintBrush}">
+                                            <ui:SymbolIcon Symbol="{Binding IconSymbol}" FontSize="16"
+                                                           Foreground="{DynamicResource SomniaAccentPrayerBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                        <Border Grid.Column="2" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource SomniaBadgeNeutralTintBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsNext}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource SomniaBadgeSuccessTintBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsNext}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SomniaAccentPrayerBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SomniaAccentTasksBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock Grid.Row="1" Text="{Binding FormattedTime}" FontSize="30" FontWeight="Bold"
                                                VerticalAlignment="Center" />
-                                    <Border Grid.Column="2" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+
+                                    <ui:TextBlock Grid.Row="2" Appearance="Secondary" Text="{Binding Subtitle}"
+                                                  FontSize="12" Margin="0,8,0,0" />
+                                </Grid>
+                            </ui:Card>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 7 Günlük Ezan Vakti Takvimi. // 7-Day Prayer Times Schedule. -->
+                <TextBlock Text="7 Günlük Vakit Takvimi" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <ui:Card Padding="16" Margin="0,0,0,18">
+                    <StackPanel>
+                        <Grid Margin="6,0,6,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.6*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBlock Grid.Column="0" Appearance="Secondary" Text="Tarih" FontSize="12" FontWeight="SemiBold" />
+                            <ui:TextBlock Grid.Column="1" Appearance="Secondary" Text="İmsak" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <ui:TextBlock Grid.Column="2" Appearance="Secondary" Text="Güneş" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <ui:TextBlock Grid.Column="3" Appearance="Secondary" Text="Öğle" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <ui:TextBlock Grid.Column="4" Appearance="Secondary" Text="İkindi" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <ui:TextBlock Grid.Column="5" Appearance="Secondary" Text="Akşam" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <ui:TextBlock Grid.Column="6" Appearance="Secondary" Text="Yatsı" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding WeeklyRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="8" Padding="6,9" Margin="0,2">
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="{DynamicResource SomniaBadgeNeutralTintBrush}" />
+                                                <Setter Property="Background" Value="Transparent" />
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsNext}" Value="True">
+                                                    <DataTrigger Binding="{Binding IsToday}" Value="True">
                                                         <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                        <Setter Property="Background" Value="{DynamicResource SomniaBadgeSuccessTintBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="SemiBold">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsNext}" Value="True">
-                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentPrayerBrush}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                            <Setter Property="Foreground" Value="{DynamicResource SomniaAccentTasksBrush}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1.6*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding DayLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Fajr}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Sunrise}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Dhuhr}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Text="{Binding Asr}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="5" Text="{Binding Maghrib}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                            <TextBlock Grid.Column="6" Text="{Binding Isha}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
                                     </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ui:Card>
+
+                <!-- Görev Çubuğu ve Bildirim Ayarları. // Taskbar and Notification Settings. -->
+                <TextBlock Text="Görev Çubuğu ve Bildirimler" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
+
+                <ui:CardControl Icon="{ui:SymbolIcon TextboxAlignBottom24}" Margin="0,0,0,8">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource TaskbarWidgetPrayerTimeTitle}" FontSize="14" FontWeight="Medium" />
+                            <ui:TextBlock Appearance="Secondary" Text="{DynamicResource TaskbarWidgetPrayerTimeDescription}" FontSize="12" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:ToggleSwitch IsChecked="{Binding ShowInTaskbar, Mode=TwoWay}" />
+                </ui:CardControl>
+
+                <ui:CardControl Icon="{ui:SymbolIcon Alert24}" Margin="0,0,0,8">
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <TextBlock Text="Vakit yaklaşınca masaüstü bildirimi gönder" FontSize="14" FontWeight="Medium" />
+                            <ui:TextBlock Appearance="Secondary" Text="5 vakit ezan yaklaşırken Windows bildirimi ile hatırlatır" FontSize="12" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ComboBox Width="130" Margin="0,0,12,0"
+                                  ItemsSource="{Binding NotifyLeadOptions}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Minutes"
+                                  SelectedValue="{Binding NotifyMinutesBefore, Mode=TwoWay}"
+                                  IsEnabled="{Binding EnableNotifications}" />
+                        <ui:ToggleSwitch IsChecked="{Binding EnableNotifications, Mode=TwoWay}" />
+                    </StackPanel>
+                </ui:CardControl>
+
+                <!-- Temkin / Dakika İnce Ayarı Genişletilebilir Paneli. // Calibration / Minute Offsets Expander. -->
+                <ui:CardExpander Icon="{ui:SymbolIcon Settings24}" Margin="0,0,0,10" IsExpanded="False">
+                    <ui:CardExpander.Header>
+                        <StackPanel>
+                            <TextBlock Text="Dakika Kalibrasyonu (Temkin İnce Ayarı)" FontSize="14" FontWeight="Medium" />
+                            <ui:TextBlock Appearance="Secondary" Text="İlçe veya yerel cami farkı için her vakte ±30 dakikaya kadar ince ayar uygulayın" FontSize="12" />
+                        </StackPanel>
+                    </ui:CardExpander.Header>
+                    <StackPanel Margin="0,4,0,0">
+                        <UniformGrid Columns="3" Margin="-6,0,-6,10">
+                            <!-- İmsak -->
+                            <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="İmsak" FontWeight="Medium" />
+                                        <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding FajrOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Fajr:-1" />
+                                        <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Fajr:1" />
+                                    </StackPanel>
                                 </Grid>
-
-                                <!-- Saat değeri. // Formatted prayer time. -->
-                                <TextBlock Grid.Row="1" Text="{Binding FormattedTime}" FontSize="30" FontWeight="Bold"
-                                           VerticalAlignment="Center" />
-
-                                <!-- Alt durum metni. // Bottom status hint. -->
-                                <ui:TextBlock Grid.Row="2" Appearance="Secondary" Text="{Binding Subtitle}"
-                                              FontSize="12" Margin="0,8,0,0" />
-                            </Grid>
-                        </ui:Card>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <!-- Görev Çubuğu ve Bildirim Ayarları. // Taskbar and Notification Settings. -->
-            <TextBlock Text="Görev Çubuğu ve Bildirimler" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
-
-            <ui:CardControl Icon="{ui:SymbolIcon TextboxAlignBottom24}" Margin="0,0,0,8">
-                <ui:CardControl.Header>
-                    <StackPanel>
-                        <TextBlock Text="{DynamicResource TaskbarWidgetPrayerTimeTitle}" FontSize="14" FontWeight="Medium" />
-                        <ui:TextBlock Appearance="Secondary" Text="{DynamicResource TaskbarWidgetPrayerTimeDescription}" FontSize="12" />
+                            </Border>
+                            <!-- Güneş -->
+                            <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Güneş" FontWeight="Medium" />
+                                        <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding SunriseOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Sunrise:-1" />
+                                        <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Sunrise:1" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <!-- Öğle -->
+                            <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Öğle" FontWeight="Medium" />
+                                        <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding DhuhrOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Dhuhr:-1" />
+                                        <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Dhuhr:1" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <!-- İkindi -->
+                            <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="İkindi" FontWeight="Medium" />
+                                        <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding AsrOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Asr:-1" />
+                                        <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Asr:1" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <!-- Akşam -->
+                            <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Akşam" FontWeight="Medium" />
+                                        <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding MaghribOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Maghrib:-1" />
+                                        <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Maghrib:1" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <!-- Yatsı -->
+                            <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Yatsı" FontWeight="Medium" />
+                                        <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding IshaOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Isha:-1" />
+                                        <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
+                                                   Command="{Binding AdjustOffsetCommand}" CommandParameter="Isha:1" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </UniformGrid>
+                        <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowReset24}" Content="Tüm Sapmaları Sıfırla"
+                                   HorizontalAlignment="Left" Command="{Binding ResetOffsetsCommand}" />
                     </StackPanel>
-                </ui:CardControl.Header>
-                <ui:ToggleSwitch IsChecked="{Binding ShowInTaskbar, Mode=TwoWay}" />
-            </ui:CardControl>
-
-            <ui:CardControl Icon="{ui:SymbolIcon Alert24}" Margin="0,0,0,8">
-                <ui:CardControl.Header>
-                    <StackPanel>
-                        <TextBlock Text="Vakit yaklaşınca masaüstü bildirimi gönder" FontSize="14" FontWeight="Medium" />
-                        <ui:TextBlock Appearance="Secondary" Text="5 vakit ezan yaklaşırken Windows bildirimi ile hatırlatır" FontSize="12" />
-                    </StackPanel>
-                </ui:CardControl.Header>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ComboBox Width="130" Margin="0,0,12,0"
-                              ItemsSource="{Binding NotifyLeadOptions}"
-                              DisplayMemberPath="Label"
-                              SelectedValuePath="Minutes"
-                              SelectedValue="{Binding NotifyMinutesBefore, Mode=TwoWay}"
-                              IsEnabled="{Binding EnableNotifications}" />
-                    <ui:ToggleSwitch IsChecked="{Binding EnableNotifications, Mode=TwoWay}" />
-                </StackPanel>
-            </ui:CardControl>
-
-            <!-- Temkin / Dakika İnce Ayarı Genişletilebilir Paneli. // Calibration / Minute Offsets Expander. -->
-            <ui:CardExpander Icon="{ui:SymbolIcon Settings24}" Margin="0,0,0,20" IsExpanded="False">
-                <ui:CardExpander.Header>
-                    <StackPanel>
-                        <TextBlock Text="Dakika Kalibrasyonu (Temkin İnce Ayarı)" FontSize="14" FontWeight="Medium" />
-                        <ui:TextBlock Appearance="Secondary" Text="İlçe veya yerel cami farkı için her vakte ±30 dakikaya kadar ince ayar uygulayın" FontSize="12" />
-                    </StackPanel>
-                </ui:CardExpander.Header>
-                <StackPanel Margin="0,4,0,0">
-                    <UniformGrid Columns="3" Margin="-6,0,-6,10">
-                        <!-- İmsak -->
-                        <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="İmsak" FontWeight="Medium" />
-                                    <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding FajrOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Fajr:-1" />
-                                    <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Fajr:1" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <!-- Güneş -->
-                        <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Güneş" FontWeight="Medium" />
-                                    <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding SunriseOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Sunrise:-1" />
-                                    <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Sunrise:1" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <!-- Öğle -->
-                        <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Öğle" FontWeight="Medium" />
-                                    <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding DhuhrOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Dhuhr:-1" />
-                                    <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Dhuhr:1" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <!-- İkindi -->
-                        <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="İkindi" FontWeight="Medium" />
-                                    <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding AsrOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Asr:-1" />
-                                    <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Asr:1" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <!-- Akşam -->
-                        <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Akşam" FontWeight="Medium" />
-                                    <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding MaghribOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Maghrib:-1" />
-                                    <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Maghrib:1" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <!-- Yatsı -->
-                        <Border Margin="6" Padding="12" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Yatsı" FontWeight="Medium" />
-                                    <ui:TextBlock Appearance="Secondary" FontSize="12" Text="{Binding IshaOffsetMinutes, StringFormat={}{0:+#;-#;0} dk}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <ui:Button Appearance="Secondary" Content="-" Width="30" Height="28" Padding="0" Margin="0,0,4,0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Isha:-1" />
-                                    <ui:Button Appearance="Secondary" Content="+" Width="30" Height="28" Padding="0"
-                                               Command="{Binding AdjustOffsetCommand}" CommandParameter="Isha:1" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </UniformGrid>
-                    <ui:Button Appearance="Secondary" Icon="{ui:SymbolIcon ArrowReset24}" Content="Tüm Sapmaları Sıfırla"
-                               HorizontalAlignment="Left" Command="{Binding ResetOffsetsCommand}" />
-                </StackPanel>
-            </ui:CardExpander>
-
-            <!-- 7 Günlük Ezan Vakti Takvimi. // 7-Day Prayer Times Schedule. -->
-            <TextBlock Text="7 Günlük Vakit Takvimi" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10" />
-            <ui:Card Padding="16">
-                <StackPanel>
-                    <!-- Tablo başlık satırı. // Table header row. -->
-                    <Grid Margin="6,0,6,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.6*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <ui:TextBlock Grid.Column="0" Appearance="Secondary" Text="Tarih" FontSize="12" FontWeight="SemiBold" />
-                        <ui:TextBlock Grid.Column="1" Appearance="Secondary" Text="İmsak" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <ui:TextBlock Grid.Column="2" Appearance="Secondary" Text="Güneş" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <ui:TextBlock Grid.Column="3" Appearance="Secondary" Text="Öğle" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <ui:TextBlock Grid.Column="4" Appearance="Secondary" Text="İkindi" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <ui:TextBlock Grid.Column="5" Appearance="Secondary" Text="Akşam" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <ui:TextBlock Grid.Column="6" Appearance="Secondary" Text="Yatsı" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    </Grid>
-
-                    <ItemsControl ItemsSource="{Binding WeeklyRows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border CornerRadius="8" Padding="6,9" Margin="0,2">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="Transparent" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsToday}" Value="True">
-                                                    <Setter Property="Background" Value="{DynamicResource SomniaAccentPrayerTintBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="1.6*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding DayLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Fajr}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Text="{Binding Sunrise}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="3" Text="{Binding Dhuhr}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="4" Text="{Binding Asr}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="5" Text="{Binding Maghrib}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                        <TextBlock Grid.Column="6" Text="{Binding Isha}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </ui:Card>
+                </ui:CardExpander>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>
